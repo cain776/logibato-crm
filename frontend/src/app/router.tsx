@@ -78,7 +78,13 @@ function CrmRoute() {
       />
     );
   if (menuId === 'companies')
-    return <CompaniesPage selectedId={search.company} onSelect={select} />;
+    return (
+      <CompaniesPage
+        selectedId={search.company}
+        onSelect={select}
+        onOpenPipeline={(id) => openPipeline(id)}
+      />
+    );
   if (menuId === 'news')
     return (
       <NewsPage

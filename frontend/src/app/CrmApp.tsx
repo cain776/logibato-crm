@@ -3,20 +3,36 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { AppShell, InlineMessage, Tabs, type TabItem } from '../design-system';
 import { api, errorMessage, setSession, useSession } from '../shared/api/client';
+import { useMobile } from '../shared/lib/media';
+import { MobileTabBar } from './MobileTabBar';
 import { buildNavigation } from './navigation';
-import { legacySettingsMenu, menus, readSearch, type CrmSearch, type MenuId } from './search';
+import {
+  legacySettingsMenu,
+  menus,
+  readSearch,
+  type CrmSearch,
+  type MenuId,
+  type SettingsMenuId,
+} from './search';
 
+// 휴대폰 서랍의 로고 아래 서비스 글자임. 공통 셸(design-system)의 serviceLabel 타입이 OMS·WMS만 두어 형만 맞춰 넘김.
+// 글자로만 쓰이므로 동작에는 영향이 없음. 타입을 넓히는 것은 WMS 원문에서 할 일임.
+const serviceLabel = 'CRM' as unknown as 'WMS';
 const weeklyTabs: TabItem<NonNullable<CrmSearch['weeklyTab']>>[] = [
   { id: 'today', label: '안건 점검' },
   { id: 'report', label: '주간 보고' },
 ];
-/** 메뉴·헤더 탭·로그인 사용자를 조합함. 업무 조회와 화면 상태는 Page가 소유함. */
+/**
+ * 메뉴·헤더 탭·로그인 사용자를 조합함. 업무 조회와 화면 상태는 Page가 소유함.
+ * 휴대폰에서는 하단 탭을 더하고, 헤더 탭(업체 점검)과 설정 하위 메뉴(내 계정·계정관리·백업)를 헤더 아래 보조 탭 줄로 둠.
+ */
 export function CrmApp() {
   const navigate = useNavigate();
   const location = useRouterState({ select: (state) => state.location });
   const requestedMenuId = /^\/crm\/([^/]+)/.exec(location.pathname)?.[1] ?? 'pipeline';
   const search = readSearch(location.search as Record<string, unknown>);
   const user = useSession()?.user;
+  const mobile = useMobile();
   const menuId = (
     requestedMenuId === 'settings' || requestedMenuId === 'codes'
       ? legacySettingsMenu(
@@ -61,29 +77,52 @@ export function CrmApp() {
         onChange={(weeklyTab) => go('weekly', { ...search, weeklyTab })}
         items={weeklyTabs}
       />
+    ) : mobile && active?.group === 'settings' ? (
+      <Tabs<SettingsMenuId>
+        label="설정"
+        idPrefix="settings-tab"
+        panelId="crm-panel"
+        value={menuId as SettingsMenuId}
+        onChange={(id) => go(id)}
+        items={[
+          { id: 'profile', label: '내 계정' },
+          ...(user.role === 'admin'
+            ? ([
+                { id: 'accounts', label: '계정관리' },
+                { id: 'backup', label: '백업' },
+              ] as const)
+            : []),
+        ]}
+      />
     ) : undefined;
 
   return (
     <AppShell
       brandLabel="로지바토 CRM"
+      serviceLabel={serviceLabel}
       title={active?.title ?? 'CRM'}
       navigation={buildNavigation(user.role)}
       activeMenuId={active?.id ?? 'pipeline'}
       onNavigate={(id) => go(id === 'dashboard' ? 'pipeline' : id)}
       onHome={() => go('pipeline')}
       contentKey={location.href}
-      user={{
-        name: user.name,
-        loginId: user.username,
-        role: user.role === 'admin' ? '관리자' : '사용자',
-      }}
+      // 사용자 메뉴는 이름·권한만 보여줌(디자인 서랍 '관리자 | 관리자'). 아이디는 내 계정에서 봄.
+      user={{ name: user.name, role: user.role === 'admin' ? '관리자' : '사용자' }}
       onProfile={() => go('profile')}
       onLogout={() => void logout()}
-      tabs={tabs}
+      tabs={mobile ? undefined : tabs}
     >
       <div id="crm-panel" className="crm-panel">
+        {mobile && tabs && <div className="crm-m-tabs">{tabs}</div>}
         {logoutError && <InlineMessage>{logoutError}</InlineMessage>}
         <Outlet />
+        {mobile && (
+          <MobileTabBar
+            active={active?.id ?? 'pipeline'}
+            role={user.role}
+            onNavigate={(menu) => go(menu)}
+          />
+        )}
       </div>
     </AppShell>
   );

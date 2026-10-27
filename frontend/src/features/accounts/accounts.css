@@ -11,3 +11,61 @@
 .crm-accounts-table {
   max-width: 1000px;
 }
+
+/* 휴대폰 계정관리: 표 대신 이름·계정 / 권한·사용 배지 한 줄과 오른쪽 버튼임. */
+.crm-accounts-m {
+  margin: 0;
+  padding: var(--lb-space-2) 0 0;
+  list-style: none;
+}
+.crm-accounts-m > li {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-3);
+  padding: var(--lb-space-2) var(--lb-space-4);
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-accounts-m > li > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--lb-space-0-5);
+  min-width: 0;
+}
+.crm-accounts-m-name {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-width: 0;
+}
+.crm-accounts-m-name > strong {
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-accounts-m-name > span {
+  overflow: hidden;
+  color: var(--lb-color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-accounts-m-state {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+/* 바텀시트의 계정 폼은 2열(계정·이름 / 권한·사용 여부 / 비밀번호·확인)임. 안내·오류는 한 줄 전체임. */
+.crm-account-form--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lb-space-3) var(--lb-space-2);
+}
+.crm-account-form--grid > .is-wide {
+  grid-column: 1 / -1;
+}
+.crm-account-form--grid .lb-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}

@@ -13,7 +13,10 @@ import {
 import { useSave, useSettings } from '../../entities/crm/queries';
 import { api, errorMessage, getCurrentUserId } from '../../shared/api/client';
 import { TextArea } from '../../shared/form/TextArea';
+import { useMobile } from '../../shared/lib/media';
+import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import { AddressSearchButton } from './address-search/AddressSearchButton';
+import { ContactCardsEditor } from './ContactCardsEditor';
 import './companies.css';
 
 export type CompanyDraft = {
@@ -411,7 +414,7 @@ export function ContactsEditor({
 }
 
 /**
- * 업체 등록·수정 팝업임. 저장 후 업체 ID를 돌려줌.
+ * 업체 등록·수정 팝업임. 저장 후 업체 ID를 돌려줌. 휴대폰에서는 바텀시트로 열고 상대 담당자를 카드로 입력함.
  * 수정은 updatedAt을 함께 보내 다른 사람이 먼저 바꿨으면 서버가 409로 거절함.
  */
 export function CompanyDialog({
@@ -424,6 +427,7 @@ export function CompanyDialog({
   onSaved: (id: string) => void;
 }) {
   const settings = useSettings();
+  const mobile = useMobile();
   const [draft, setDraft] = useState(() => toCompanyDraft(item));
   const [error, setError] = useState('');
   const save = useSave((payload: ReturnType<typeof toCompanyPayload>) =>
@@ -443,29 +447,40 @@ export function CompanyDialog({
       setError(errorMessage(failure));
     }
   }
-  return (
-    <Modal
-      title={item ? '업체 정보 수정' : '업체 등록'}
-      size="xl"
-      onClose={onClose}
-      footer={
-        <>
-          <Button onClick={onClose}>취소</Button>
-          <Button variant="primary" disabled={save.isPending} onClick={() => void submit()}>
-            {save.isPending ? '저장 중' : '저장'}
-          </Button>
-        </>
-      }
-    >
-      <div className="crm-dialog-body">
-        <CompanyBasicFields draft={draft} onChange={change} settings={settings.data} />
-        <CompanySalesFields draft={draft} onChange={change} settings={settings.data} />
-        <div className="crm-dialog-section">
-          <span className="lb-field-label">상대 담당자</span>
+  const title = item ? '업체 정보 수정' : '업체 등록';
+  const footer = (
+    <>
+      <Button onClick={onClose}>취소</Button>
+      <Button variant="primary" disabled={save.isPending} onClick={() => void submit()}>
+        {save.isPending ? '저장 중' : '저장'}
+      </Button>
+    </>
+  );
+  const body = (
+    <div className="crm-dialog-body">
+      <CompanyBasicFields draft={draft} onChange={change} settings={settings.data} />
+      <CompanySalesFields draft={draft} onChange={change} settings={settings.data} />
+      <div className="crm-dialog-section">
+        <span className="lb-field-label">상대 담당자</span>
+        {mobile ? (
+          <ContactCardsEditor
+            contacts={draft.contacts}
+            onChange={(contacts) => change({ contacts })}
+          />
+        ) : (
           <ContactsEditor contacts={draft.contacts} onChange={(contacts) => change({ contacts })} />
-        </div>
-        {error && <InlineMessage>{error}</InlineMessage>}
+        )}
       </div>
+      {error && <InlineMessage>{error}</InlineMessage>}
+    </div>
+  );
+  return mobile ? (
+    <BottomSheet title={title} footer={footer} onClose={onClose}>
+      {body}
+    </BottomSheet>
+  ) : (
+    <Modal title={title} size="xl" onClose={onClose} footer={footer}>
+      {body}
     </Modal>
   );
 }

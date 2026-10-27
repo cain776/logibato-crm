@@ -108,3 +108,10 @@ td.crm-empty-row {
     grid-column: 1 / -1;
   }
 }
+
+/* 휴대폰에서는 CRM 본문의 입력·버튼·Select를 손가락 크기(44px)로 둠. 디자인 모바일 제안과 같음. */
+@media (max-width: 600px) {
+  .crm-panel {
+    --lb-control-height: var(--lb-control-height-lg);
+  }
+}

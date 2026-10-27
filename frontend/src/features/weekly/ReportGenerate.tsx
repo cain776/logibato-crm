@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Button,
   Card,
@@ -9,13 +8,10 @@ import {
   TextInput,
 } from '../../design-system';
 import { weekLabel } from '../../entities/crm/model';
-import { useGeneratedReport, useReportHistory, useSave } from '../../entities/crm/queries';
-import { api, errorMessage } from '../../shared/api/client';
+import { errorMessage } from '../../shared/api/client';
 import { TextArea } from '../../shared/form/TextArea';
-import { downloadExcel } from '../../shared/lib/files';
+import { mmdd, useReportActions } from './report-actions';
 import './weekly.css';
-
-const mmdd = (date: string) => date.slice(5).replace('-', '');
 
 /** 선택 주차의 지난주·이번 주 업데이트를 업체별로 묶은 보고서임. 주간 점검 대상 안건만 모으며 원문과 같은 형식으로 복사함. */
 export function ReportGenerate({
@@ -27,42 +23,8 @@ export function ReportGenerate({
   onWeekChange: (week: string) => void;
   onNotice: (message: string) => void;
 }) {
-  const report = useGeneratedReport(week);
-  const history = useReportHistory();
-  const [error, setError] = useState('');
-  const confirm = useSave((item: { id: string; updatedAt: string }) =>
-    api('PUT', `/weekly/reports/${encodeURIComponent(item.id)}/confirm`, { updatedAt: item.updatedAt }),
-  );
-  const data = report.data;
-
-  async function copy() {
-    if (!data) return;
-    try {
-      await navigator.clipboard.writeText(data.text);
-      onNotice('보고서 텍스트를 복사했습니다.');
-    } catch {
-      setError('클립보드에 복사하지 못했습니다. 텍스트를 직접 선택해 복사해주세요.');
-    }
-  }
-
-  function download() {
-    if (!data) return;
-    void downloadExcel(
-      `주간보고_${week}`,
-      [
-        { title: '업체', width: 140 },
-        {
-          title: `Last Week (${mmdd(data.ranges.lastWeek[0])}-${mmdd(data.ranges.lastWeek[1])})`,
-          width: 420,
-        },
-        {
-          title: `This Week (${mmdd(data.ranges.thisWeek[0])}-${mmdd(data.ranges.thisWeek[1])})`,
-          width: 420,
-        },
-      ],
-      data.rows.map((row) => [row.companyName, row.lastWeek, row.thisWeek]),
-    );
-  }
+  const { report, history, data, error, copy, download, confirmReport, confirming } =
+    useReportActions(week, onNotice);
 
   return (
     <div className="crm-weekly-generate">
@@ -167,15 +129,7 @@ export function ReportGenerate({
                     <td>{item.createdAt.slice(0, 16).replace('T', ' ')}</td>
                     <td>
                       {item.status === 'draft' && (
-                        <Button
-                          size="sm"
-                          disabled={confirm.isPending}
-                          onClick={() =>
-                            confirm.mutate(item, {
-                              onError: (failure) => setError(errorMessage(failure)),
-                            })
-                          }
-                        >
+                        <Button size="sm" disabled={confirming} onClick={() => confirmReport(item)}>
                           확정
                         </Button>
                       )}

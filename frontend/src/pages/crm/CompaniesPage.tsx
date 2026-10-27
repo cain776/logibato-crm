@@ -1,11 +1,19 @@
 import { useMemo, useState } from 'react';
 import { Button, DataTable, FilterPanel, KeywordSearch, Select, Toast } from '../../design-system';
-import { selectionOptions, options, ownerOptions, statusLabels } from '../../entities/crm/model';
+import {
+  selectionOptions,
+  options,
+  ownerOptions,
+  statusLabels,
+  type CompanyView,
+} from '../../entities/crm/model';
 import { useCompanies, useCompanyDetail, useSave, useSettings } from '../../entities/crm/queries';
 import { matchesKeyword, useClientTable } from '../../entities/crm/table';
 import { CompanyDialog } from '../../features/companies/CompanyForm';
 import { api, errorMessage } from '../../shared/api/client';
 import { downloadExcel } from '../../shared/lib/files';
+import { useMobile } from '../../shared/lib/media';
+import { CompaniesMobile } from './CompaniesMobile';
 import { CompanyPanel } from './CompanyPanel';
 import { companyColumns } from './record-columns';
 import { ListToolbar } from './SidePanel';
@@ -13,18 +21,33 @@ import './crm.css';
 
 const empty = { keyword: '', category: '', status: '', service: '', owner: '' };
 const allOption = (label: string) => ({ value: '', label });
+const matchesFilters = (row: CompanyView, filters: typeof empty) =>
+  matchesKeyword(filters.keyword, [
+    row.name,
+    ...row.aliases,
+    row.referrer,
+    ...row.contacts.map((contact) => contact.name),
+  ]) &&
+  (!filters.category || row.category === filters.category) &&
+  (!filters.status || row.status === filters.status) &&
+  (!filters.service || row.services.includes(filters.service)) &&
+  (!filters.owner || row.ownerId === filters.owner);
 
 /**
  * 업체 정보(기준 정보)임. 업체 기본 정보를 등록·수정·삭제하고 보는 화면임.
  * 등록·삭제는 목록 툴바, 수정은 오른쪽 카드 제목줄에서 함. 안건·자료는 영업 관리 메뉴에서 다룸.
+ * 휴대폰(600px 이하)에서는 업체명순 카드 목록으로 보여주고 카드를 제자리에서 펼침(CompaniesMobile).
  */
 export function CompaniesPage({
   selectedId,
   onSelect,
+  onOpenPipeline,
 }: {
   selectedId?: string;
   onSelect: (id?: string) => void;
+  onOpenPipeline: (id: string) => void;
 }) {
+  const mobile = useMobile();
   const settings = useSettings();
   const companies = useCompanies();
   const selected = useCompanyDetail(selectedId);
@@ -67,20 +90,7 @@ export function CompaniesPage({
 
   const columns = useMemo(() => companyColumns(settings.data), [settings.data]);
   const rows = useMemo(
-    () =>
-      (companies.data ?? []).filter(
-        (row) =>
-          matchesKeyword(filters.keyword, [
-            row.name,
-            ...row.aliases,
-            row.referrer,
-            ...row.contacts.map((c) => c.name),
-          ]) &&
-          (!filters.category || row.category === filters.category) &&
-          (!filters.status || row.status === filters.status) &&
-          (!filters.service || row.services.includes(filters.service)) &&
-          (!filters.owner || row.ownerId === filters.owner),
-      ),
+    () => (companies.data ?? []).filter((row) => matchesFilters(row, filters)),
     [companies.data, filters],
   );
   const { table, sorted, resetPage } = useClientTable(
@@ -100,6 +110,75 @@ export function CompaniesPage({
     ).catch((failure) => setNotice(errorMessage(failure)));
   }
 
+  const filterOptions = {
+    category: [allOption('전체 분류'), ...selectionOptions(settings.data, 'category')],
+    status: [allOption('전체 상태'), ...options(statusLabels)],
+    service: [allOption('전체 사업'), ...selectionOptions(settings.data, 'serviceType')],
+    owner: [allOption('전체 담당자'), ...ownerOptions(settings.data)],
+  };
+  const dialog = creating && (
+    <CompanyDialog
+      onClose={() => setCreating(false)}
+      onSaved={(id) => {
+        setCreating(false);
+        choose(id);
+        setNotice('업체를 등록했습니다.');
+      }}
+    />
+  );
+  const toast = notice && <Toast message={notice} onClose={() => setNotice('')} />;
+
+  // 휴대폰은 필터에서 빠진 카드가 해제됨. 편집 카드가 사라질 때만 확인하고 승인한 변경은 한 번에 버림.
+  function applyMobileFilters(next: typeof empty) {
+    const company = companies.data?.find((row) => row.id === selectedId);
+    if (panelDirty && (!company || !matchesFilters(company, next))) {
+      if (!window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 조회할까요?')) return;
+      setPanelDirty(false);
+      onSelect(undefined);
+    }
+    setFilters(next);
+  }
+
+  if (mobile)
+    return (
+      <>
+        <CompaniesMobile
+          rows={sorted}
+          filters={filters}
+          onFiltersChange={applyMobileFilters}
+          filterOptions={filterOptions}
+          settings={settings.data}
+          loading={companies.isPending}
+          error={companies.isError ? errorMessage(companies.error) : undefined}
+          onRetry={() => void companies.refetch()}
+          selectedId={selectedId}
+          onToggle={(id) => {
+            if (
+              panelDirty &&
+              !window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 이동할까요?')
+            )
+              return;
+            onSelect(id === selectedId ? undefined : id);
+          }}
+          onCreate={() => setCreating(true)}
+          onOpenPipeline={(id) => {
+            if (
+              panelDirty &&
+              !window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 이동할까요?')
+            )
+              return;
+            onOpenPipeline(id);
+          }}
+          onDelete={destroy}
+          deleting={remove.isPending}
+          onNotice={setNotice}
+          onDirtyChange={setPanelDirty}
+        />
+        {dialog}
+        {toast}
+      </>
+    );
+
   return (
     <div className="crm-page">
       <FilterPanel
@@ -118,14 +197,14 @@ export function CompaniesPage({
           label="분류"
           width="standard"
           value={draft.category}
-          options={[allOption('전체 분류'), ...selectionOptions(settings.data, 'category')]}
+          options={filterOptions.category}
           onValueChange={(category) => setDraft({ ...draft, category })}
         />
         <Select
           label="상태"
           width="standard"
           value={draft.status}
-          options={[allOption('전체 상태'), ...options(statusLabels)]}
+          options={filterOptions.status}
           onValueChange={(status) => setDraft({ ...draft, status })}
         />
         <Select
@@ -133,14 +212,14 @@ export function CompaniesPage({
           width="large"
           desktopWidth="standard"
           value={draft.service}
-          options={[allOption('전체 사업'), ...selectionOptions(settings.data, 'serviceType')]}
+          options={filterOptions.service}
           onValueChange={(service) => setDraft({ ...draft, service })}
         />
         <Select
           label="담당자"
           width="standard"
           value={draft.owner}
-          options={[allOption('전체 담당자'), ...ownerOptions(settings.data)]}
+          options={filterOptions.owner}
           onValueChange={(owner) => setDraft({ ...draft, owner })}
         />
         <KeywordSearch
@@ -187,17 +266,8 @@ export function CompaniesPage({
           onDirtyChange={setPanelDirty}
         />
       </div>
-      {creating && (
-        <CompanyDialog
-          onClose={() => setCreating(false)}
-          onSaved={(id) => {
-            setCreating(false);
-            choose(id);
-            setNotice('업체를 등록했습니다.');
-          }}
-        />
-      )}
-      {notice && <Toast message={notice} onClose={() => setNotice('')} />}
+      {dialog}
+      {toast}
     </div>
   );
 }

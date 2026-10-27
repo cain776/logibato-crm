@@ -21,3 +21,26 @@
   margin: 0;
   font-weight: var(--lb-font-weight-medium);
 }
+
+/* 휴대폰 내 계정: 이름·아이디·권한을 3열(항목명 위)로, 비밀번호 칸·버튼은 전체 폭임. */
+@media (max-width: 600px) {
+  .crm-auth-identity {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--lb-space-2);
+  }
+  .crm-auth-identity > div {
+    flex-direction: column;
+    gap: var(--lb-space-0-5);
+    min-width: 0;
+  }
+  .crm-auth-identity dt {
+    font-size: var(--lb-font-size-caption);
+  }
+  .crm-password-form {
+    width: 100%;
+  }
+  .crm-password-form .crm-inline-actions > .lb-button {
+    width: 100%;
+  }
+}

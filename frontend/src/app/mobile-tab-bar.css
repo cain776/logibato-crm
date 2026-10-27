@@ -1,0 +1,45 @@
+/* 휴대폰 하단 탭임. 본문 여백(.lb-main)을 걷어 화면 아래 끝에 붙임. 수정 화면처럼 하단 버튼이 고정된 화면에서는 숨김. */
+.crm-tabbar {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(var(--lb-section-bar-height) + var(--lb-space-1));
+  margin: calc(var(--lb-space-4) * -1) calc(var(--lb-space-3) * -1) calc(var(--lb-space-3) * -1);
+  border-top: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg);
+}
+.crm-tabbar > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lb-space-0-5);
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-sidebar-meta);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.crm-tabbar > button[aria-current='page'] {
+  color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-tabbar > button:focus-visible {
+  outline: 2px solid var(--lb-color-primary);
+  outline-offset: -2px;
+}
+.crm-panel:has([data-mobile-fullscreen]) > .crm-tabbar {
+  display: none;
+}
+
+/* 휴대폰 보조 탭 줄(업체 점검·설정)임. 본문 여백을 걷어 헤더 아래 한 줄을 꽉 채움. */
+.crm-m-tabs {
+  flex: none;
+  margin: calc(var(--lb-space-3) * -1) calc(var(--lb-space-3) * -1) 0;
+  padding: 0 var(--lb-space-2);
+  border-bottom: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg);
+}

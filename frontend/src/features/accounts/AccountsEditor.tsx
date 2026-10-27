@@ -5,7 +5,9 @@ import {
   CardHeader,
   InlineMessage,
   Modal,
+  SegmentedControl,
   Select,
+  StatusBadge,
   TextInput,
 } from '../../design-system';
 import { useAccounts, useAccountSave } from '../../entities/auth/queries';
@@ -17,6 +19,8 @@ import {
   setSession,
   type AuthUser,
 } from '../../shared/api/client';
+import { useMobile } from '../../shared/lib/media';
+import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import './accounts.css';
 
 type AccountDraft = {
@@ -27,8 +31,18 @@ type AccountDraft = {
   active: boolean;
 };
 
+const roleLabel = (account: AuthUser) => (account.role === 'admin' ? '관리자' : '사용자');
+const useLabel = (account: AuthUser) =>
+  account.passwordSet === false ? '비밀번호 미설정' : account.active ? '사용' : '사용 안 함';
+const actionLabel = (account: AuthUser) =>
+  account.passwordSet === false ? '비밀번호 설정' : '수정';
+const actionName = (account: AuthUser) =>
+  `${account.username} ${account.passwordSet === false ? '비밀번호 설정' : '계정 수정'}`;
+
+/** 계정 목록임. 휴대폰에서는 표 대신 카드 줄로 보여주고 등록·수정은 바텀시트로 엶. */
 export function AccountsEditor({ onNotice }: { onNotice: (message: string) => void }) {
   const accounts = useAccounts();
+  const mobile = useMobile();
   const [editing, setEditing] = useState<AuthUser | null | undefined>();
   const error = accounts.error;
   return (
@@ -56,7 +70,7 @@ export function AccountsEditor({ onNotice }: { onNotice: (message: string) => vo
           </InlineMessage>
         )}
         {!error && !accounts.data && <p role="status">계정 정보를 불러오고 있습니다.</p>}
-        {accounts.data && (
+        {accounts.data && !mobile && (
           <div className="crm-table-scroll">
             <table className="lb-simple-table crm-accounts-table">
               <thead>
@@ -73,25 +87,15 @@ export function AccountsEditor({ onNotice }: { onNotice: (message: string) => vo
                   <tr key={account.id}>
                     <td>{account.username}</td>
                     <td>{account.name}</td>
-                    <td>{account.role === 'admin' ? '관리자' : '사용자'}</td>
-                    <td>
-                      {account.passwordSet === false
-                        ? '비밀번호 미설정'
-                        : account.active
-                          ? '사용'
-                          : '사용 안 함'}
-                    </td>
+                    <td>{roleLabel(account)}</td>
+                    <td>{useLabel(account)}</td>
                     <td>
                       <Button
                         size="sm"
                         onClick={() => setEditing(account)}
-                        aria-label={
-                          account.passwordSet === false
-                            ? `${account.username} 비밀번호 설정`
-                            : `${account.username} 계정 수정`
-                        }
+                        aria-label={actionName(account)}
                       >
-                        {account.passwordSet === false ? '비밀번호 설정' : '수정'}
+                        {actionLabel(account)}
                       </Button>
                     </td>
                   </tr>
@@ -108,6 +112,42 @@ export function AccountsEditor({ onNotice }: { onNotice: (message: string) => vo
           </div>
         )}
       </div>
+      {accounts.data && mobile && (
+        <ul className="crm-accounts-m" aria-label="계정 목록">
+          {accounts.data.map((account) => (
+            <li key={account.id}>
+              <div>
+                <span className="crm-accounts-m-name">
+                  <strong>{account.name}</strong>
+                  <span>{account.username}</span>
+                </span>
+                <span className="crm-accounts-m-state">
+                  {roleLabel(account)}
+                  <StatusBadge
+                    tone={
+                      account.passwordSet === false
+                        ? 'warning'
+                        : account.active
+                          ? 'success'
+                          : 'neutral'
+                    }
+                  >
+                    {useLabel(account)}
+                  </StatusBadge>
+                </span>
+              </div>
+              <Button onClick={() => setEditing(account)} aria-label={actionName(account)}>
+                {actionLabel(account)}
+              </Button>
+            </li>
+          ))}
+          {!accounts.data.length && (
+            <li>
+              <p className="lb-help-text lb-help-text--plain">등록된 계정이 없습니다.</p>
+            </li>
+          )}
+        </ul>
+      )}
       {editing !== undefined && (
         <AccountDialog
           key={
@@ -116,6 +156,7 @@ export function AccountsEditor({ onNotice }: { onNotice: (message: string) => vo
               : 'new'
           }
           account={editing}
+          mobile={mobile}
           latest={
             !accounts.isFetching && !accounts.isError
               ? accounts.data?.find((item) => item.id === editing?.id)
@@ -133,14 +174,17 @@ export function AccountsEditor({ onNotice }: { onNotice: (message: string) => vo
   );
 }
 
+/** 계정 추가·수정 팝업임. 휴대폰에서는 바텀시트와 2열 폼이며 사용 여부를 사용/사용 안 함 선택으로 둠. */
 function AccountDialog({
   account,
+  mobile,
   latest,
   onClose,
   onSaved,
   onReload,
 }: {
   account: AuthUser | null;
+  mobile: boolean;
   latest?: AuthUser;
   onClose: () => void;
   onSaved: () => void;
@@ -221,80 +265,96 @@ function AccountDialog({
     }
   }
 
-  return (
-    <Modal
-      title={account?.passwordSet === false ? '비밀번호 설정' : account ? '계정 수정' : '계정 추가'}
-      size="sm"
-      onClose={() => {
-        if (!save.isPending) onClose();
-      }}
-      footer={
-        <>
-          <Button disabled={save.isPending} onClick={onClose}>
-            취소
-          </Button>
-          <Button variant="primary" disabled={save.isPending} onClick={() => void submit()}>
-            {save.isPending ? '저장 중' : account ? '저장' : '생성'}
-          </Button>
-        </>
-      }
+  const title =
+    account?.passwordSet === false ? '비밀번호 설정' : account ? '계정 수정' : '계정 추가';
+  const requestClose = () => {
+    if (!save.isPending) onClose();
+  };
+  const footer = (
+    <>
+      <Button disabled={save.isPending} onClick={onClose}>
+        취소
+      </Button>
+      <Button variant="primary" disabled={save.isPending} onClick={() => void submit()}>
+        {save.isPending ? '저장 중' : account ? '저장' : '생성'}
+      </Button>
+    </>
+  );
+  const wide = mobile ? 'is-wide' : undefined;
+  const form = (
+    <form
+      className={mobile ? 'crm-account-form crm-account-form--grid' : 'crm-account-form'}
+      onSubmit={(event) => void submit(event)}
     >
-      <form className="crm-account-form" onSubmit={(event) => void submit(event)}>
-        <TextInput
-          label="계정"
+      <TextInput
+        label="계정"
+        showLabel
+        required
+        maxLength={50}
+        autoComplete="off"
+        value={draft.username}
+        disabled={save.isPending}
+        onChange={(event) => change({ username: event.target.value })}
+      />
+      <TextInput
+        label="이름"
+        showLabel
+        required
+        maxLength={50}
+        autoComplete="off"
+        value={draft.name}
+        disabled={save.isPending}
+        onChange={(event) => change({ name: event.target.value })}
+      />
+      <Select
+        label="권한"
+        showLabel
+        value={draft.role}
+        disabled={save.isPending}
+        options={[
+          { value: 'member', label: '사용자' },
+          { value: 'admin', label: '관리자' },
+        ]}
+        onValueChange={(role) => change({ role: role as AuthUser['role'] })}
+      />
+      {mobile && (
+        <SegmentedControl
+          label="사용 여부"
           showLabel
-          required
-          maxLength={50}
-          autoComplete="off"
-          value={draft.username}
-          disabled={save.isPending}
-          onChange={(event) => change({ username: event.target.value })}
-        />
-        <TextInput
-          label="이름"
-          showLabel
-          required
-          maxLength={50}
-          autoComplete="off"
-          value={draft.name}
-          disabled={save.isPending}
-          onChange={(event) => change({ name: event.target.value })}
-        />
-        <Select
-          label="권한"
-          showLabel
-          value={draft.role}
+          value={draft.active ? 'on' : 'off'}
           disabled={save.isPending}
           options={[
-            { value: 'member', label: '사용자' },
-            { value: 'admin', label: '관리자' },
+            { value: 'on', label: '사용' },
+            { value: 'off', label: '사용 안 함' },
           ]}
-          onValueChange={(role) => change({ role: role as AuthUser['role'] })}
+          onValueChange={(value) => change({ active: value === 'on' })}
         />
-        <TextInput
-          label={account ? '새 비밀번호' : '비밀번호'}
-          showLabel
-          type="password"
-          autoComplete="new-password"
-          maxLength={256}
-          value={draft.password}
-          disabled={save.isPending}
-          onChange={(event) => change({ password: event.target.value })}
-        />
-        <TextInput
-          label="비밀번호 확인"
-          showLabel
-          type="password"
-          autoComplete="new-password"
-          maxLength={256}
-          value={confirm}
-          disabled={save.isPending}
-          onChange={(event) => setConfirm(event.target.value)}
-        />
-        <p className="lb-help-text lb-help-text--plain">
-          비밀번호는 4~128자입니다.{' '}
-          {hasPassword ? '빈칸이면 기존 비밀번호를 유지합니다.' : '나중에 설정해도 됩니다.'}
-        </p>
+      )}
+      <TextInput
+        label={account ? '새 비밀번호' : '비밀번호'}
+        showLabel
+        type="password"
+        autoComplete="new-password"
+        maxLength={256}
+        value={draft.password}
+        disabled={save.isPending}
+        onChange={(event) => change({ password: event.target.value })}
+      />
+      <TextInput
+        label="비밀번호 확인"
+        showLabel
+        type="password"
+        autoComplete="new-password"
+        maxLength={256}
+        value={confirm}
+        disabled={save.isPending}
+        onChange={(event) => setConfirm(event.target.value)}
+      />
+      <p className={`lb-help-text lb-help-text--plain${wide ? ` ${wide}` : ''}`}>
+        비밀번호는 4~128자입니다.{' '}
+        {hasPassword ? '빈칸이면 기존 비밀번호를 유지합니다.' : '나중에 설정해도 됩니다.'}
+      </p>
+      {!mobile && (
         <label className="crm-account-active">
           <input
             type="checkbox"
@@ -304,14 +364,31 @@ function AccountDialog({
           />
           계정 사용
         </label>
-        {!hasPassword && (
-          <p className="lb-help-text lb-help-text--plain">
-            비밀번호 설정 후 계정 사용을 선택하면 로그인할 수 있습니다.
-          </p>
-        )}
-        {error && <InlineMessage>{error}</InlineMessage>}
-        {conflict && latest && <Button onClick={() => onReload(latest)}>최신 정보 불러오기</Button>}
-      </form>
+      )}
+      {!hasPassword && (
+        <p className={`lb-help-text lb-help-text--plain${wide ? ` ${wide}` : ''}`}>
+          비밀번호 설정 후 계정 사용을 선택하면 로그인할 수 있습니다.
+        </p>
+      )}
+      {error && (
+        <div className={wide}>
+          <InlineMessage>{error}</InlineMessage>
+        </div>
+      )}
+      {conflict && latest && (
+        <div className={wide}>
+          <Button onClick={() => onReload(latest)}>최신 정보 불러오기</Button>
+        </div>
+      )}
+    </form>
+  );
+  return mobile ? (
+    <BottomSheet title={title} footer={footer} onClose={requestClose}>
+      {form}
+    </BottomSheet>
+  ) : (
+    <Modal title={title} size="sm" onClose={requestClose} footer={footer}>
+      {form}
     </Modal>
   );
 }

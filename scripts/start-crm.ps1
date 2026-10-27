@@ -3,11 +3,49 @@
 CRM API(5187)와 화면 개발 서버(5177)를 실행함.
   -Background   창을 닫아도 서버를 유지함. 로그는 .local/api.log·web.log
   -OpenBrowser  준비되면 브라우저로 http://127.0.0.1:5177 을 엶
+  -Workspace    배포된 릴리스 대신 현재 작업공간의 코드를 실행함.
+현재 릴리스가 .local/current-release.txt에 지정되어 있으면 해당 릴리스를 실행함.
+파일 내용은 .local/releases를 기준으로 한 상대 경로임.
 처음 실행하면 의존성을 설치하고, data 폴더가 없으면 초기 자료(2026-10 주간 보고 18개 업체)를 만듦.
 #>
-param([switch]$Background, [switch]$OpenBrowser)
+param([switch]$Background, [switch]$OpenBrowser, [switch]$Workspace)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/crm-process.ps1"
+
+if (!$Workspace) {
+    $releasePointer = Join-Path $crmRoot '.local/current-release.txt'
+    if (Test-Path -LiteralPath $releasePointer) {
+        $relativeRelease = ([string](Get-Content -LiteralPath $releasePointer -Raw)).Trim()
+        if (!$relativeRelease -or [IO.Path]::IsPathRooted($relativeRelease) -or
+            (($relativeRelease -split '[/\\]') -contains '..')) {
+            throw '현재 릴리스는 .local/releases 하위의 상대 경로여야 함'
+        }
+        $releasesRoot = [IO.Path]::GetFullPath((Join-Path $crmRoot '.local/releases'))
+        $releasePrefix = $releasesRoot.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+        $releaseRoot = [IO.Path]::GetFullPath((Join-Path $releasesRoot $relativeRelease))
+        if (!$releaseRoot.StartsWith($releasePrefix, [StringComparison]::OrdinalIgnoreCase)) {
+            throw '현재 릴리스가 .local/releases 경로를 벗어남'
+        }
+        $releaseRoot = (Resolve-Path -LiteralPath $releaseRoot).ProviderPath
+        if (!$releaseRoot.StartsWith($releasePrefix, [StringComparison]::OrdinalIgnoreCase)) {
+            throw '현재 릴리스의 실제 경로가 .local/releases를 벗어남'
+        }
+        $releaseScript = Join-Path $releaseRoot 'scripts/start-crm.ps1'
+        if (!(Test-Path -LiteralPath $releaseScript -PathType Leaf)) {
+            throw '현재 릴리스의 시작 스크립트가 없음'
+        }
+        # 연결 경로를 통한 릴리스 외부 실행을 막음. data·node_modules 연결은 검사 대상이 아님.
+        $entry = Get-Item -LiteralPath $releaseScript
+        while ($entry -and !$entry.FullName.Equals($crmRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw '현재 릴리스의 시작 경로에는 연결 경로를 사용할 수 없음'
+            }
+            $entry = if ($entry.PSIsContainer) { $entry.Parent } else { $entry.Directory }
+        }
+        & $releaseScript -Background:$Background -OpenBrowser:$OpenBrowser
+        return
+    }
+}
 
 $nodeVersion = (node --version) -replace '^v', ''
 if ([int]($nodeVersion.Split('.')[0]) -ne 24) { throw "Node.js 24가 필요함. 현재 $nodeVersion" }

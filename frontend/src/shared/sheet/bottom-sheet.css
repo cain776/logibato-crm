@@ -1,0 +1,69 @@
+/* 휴대폰 바텀시트임(파이프라인 필터·등록). 위 모서리만 둥글고 화면 높이의 94%까지 올라옴. 컨트롤은 손가락 크기(44px)임. */
+.crm-sheet {
+  --lb-control-height: var(--lb-control-height-lg);
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 94dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lb-radius-lg) var(--lb-radius-lg) 0 0;
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-overlay);
+  color: var(--lb-color-text);
+}
+.crm-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.crm-sheet::backdrop {
+  background: var(--lb-color-overlay);
+}
+.crm-sheet-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--lb-section-bar-height);
+  padding: var(--lb-space-1) var(--lb-space-2) var(--lb-space-1) var(--lb-space-4);
+  border-bottom: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg-card-header);
+}
+.crm-sheet-header h2 {
+  margin: 0;
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+  letter-spacing: var(--lb-letter-spacing-tight);
+}
+.crm-sheet-intro {
+  margin: 0;
+  padding: var(--lb-space-4) var(--lb-space-4) 0;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  line-height: var(--lb-line-height-relaxed);
+}
+.crm-sheet-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  min-height: 0;
+  padding: var(--lb-space-4);
+  overflow: auto;
+}
+.crm-sheet-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3) var(--lb-space-4);
+  border-top: 1px solid var(--lb-color-border);
+}
+.crm-sheet-note {
+  flex: 1;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}

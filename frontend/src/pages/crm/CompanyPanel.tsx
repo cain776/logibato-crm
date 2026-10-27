@@ -1,20 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Button, InlineMessage, StatusBadge } from '../../design-system';
-import { statusLabels, ownerName, type CompanyView } from '../../entities/crm/model';
-import { useCompanyDetail, useSave, useSettings } from '../../entities/crm/queries';
+import { Button, StatusBadge } from '../../design-system';
+import { useCompanyDetail, useSettings } from '../../entities/crm/queries';
+import { errorMessage } from '../../shared/api/client';
+import { useDirtyGuard } from '../../shared/lib/dirty-guard';
 import {
-  CompanyBasicFields,
-  CompanySalesFields,
-  ContactsEditor,
-  toCompanyDraft,
-  toCompanyPayload,
-  validateCompany,
-  type CompanyDraft,
-} from '../../features/companies/CompanyForm';
-import { api, errorMessage } from '../../shared/api/client';
+  CompanyEditSections,
+  companyBasicItems,
+  companySalesItems,
+  useCompanyEdit,
+} from './company-detail';
 import { PanelSection, ProfileFields, SidePanel, SidePanelState } from './SidePanel';
-
-type Editing = { base: CompanyView; draft: CompanyDraft };
 
 /**
  * 업체 정보 오른쪽 카드임. 업체 기본 정보만 보여주며 제목줄의 수정 → 저장으로 이 자리에서 고침.
@@ -32,20 +26,8 @@ export function CompanyPanel({
 }) {
   const settings = useSettings();
   const detail = useCompanyDetail(companyId);
-  const [editing, setEditing] = useState<Editing>();
-  const [error, setError] = useState('');
-  const save = useSave((payload: object) => api('PUT', `/companies/${companyId}`, payload));
-  const dirty =
-    !!editing && JSON.stringify(editing.draft) !== JSON.stringify(toCompanyDraft(editing.base));
-
-  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
-  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  const edit = useCompanyEdit(companyId, onNotice);
+  useDirtyGuard(edit.dirty, onDirtyChange);
 
   const label = '업체 정보';
   if (!companyId)
@@ -69,122 +51,43 @@ export function CompanyPanel({
     );
 
   const { company } = detail.data;
-  const change = (patch: Partial<CompanyDraft>) =>
-    setEditing((previous) => previous && { ...previous, draft: { ...previous.draft, ...patch } });
-
-  function cancel() {
-    if (dirty && !window.confirm('저장하지 않은 변경을 버릴까요?')) return;
-    setEditing(undefined);
-    setError('');
-  }
-
-  async function submit() {
-    if (!editing) return;
-    const problem = validateCompany(editing.draft);
-    if (problem) return setError(problem);
-    try {
-      await save.mutateAsync({
-        ...toCompanyPayload(editing.draft),
-        updatedAt: editing.base.updatedAt,
-      });
-      setEditing(undefined);
-      setError('');
-      onNotice('업체 정보를 저장했습니다.');
-    } catch (failure) {
-      setError(errorMessage(failure));
-    }
-  }
-
   return (
     <SidePanel
       label={label}
       title={company.name}
       actions={
-        editing ? (
+        edit.editing ? (
           <>
-            <Button onClick={cancel}>취소</Button>
+            <Button onClick={edit.cancel}>취소</Button>
             <Button
               variant="primary"
-              disabled={!dirty || save.isPending}
-              onClick={() => void submit()}
+              disabled={!edit.dirty || edit.saving}
+              onClick={() => void edit.submit()}
             >
-              {save.isPending ? '저장 중' : '저장'}
+              {edit.saving ? '저장 중' : '저장'}
             </Button>
           </>
         ) : (
-          <Button
-            variant="primary"
-            onClick={() => {
-              setError('');
-              setEditing({ base: company, draft: toCompanyDraft(company) });
-            }}
-          >
+          <Button variant="primary" onClick={() => edit.start(company)}>
             수정
           </Button>
         )
       }
     >
-      {editing ? (
-        <>
-          {error && <InlineMessage>{error}</InlineMessage>}
-          {/* 수정도 보기와 같은 항목명 왼쪽 · 한 줄 두 항목 배치로 입력함. */}
-          <PanelSection title="기업 정보">
-            <CompanyBasicFields
-              draft={editing.draft}
-              onChange={change}
-              settings={settings.data}
-              layout="rows"
-            />
-          </PanelSection>
-          <PanelSection title="영업 정보">
-            <CompanySalesFields
-              draft={editing.draft}
-              onChange={change}
-              settings={settings.data}
-              layout="rows"
-            />
-          </PanelSection>
-          <PanelSection title="상대 담당자">
-            <div className="crm-table-scroll">
-              <ContactsEditor
-                contacts={editing.draft.contacts}
-                onChange={(contacts) => change({ contacts })}
-              />
-            </div>
-          </PanelSection>
-        </>
+      {edit.editing ? (
+        <CompanyEditSections
+          draft={edit.editing.draft}
+          error={edit.error}
+          onChange={edit.change}
+          settings={settings.data}
+        />
       ) : (
         <>
           <PanelSection title="기업 정보">
-            <ProfileFields
-              columns={2}
-              items={[
-                ['업체명', company.name],
-                ['분류', company.category],
-                ['상태', statusLabels[company.status]],
-                ['별칭', company.aliases.join(', ')],
-                ['국가', company.country],
-                ['업종', company.industry],
-                ['사업', company.services.join(' · ')],
-                ['홈페이지', company.website],
-                ['우편번호', company.postalCode],
-                ['기본주소', company.address, 'wide'],
-                ['상세주소', company.addressDetail, 'wide'],
-              ]}
-            />
+            <ProfileFields columns={2} items={companyBasicItems(company)} />
           </PanelSection>
           <PanelSection title="영업 정보">
-            <ProfileFields
-              columns={2}
-              items={[
-                ['내부 담당자', ownerName(settings.data, company.ownerId)],
-                ['유입 경로', company.source],
-                ['소개자', company.referrer],
-                ['경쟁사', company.competitors.join(', ')],
-                ['셀러 코드', company.wmsSellerCode],
-                ['비고', company.memo, 'multiline'],
-              ]}
-            />
+            <ProfileFields columns={2} items={companySalesItems(company, settings.data)} />
           </PanelSection>
           {/* 담당자가 없어도 표 머리는 유지하고 빈 목록 안내를 표 안에 둠. */}
           <PanelSection title="상대 담당자">

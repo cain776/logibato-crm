@@ -10,16 +10,25 @@ import {
   type RowSelectionState,
 } from '../../design-system';
 import { isoWeek, ownerOptions, type CaseView } from '../../entities/crm/model';
-import { useCases, useCompanies, useSave, useSettings } from '../../entities/crm/queries';
+import { useCases, useCompanies, useSettings } from '../../entities/crm/queries';
 import { useClientTable } from '../../entities/crm/table';
 import { CaseDialog } from '../../features/cases/CaseDialog';
 import { ReportGenerate } from '../../features/weekly/ReportGenerate';
 import { ReportImport } from '../../features/weekly/ReportImport';
-import { api, errorMessage } from '../../shared/api/client';
+import { errorMessage } from '../../shared/api/client';
 import { today } from '../../shared/lib/files';
+import { useMobile } from '../../shared/lib/media';
 import { FilterDate } from '../../shared/form/FilterDate';
 import { weeklyColumns } from './record-columns';
 import { ListToolbar } from './SidePanel';
+import {
+  businessOptions,
+  emptyCheckFilters,
+  filterCheckRows,
+  openCaseRows,
+  useCaseActions,
+} from './weekly-cases';
+import { WeeklyMobile } from './WeeklyMobile';
 import './crm.css';
 
 type Tab = 'today' | 'report';
@@ -35,8 +44,8 @@ const checkViews = [
   { id: 'company', label: '업체별' },
   { id: 'date', label: '일자별' },
 ] as const;
-const emptyFilters = { business: '', owner: '', from: '', to: '' };
 
+/** 업체 점검임. 휴대폰(600px 이하)에서는 같은 조건·묶음을 카드 목록으로 보여줌(WeeklyMobile). */
 export function WeeklyPage({
   tab,
   checkView,
@@ -52,8 +61,25 @@ export function WeeklyPage({
   onWeekChange: (week: string) => void;
   onOpenCase: OpenCase;
 }) {
+  const mobile = useMobile();
   const current = week ?? isoWeek(today());
   const [notice, setNotice] = useState('');
+  const toast = notice && <Toast message={notice} onClose={() => setNotice('')} />;
+  if (mobile)
+    return (
+      <>
+        <WeeklyMobile
+          tab={tab}
+          checkView={checkView}
+          onCheckViewChange={onCheckViewChange}
+          week={current}
+          onWeekChange={onWeekChange}
+          onOpenCase={onOpenCase}
+          onNotice={setNotice}
+        />
+        {toast}
+      </>
+    );
   return (
     <div className="crm-page">
       {tab === 'today' && (
@@ -73,7 +99,7 @@ export function WeeklyPage({
       {tab === 'report' && (
         <Reports week={current} onWeekChange={onWeekChange} onNotice={setNotice} />
       )}
-      {notice && <Toast message={notice} onClose={() => setNotice('')} />}
+      {toast}
     </div>
   );
 }
@@ -94,50 +120,21 @@ function ThisWeek({
   const settings = useSettings();
   const companies = useCompanies();
   const cases = useCases();
-  const [draft, setDraft] = useState(emptyFilters);
-  const [filters, setFilters] = useState(emptyFilters);
+  const [draft, setDraft] = useState(emptyCheckFilters);
+  const [filters, setFilters] = useState(emptyCheckFilters);
   const [selection, setSelection] = useState<RowSelectionState>({});
   const tableRoot = useRef<HTMLDivElement>(null);
   const [revealRequest, setRevealRequest] = useState<{ id: string }>();
   const [dialog, setDialog] = useState<{ item?: CaseView; initialCompanyId?: string }>();
-  const remove = useSave((item: CaseView) =>
-    api('DELETE', `/cases/${encodeURIComponent(item.id)}`, { updatedAt: item.updatedAt }),
-  );
-  const weeklyCheck = useSave(({ item, enabled }: { item: CaseView; enabled: boolean }) =>
-    api('PUT', `/cases/${encodeURIComponent(item.id)}/weekly-check`, {
-      weeklyCheck: enabled,
-      updatedAt: item.updatedAt,
-    }),
-  );
-  const saving = remove.isPending || weeklyCheck.isPending;
+  const actions = useCaseActions(onNotice);
+  const saving = actions.saving;
   const now = today();
   const columns = useMemo(() => {
     const byId = new Map((companies.data ?? []).map((company) => [company.id, company]));
     return weeklyColumns(settings.data, now, (id) => byId.get(id), view);
   }, [settings.data, now, companies.data, view]);
-  const rows = useMemo(
-    () =>
-      (cases.data ?? [])
-        .filter((row) => row.status === 'open')
-        .sort(
-          (a, b) =>
-            (a.companyName ?? '').localeCompare(b.companyName ?? '', 'ko') ||
-            a.companyId.localeCompare(b.companyId) ||
-            (a.nextActionAt ?? '9999').localeCompare(b.nextActionAt ?? '9999'),
-        ),
-    [cases.data],
-  );
-  const filtered = useMemo(
-    () =>
-      rows.filter(
-        (row) =>
-          (!filters.business || row.business === filters.business) &&
-          (!filters.owner || row.ownerId === filters.owner) &&
-          (!filters.from || (!!row.nextActionAt && row.nextActionAt >= filters.from)) &&
-          (!filters.to || (!!row.nextActionAt && row.nextActionAt <= filters.to)),
-      ),
-    [rows, filters],
-  );
+  const rows = useMemo(() => openCaseRows(cases.data ?? []), [cases.data]);
+  const filtered = useMemo(() => filterCheckRows(rows, filters), [rows, filters]);
   const { table, sorted, revealRow } = useClientTable(
     filtered,
     columns,
@@ -174,44 +171,19 @@ function ThisWeek({
       onNotice('이 안건은 현재 미해결 목록에 없습니다. 최신 목록을 확인해주세요.');
       return;
     }
-    setDraft(emptyFilters);
-    setFilters(emptyFilters);
+    setDraft(emptyCheckFilters);
+    setFilters(emptyCheckFilters);
     setSelection({ [existing.id]: true });
     setRevealRequest({ id: existing.id });
     onNotice('기존 안건을 불러왔습니다.');
   }
 
-  function destroy() {
-    if (
-      !item ||
-      !window.confirm(`'${item.title}' 안건을 삭제할까요? 삭제한 안건은 되돌릴 수 없습니다.`)
-    )
-      return;
-    remove.mutate(item, {
-      onSuccess: () => {
-        setSelection({});
-        onNotice('안건을 삭제했습니다.');
-      },
-      onError: (error) => onNotice(errorMessage(error)),
-    });
-  }
-
-  async function toggleWeeklyCheck() {
-    if (!item || saving) return;
-    const enabled = !item.weeklyCheck;
-    try {
-      await weeklyCheck.mutateAsync({ item, enabled });
-      onNotice(enabled ? '주간 점검 마크를 표시했습니다.' : '주간 점검 마크를 해제했습니다.');
-    } catch (error) {
-      onNotice(errorMessage(error));
-    }
-  }
   return (
     <>
       <FilterPanel
         onReset={() => {
-          setDraft(emptyFilters);
-          setFilters(emptyFilters);
+          setDraft(emptyCheckFilters);
+          setFilters(emptyCheckFilters);
           setSelection({});
           table.pagination && table.pagination.onPageChange(0);
         }}
@@ -246,16 +218,7 @@ function ThisWeek({
           width="large"
           desktopWidth="standard"
           value={draft.business}
-          options={[
-            { value: '', label: '전체 사업' },
-            ...[
-              ...new Set(
-                rows.map((row) => row.business).filter((value): value is string => !!value),
-              ),
-            ]
-              .sort()
-              .map((value) => ({ value, label: value })),
-          ]}
+          options={[{ value: '', label: '전체 사업' }, ...businessOptions(rows)]}
           onValueChange={(business) => setDraft({ ...draft, business })}
         />
         <Select
@@ -313,14 +276,14 @@ function ThisWeek({
               <Button
                 variant="danger"
                 disabled={!item || pending || !!failure || saving}
-                onClick={destroy}
+                onClick={() => item && actions.destroy(item, () => setSelection({}))}
               >
                 삭제
               </Button>
               <Button
                 disabled={!item || pending || !!failure || saving}
                 aria-pressed={!!item?.weeklyCheck}
-                onClick={() => void toggleWeeklyCheck()}
+                onClick={() => item && void actions.toggleWeeklyCheck(item)}
               >
                 {item?.weeklyCheck ? '주간 점검 해제' : '주간 점검 표시'}
               </Button>

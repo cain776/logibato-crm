@@ -8,16 +8,6 @@ import {
   Select,
   Toast,
 } from '../../design-system';
-import {
-  selectionOptions,
-  daysSince,
-  openPipelineStages,
-  options,
-  ownerOptions,
-  stageLabels,
-  userName,
-  type CompanyView,
-} from '../../entities/crm/model';
 import { sheetColumns, sheetRow } from '../../entities/crm/pipeline-sheet';
 import {
   caseLine,
@@ -27,57 +17,28 @@ import {
 } from '../../entities/crm/pipelines';
 import { useCases, useCompanies, useSave, useSettings } from '../../entities/crm/queries';
 import { PipelineLineDialog } from '../../features/pipeline/PipelineLineDialog';
-import { matchesKeyword, useClientTable } from '../../entities/crm/table';
+import { useClientTable } from '../../entities/crm/table';
 import { api, errorMessage } from '../../shared/api/client';
 import { FilterDate } from '../../shared/form/FilterDate';
 import { downloadExcel, today } from '../../shared/lib/files';
+import { useMobile } from '../../shared/lib/media';
+import { PipelineMobile } from './PipelineMobile';
 import { PipelinePanel, type PipelineTab } from './PipelinePanel';
+import {
+  emptyPipelineFilters as empty,
+  filterPipelines,
+  pipelineFilterOptions,
+} from './pipeline-list';
 import { pipelineColumns } from './record-columns';
 import { ListToolbar } from './SidePanel';
 import './crm.css';
-
-// 기본은 진행 중 업체만 보임. 진행 중은 마감 전 업체와, 마감됐어도 진행 중 안건이 남은 업체(업체 점검과 같은 안건)임.
-// 수주·실주로 마감된 업체 전체는 진행 상태 '마감'·'전체'로 봄.
-const empty = {
-  status: 'open',
-  keyword: '',
-  quarter: '',
-  category: '',
-  stage: '',
-  service: '',
-  owner: '',
-  unchecked: '',
-  from: '',
-  to: '',
-};
-const allOption = (label: string) => ({ value: '', label });
 
 /**
  * 파이프라인임(기획 5.3 v0.7). 한 줄 = 업체 × 사업이며 기본 페이지는 200건임. 열 순서는 파이프라인 시트와 같음.
  * 기본 정렬은 분기(최신 먼저) → 담당자(Michael → Colin → 그 밖) → Creation Date(최신 먼저) → 확률(높은 순) → 업체명이며, 표 머리를 누르면 그 열로 다시 정렬함.
  * 행을 누르면 오른쪽 카드에 고객화 정보와 안건(이슈)을 보여줌. 선택 업체·안건은 URL이 소유함.
+ * 휴대폰(600px 이하)에서는 같은 조건·순서를 분기별 카드 목록으로 보여주고 카드를 제자리에서 펼침(PipelineMobile).
  */
-/** 담당자 기본 순서임. 목록에 없는 담당자는 이름순으로 그 뒤에 둠. */
-const ownerOrder = ['Michael', 'Colin'];
-const desc = (a?: string, b?: string) =>
-  (b ?? '').localeCompare(a ?? '') || Number(!a) - Number(!b);
-/** 파이프라인 기본 순서: 분기 최신 → 담당자 → Creation Date 최신 → 확률 높은 순 → 업체명. 빈 값은 뒤로 감. */
-function pipelineOrder(a: CompanyView, b: CompanyView, owner: (id: string) => string) {
-  const rank = (row: CompanyView) => {
-    const index = ownerOrder.indexOf(owner(row.ownerId));
-    return index < 0 ? ownerOrder.length : index;
-  };
-  return (
-    desc(a.quarter, b.quarter) ||
-    rank(a) - rank(b) ||
-    owner(a.ownerId).localeCompare(owner(b.ownerId), 'ko') ||
-    // 화면의 'Creation Date' 칸(파이프라인 줄 생성일)과 같은 값임.
-    desc(a.openedAt, b.openedAt) ||
-    (b.probability ?? -1) - (a.probability ?? -1) ||
-    a.name.localeCompare(b.name, 'ko')
-  );
-}
-
 export function PipelinePage({
   selectedId,
   business,
@@ -93,6 +54,7 @@ export function PipelinePage({
   onSelect: (companyId?: string, caseId?: string, business?: string, service?: string) => void;
   onOpenCompany: (id: string) => void;
 }) {
+  const mobile = useMobile();
   const settings = useSettings();
   const companies = useCompanies();
   const cases = useCases();
@@ -133,36 +95,10 @@ export function PipelinePage({
     [pipelines],
   );
   // 기본 순서로 먼저 줄 세움. 표 머리로 정렬해도 안정 정렬이라 같은 값 안에서는 이 순서가 유지됨.
-  const rows = useMemo(() => {
-    const unchecked = Number(filters.unchecked);
-    return pipelines
-      .filter(
-        (row) =>
-          matchesKeyword(filters.keyword, [
-            row.name,
-            row.business,
-            ...row.aliases,
-            ...(row.routes ?? []),
-            row.lastSummary,
-            row.nextAction,
-            row.remark,
-          ]) &&
-          (!filters.status ||
-            (filters.status === 'closed'
-              ? row.stage === 'closed'
-              : row.stage !== 'closed' || row.companyOpenCaseCount > 0)) &&
-          (!filters.quarter || row.quarter === filters.quarter) &&
-          (!filters.category || row.category === filters.category) &&
-          (!filters.stage || row.stage === filters.stage) &&
-          (!filters.service || row.services.includes(filters.service)) &&
-          (!filters.owner || row.ownerId === filters.owner) &&
-          (!filters.from || (!!row.lastUpdatedAt && row.lastUpdatedAt >= filters.from)) &&
-          (!filters.to || (!!row.lastUpdatedAt && row.lastUpdatedAt <= filters.to)) &&
-          (!unchecked ||
-            (row.stage !== 'closed' && (daysSince(row.lastUpdatedAt, now) ?? 9999) >= unchecked)),
-      )
-      .sort((a, b) => pipelineOrder(a, b, (id) => userName(settings.data, id)));
-  }, [pipelines, filters, now, settings.data]);
+  const rows = useMemo(
+    () => filterPipelines(pipelines, filters, now, settings.data),
+    [pipelines, filters, now, settings.data],
+  );
   const { table, sorted, resetPage } = useClientTable(rows, columns, [], {
     numbered: true,
   });
@@ -206,6 +142,113 @@ export function PipelinePage({
         }
       : undefined);
 
+  const filterOptions = pipelineFilterOptions(settings.data, quarters);
+  const selectedCases = (cases.data ?? []).filter(
+    (row) =>
+      row.companyId === selectedId &&
+      selectedCompany &&
+      caseLine(row, selectedCompany).business === selected?.business &&
+      caseLine(row, selectedCompany).service === selected?.service,
+  );
+  const selectCase = (id?: string) =>
+    onSelect(selectedId, id, selected?.business, selected?.service || undefined);
+  const openCompany = (id: string) => {
+    if (panelDirty && !window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 이동할까요?'))
+      return;
+    onOpenCompany(id);
+  };
+
+  // 휴대폰 안건 폼은 카드 안에 있으므로 선택 줄을 숨기는 조회만 확인함. 승인하면 선택도 닫아 반복 확인을 막음.
+  function applyMobileFilters(next: typeof empty) {
+    const keepsSelection = filterPipelines(pipelines, next, now, settings.data).some(
+      (row) => row.rowId === selected?.rowId,
+    );
+    if (panelDirty && !keepsSelection) {
+      if (!window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 조회할까요?')) return;
+      setPanelDirty(false);
+      onSelect(undefined);
+    }
+    setFilters(next);
+  }
+
+  function deleteLine(row: PipelineView) {
+    const label = [row.name, row.business, row.service].filter(Boolean).join(' · ');
+    if (
+      !window.confirm(
+        `'${label}' 파이프라인 줄을 삭제할까요? 같은 업체의 다른 줄은 그대로 남습니다.`,
+      )
+    )
+      return;
+    removeLine.mutate(row, {
+      onSuccess: () => {
+        onSelect(undefined);
+        setNotice('파이프라인 줄을 삭제했습니다.');
+      },
+      onError: (failure) => setNotice(errorMessage(failure)),
+    });
+  }
+
+  const overlays = (
+    <>
+      {registering && (
+        <PipelineLineDialog
+          companies={companies.data ?? []}
+          settings={settings.data}
+          initialCompanyId={selectedId}
+          onClose={() => setRegistering(false)}
+          onSaved={(company, business, service) => {
+            onSelect(company.id, undefined, business, service);
+            setNotice('파이프라인에 등록했습니다.');
+          }}
+        />
+      )}
+      {notice && <Toast message={notice} onClose={() => setNotice('')} />}
+    </>
+  );
+
+  if (mobile)
+    return (
+      <>
+        <PipelineMobile
+          pipelines={pipelines}
+          rows={rows}
+          filters={filters}
+          onFiltersChange={applyMobileFilters}
+          filterOptions={filterOptions}
+          settings={settings.data}
+          loading={companies.isPending}
+          error={companies.isError ? errorMessage(companies.error) : undefined}
+          onRetry={() => void companies.refetch()}
+          selected={selected}
+          businesses={selectedCompany?.services ?? []}
+          cases={selectedCases}
+          casesLoading={!!selectedId && cases.isPending}
+          casesError={selectedId && cases.isError ? errorMessage(cases.error) : undefined}
+          onRetryCases={() => void cases.refetch()}
+          caseId={caseId}
+          tab={panelTab}
+          onTabChange={setPanelTab}
+          onToggle={(row) => {
+            if (
+              panelDirty &&
+              !window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 이동할까요?')
+            )
+              return;
+            if (row.rowId === selected?.rowId) onSelect(undefined);
+            else onSelect(row.id, undefined, row.business, row.service || undefined);
+          }}
+          onSelectCase={selectCase}
+          onOpenCompany={openCompany}
+          onRegister={() => setRegistering(true)}
+          onDelete={deleteLine}
+          deleting={removeLine.isPending}
+          onNotice={setNotice}
+          onDirtyChange={setPanelDirty}
+        />
+        {overlays}
+      </>
+    );
+
   return (
     <div className="crm-page">
       <FilterPanel
@@ -226,32 +269,28 @@ export function PipelinePage({
           label="진행 상태"
           width="standard"
           value={draft.status}
-          options={[
-            { value: 'open', label: '진행 중' },
-            { value: 'closed', label: '마감' },
-            allOption('전체 상태'),
-          ]}
+          options={filterOptions.status}
           onValueChange={(status) => setDraft({ ...draft, status })}
         />
         <Select
           label="분기"
           width="standard"
           value={draft.quarter}
-          options={[allOption('전체 분기'), ...quarters.map((value) => ({ value, label: value }))]}
+          options={filterOptions.quarter}
           onValueChange={(quarter) => setDraft({ ...draft, quarter })}
         />
         <Select
           label="분류"
           width="standard"
           value={draft.category}
-          options={[allOption('전체 분류'), ...selectionOptions(settings.data, 'category')]}
+          options={filterOptions.category}
           onValueChange={(category) => setDraft({ ...draft, category })}
         />
         <Select
           label="단계"
           width="standard"
           value={draft.stage}
-          options={[allOption('전체 단계'), ...options(stageLabels, openPipelineStages)]}
+          options={filterOptions.stage}
           onValueChange={(stage) => setDraft({ ...draft, stage })}
         />
         <FilterBreak />
@@ -260,26 +299,21 @@ export function PipelinePage({
           width="large"
           desktopWidth="standard"
           value={draft.service}
-          options={[allOption('전체 사업'), ...selectionOptions(settings.data, 'serviceType')]}
+          options={filterOptions.service}
           onValueChange={(service) => setDraft({ ...draft, service })}
         />
         <Select
           label="담당자"
           width="standard"
           value={draft.owner}
-          options={[allOption('전체 담당자'), ...ownerOptions(settings.data)]}
+          options={filterOptions.owner}
           onValueChange={(owner) => setDraft({ ...draft, owner })}
         />
         <Select
           label="미업데이트 기간"
           width="standard"
           value={draft.unchecked}
-          options={[
-            allOption('기간 전체'),
-            { value: '7', label: '7일 이상' },
-            { value: '14', label: '14일 이상' },
-            { value: '30', label: '30일 이상' },
-          ]}
+          options={filterOptions.unchecked}
           onValueChange={(unchecked) => setDraft({ ...draft, unchecked })}
         />
         <FilterDate
@@ -321,25 +355,7 @@ export function PipelinePage({
               <Button
                 variant="danger"
                 disabled={!selected?.business || removeLine.isPending}
-                onClick={() => {
-                  if (!selected) return;
-                  const label = [selected.name, selected.business, selected.service]
-                    .filter(Boolean)
-                    .join(' · ');
-                  if (
-                    !window.confirm(
-                      `'${label}' 파이프라인 줄을 삭제할까요? 같은 업체의 다른 줄은 그대로 남습니다.`,
-                    )
-                  )
-                    return;
-                  removeLine.mutate(selected, {
-                    onSuccess: () => {
-                      onSelect(undefined);
-                      setNotice('파이프라인 줄을 삭제했습니다.');
-                    },
-                    onError: (failure) => setNotice(errorMessage(failure)),
-                  });
-                }}
+                onClick={() => selected && deleteLine(selected)}
               >
                 삭제
               </Button>
@@ -355,13 +371,7 @@ export function PipelinePage({
           business={selected?.business}
           service={selected?.service}
           businesses={selectedCompany?.services ?? []}
-          cases={(cases.data ?? []).filter(
-            (row) =>
-              row.companyId === selectedId &&
-              selectedCompany &&
-              caseLine(row, selectedCompany).business === selected?.business &&
-              caseLine(row, selectedCompany).service === selected?.service,
-          )}
+          cases={selectedCases}
           caseId={caseId}
           tab={panelTab}
           onTabChange={setPanelTab}
@@ -377,34 +387,13 @@ export function PipelinePage({
             void companies.refetch();
             void cases.refetch();
           }}
-          onSelectCase={(id) =>
-            onSelect(selectedId, id, selected?.business, selected?.service || undefined)
-          }
-          onOpenCompany={(id) => {
-            if (
-              panelDirty &&
-              !window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 이동할까요?')
-            )
-              return;
-            onOpenCompany(id);
-          }}
+          onSelectCase={selectCase}
+          onOpenCompany={openCompany}
           onNotice={setNotice}
           onDirtyChange={setPanelDirty}
         />
       </div>
-      {registering && (
-        <PipelineLineDialog
-          companies={companies.data ?? []}
-          settings={settings.data}
-          initialCompanyId={selectedId}
-          onClose={() => setRegistering(false)}
-          onSaved={(company, business, service) => {
-            onSelect(company.id, undefined, business, service);
-            setNotice('파이프라인에 등록했습니다.');
-          }}
-        />
-      )}
-      {notice && <Toast message={notice} onClose={() => setNotice('')} />}
+      {overlays}
     </div>
   );
 }

@@ -272,6 +272,9 @@ export const statusLabels: Record<CompanyStatus, string> = {
   dormant: '휴면',
   closed: '종료',
 };
+/** 업체 상태 색: 진행 파랑, 운영 중 초록, 휴면·종료 회색. */
+export const companyStatusTone = (status: CompanyStatus): CellTone =>
+  status === 'active' ? 'info' : status === 'operating' ? 'success' : 'neutral';
 export const sectionLabels: Record<Section, string> = { lastWeek: '지난주', thisWeek: '이번 주' };
 
 export const options = <T extends string>(labels: Record<T, string>, keys?: readonly T[]) =>

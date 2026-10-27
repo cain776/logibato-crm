@@ -60,3 +60,70 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── 휴대폰 주간 보고 생성 ─────────────────────────────── */
+/* 주차 선택은 제목 아래 한 줄 전체, 복사·XLSX는 반반, 업체별 블록은 항목명 72px · 내용임. */
+.crm-report-m-week {
+  padding: var(--lb-space-3) var(--lb-space-4) 0;
+}
+.crm-report-m-week > .lb-field {
+  width: 100%;
+}
+.crm-report-m-actions {
+  display: flex;
+  gap: var(--lb-space-2);
+}
+.crm-report-m-actions > .lb-button {
+  flex: 1;
+}
+.crm-report-m-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg-subtle);
+}
+.crm-report-m-block > strong {
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-report-m-grid {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--lb-space-1) var(--lb-space-2);
+}
+.crm-report-m-grid > span:nth-child(odd) {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-report-m-grid > span:nth-child(even) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.crm-report-m-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-report-m-history > li {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-height: var(--lb-section-bar-height);
+  padding: var(--lb-space-2) var(--lb-space-4);
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-report-m-history > li > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lb-space-0-5);
+  min-width: 0;
+}
+.crm-report-m-history > li > div > span {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}

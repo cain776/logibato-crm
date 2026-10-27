@@ -5,7 +5,7 @@
   gap: var(--lb-space-2);
   min-width: 0;
 }
-/* 파이프라인 등록 팝업의 2열 입력칸임. 업체는 한 줄 전체를 씀. */
+/* 파이프라인 등록 팝업(휴대폰은 바텀시트)의 2열 입력칸임. 업체는 한 줄 전체를 씀. */
 .crm-pipeline-editor {
   display: flex;
   flex-direction: column;
@@ -23,7 +23,7 @@
   grid-column: 1 / -1;
 }
 @media (max-width: 600px) {
-  .crm-pipeline-grid--two {
-    grid-template-columns: minmax(0, 1fr);
+  .crm-pipeline-grid {
+    gap: var(--lb-space-3) var(--lb-space-2);
   }
 }

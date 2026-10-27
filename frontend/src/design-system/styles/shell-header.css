@@ -1,0 +1,160 @@
+/* 상단 헤더: 제목·유틸리티·도움말·헤더 탭임. */
+.lb-page-header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--lb-space-3);
+  height: var(--lb-section-bar-height);
+  padding: 0 var(--lb-space-4);
+  border-bottom: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg);
+}
+.lb-page-header h1 {
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+  flex: none;
+  margin: 0;
+  white-space: nowrap;
+  letter-spacing: var(--lb-letter-spacing-tight);
+}
+.lb-shell-utilities {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-0-5);
+  margin-left: auto;
+  flex: none;
+}
+.lb-shell-utility-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 var(--lb-space-1);
+  background: var(--lb-color-border);
+}
+.lb-shell-utility-menu,
+.lb-shell-help {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--lb-z-panel);
+  padding: var(--lb-space-1-5);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-overlay);
+}
+.lb-shell-utility-menu {
+  min-width: 168px;
+}
+.lb-shell-utility-menu .lb-button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: var(--lb-space-2);
+}
+.lb-shell-help {
+  width: min(320px, calc(100vw - 24px));
+  padding: var(--lb-space-4);
+  color: var(--lb-color-text);
+}
+.lb-shell-help strong {
+  font-size: var(--lb-font-size-body);
+}
+@media (min-width: 601px) {
+  /* 도움말을 읽도록 옮긴 자동 포커스가 팝업 전체에 바깥 링을 만들지 않도록 함. */
+  .lb-shell-help[data-initial-focus]:focus-visible {
+    outline: none;
+  }
+}
+.lb-shell-help p,
+.lb-shell-help small {
+  display: block;
+  margin: var(--lb-space-2) 0 0;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  line-height: var(--lb-line-height-relaxed);
+}
+.lb-mobile-proxy {
+  position: relative;
+  width: var(--lb-control-height);
+  padding: 0;
+  color: var(--lb-color-warning-strong);
+  background: var(--lb-color-warning-bg);
+}
+.lb-mobile-proxy > span {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-danger);
+}
+.lb-header-tabs {
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+}
+.lb-header-tabs::before {
+  content: '';
+  width: 1px;
+  height: 16px;
+  margin-top: var(--lb-space-5);
+  background: var(--lb-color-border);
+  float: left;
+}
+.lb-tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  height: var(--lb-section-bar-height);
+  gap: var(--lb-space-1);
+}
+.lb-tabs::-webkit-scrollbar {
+  display: none;
+}
+.lb-tabs button,
+.lb-tabs a {
+  flex: none;
+  padding: 0 var(--lb-space-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+}
+.lb-tabs a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.lb-tabs button[aria-selected='true'],
+.lb-tabs a[aria-current='page'] {
+  color: var(--lb-color-primary);
+  border-bottom-color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.lb-tabs button:hover:not(:disabled),
+.lb-tabs a:hover {
+  color: var(--lb-color-text-strong);
+}
+/* 탭은 스크롤 상자 높이를 꽉 채워 바깥 링이 잘리므로 안쪽 링으로 표시함. */
+.lb-tabs button:focus-visible,
+.lb-tabs a:focus-visible {
+  outline-offset: -2px;
+}
+@media (min-width: 601px) {
+  .lb-tabs--sm {
+    flex: none;
+    width: max-content;
+    max-width: 100%;
+    height: var(--lb-control-height-sm);
+    gap: 0;
+  }
+  .lb-tabs--sm button,
+  .lb-tabs--sm a {
+    padding: 0 var(--lb-space-1);
+    font-size: var(--lb-font-size-body);
+  }
+}

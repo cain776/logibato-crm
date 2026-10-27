@@ -1,0 +1,59 @@
+@media (max-width: 1400px) {
+  .lb-upload-fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .lb-sidebar:not([data-collapsed='true']) {
+    width: 192px;
+  }
+  .lb-page-header {
+    padding: 0 var(--lb-space-3);
+    gap: var(--lb-space-2);
+  }
+  .lb-upload-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lb-upload-fields > .lb-button {
+    grid-column: span 2;
+  }
+  .lb-main {
+    padding: var(--lb-space-3);
+  }
+  .lb-filter-fields {
+    padding: var(--lb-space-3);
+  }
+}
+@media (max-width: 600px) {
+  .lb-sidebar {
+    position: fixed;
+    z-index: var(--lb-z-drawer);
+    width: min(216px, calc(100vw - 40px));
+    box-shadow: var(--lb-shadow-overlay);
+  }
+  .lb-page-header {
+    padding-left: var(--lb-space-3);
+  }
+  .lb-page-header h1 {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lb-page-header .lb-user-menu {
+    margin-left: 0;
+  }
+  .lb-filter-fields > .lb-field {
+    flex: 1;
+    min-width: 120px;
+  }
+  .lb-keyword {
+    max-width: none;
+    min-width: 100%;
+  }
+  .lb-upload-fields {
+    padding: var(--lb-space-3);
+  }
+  .lb-pagination {
+    gap: var(--lb-space-2);
+  }
+}

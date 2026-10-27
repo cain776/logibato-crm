@@ -1,0 +1,101 @@
+.lb-info-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.lb-info-tip-desktop-icon {
+  display: none;
+}
+@media (min-width: 601px) {
+  .lb-info-tip .lb-info-tip-trigger {
+    position: relative;
+    border-radius: var(--lb-radius-full);
+    color: var(--lb-color-text-on-accent);
+  }
+  .lb-info-tip .lb-info-tip-trigger:hover:not(:disabled) {
+    background: transparent;
+  }
+  /* 28px 클릭 영역 안에 도움말 마크·물음표를 원래 크기의 80%로 표시함. */
+  .lb-info-tip-trigger::before {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    transform: scale(0.8);
+    border-radius: var(--lb-radius-full);
+    background: var(--lb-color-primary);
+  }
+  .lb-info-tip-trigger:hover::before,
+  .lb-info-tip-trigger[aria-pressed='true']::before {
+    background: var(--lb-color-primary-hover);
+  }
+  .lb-info-tip-trigger[aria-pressed='true']::before {
+    outline: 1px solid var(--lb-color-primary);
+    outline-offset: 2px;
+  }
+  .lb-info-tip-mobile-icon {
+    display: none;
+  }
+  .lb-info-tip-desktop-icon {
+    display: block;
+    position: relative;
+    transform: scale(0.8);
+    stroke-width: 2.6;
+  }
+}
+.lb-info-tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  /* 기존 320px보다 30% 넓은 공통 안내 너비임. */
+  width: min(416px, calc(100vw - var(--lb-space-4)));
+  max-height: calc(100dvh - var(--lb-space-4));
+  overflow: auto;
+  padding: var(--lb-space-4);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text);
+  box-shadow: var(--lb-shadow-overlay);
+  font-size: var(--lb-font-size-body);
+  font-weight: var(--lb-font-weight-regular);
+  line-height: var(--lb-line-height-relaxed);
+  text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  z-index: var(--lb-z-panel);
+}
+.lb-info-tooltip-section {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--lb-space-3);
+}
+.lb-info-tooltip-section + .lb-info-tooltip-section {
+  margin-top: var(--lb-space-3);
+  padding-top: var(--lb-space-3);
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.lb-info-tooltip-index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-info-bg);
+  color: var(--lb-color-info);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.lb-info-tooltip-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1);
+  color: var(--lb-color-text-secondary);
+  word-break: keep-all;
+}
+.lb-info-tooltip-title {
+  color: var(--lb-color-text-strong);
+  font-weight: var(--lb-font-weight-semibold);
+}

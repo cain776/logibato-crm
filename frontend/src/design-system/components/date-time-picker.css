@@ -1,0 +1,88 @@
+.lb-date-time-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1);
+  min-width: 0;
+}
+@media (min-width: 601px) {
+  .lb-filter-fields > .lb-date-time-picker[data-mode='date'] {
+    flex: 0 0 var(--lb-filter-width-standard);
+    width: var(--lb-filter-width-standard);
+    min-width: var(--lb-filter-width-standard);
+  }
+}
+.lb-date-time-trigger {
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--lb-space-3);
+  font-variant-numeric: tabular-nums;
+}
+.lb-date-time-trigger [data-placeholder] {
+  color: var(--lb-color-text-muted);
+}
+.lb-date-time-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+}
+.lb-date-time-month {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--lb-space-2);
+}
+.lb-date-time-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--lb-space-1);
+}
+.lb-date-time-weekday {
+  text-align: center;
+  padding-block: var(--lb-space-2);
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.lb-date-time-day {
+  padding-inline: 0;
+  font-variant-numeric: tabular-nums;
+}
+.lb-date-time-day[data-outside]:not([aria-pressed='true']) {
+  color: var(--lb-color-text-muted);
+}
+.lb-date-time-day[aria-current='date']:not([aria-pressed='true']) {
+  border-color: var(--lb-color-primary-border);
+  color: var(--lb-color-primary);
+  background: var(--lb-color-primary-soft);
+}
+.lb-date-time-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.lb-date-time-clock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--lb-space-3);
+  padding-top: var(--lb-space-3);
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.lb-date-time-clock > span {
+  display: grid;
+  align-items: center;
+  height: var(--lb-control-height);
+  color: var(--lb-color-text-muted);
+}
+.lb-date-time-summary {
+  padding: var(--lb-space-3);
+  border-radius: var(--lb-radius);
+  color: var(--lb-color-text-secondary);
+  background: var(--lb-color-bg-subtle);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lb-date-time-clear {
+  margin-right: auto;
+}

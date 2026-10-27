@@ -1,0 +1,81 @@
+.lb-loading-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lb-z-loading);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lb-color-overlay-light);
+  pointer-events: none;
+}
+.lb-loading-popup {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-3);
+  min-width: 220px;
+  max-width: calc(100vw - 48px);
+  padding: var(--lb-space-4) var(--lb-space-5);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius-lg);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-medium);
+  box-shadow: var(--lb-shadow-overlay);
+}
+.lb-loading-popup-spinner {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--lb-color-border);
+  border-top-color: var(--lb-color-primary);
+  border-radius: var(--lb-radius-full);
+  animation: lb-loading-popup-spin 0.8s linear infinite;
+}
+.lb-loading-popup-description {
+  display: none;
+}
+@media (min-width: 601px) {
+  .lb-loading-popup-backdrop {
+    background: var(--lb-color-overlay-light);
+    backdrop-filter: blur(3px);
+  }
+  .lb-loading-popup {
+    gap: var(--lb-space-5);
+    min-width: 280px;
+    padding: var(--lb-space-6) var(--lb-space-8);
+    border-color: var(--lb-color-bg);
+    border-radius: var(--lb-radius-lg);
+    color: var(--lb-color-primary);
+    font-size: var(--lb-font-size-title);
+    font-weight: var(--lb-font-weight-semibold);
+    box-shadow: var(--lb-shadow-overlay);
+  }
+  .lb-loading-popup-spinner {
+    width: 32px;
+    height: 32px;
+    border-width: 3px;
+    border-color: var(--lb-color-primary-border);
+    border-top-color: var(--lb-color-primary);
+  }
+  .lb-loading-popup-copy {
+    display: grid;
+    gap: var(--lb-space-1);
+  }
+  .lb-loading-popup-description {
+    display: block;
+    color: var(--lb-color-text-muted);
+    font-size: var(--lb-font-size-caption);
+    font-weight: var(--lb-font-weight-regular);
+  }
+}
+@keyframes lb-loading-popup-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-loading-popup-spinner {
+    animation-duration: 2s;
+  }
+}

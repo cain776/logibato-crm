@@ -1,0 +1,110 @@
+/* CRM 화면 공통 배치임. 카드·글자·색은 디자인 시스템 토큰과 부품을 그대로 사용함. */
+.crm-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--lb-space-4);
+}
+.crm-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--lb-space-3);
+}
+.crm-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  padding: var(--lb-space-4) var(--lb-space-5);
+}
+.crm-inline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--lb-space-2);
+}
+.crm-muted {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+/*
+ * 관리자 회원 상세(member-profile-field)와 같은 항목명 108px · 칸 배치임.
+ * 업체 정보의 보기(읽기 전용 칸)와 수정(입력 칸)이 같은 배치를 씀.
+ */
+.crm-profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-2);
+  min-width: 0;
+}
+.crm-profile-field {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--lb-space-2);
+}
+.crm-profile-field > span {
+  display: flex;
+  align-items: center;
+  min-height: var(--lb-control-height);
+}
+.crm-profile-field > span[data-required]::after {
+  content: '*';
+  margin-left: var(--lb-space-0-5);
+  color: var(--lb-color-danger);
+}
+@media (min-width: 601px) {
+  .crm-profile-fields--two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--lb-space-4);
+  }
+  .crm-profile-fields--two-columns > .crm-profile-field--wide {
+    grid-column: 1 / -1;
+  }
+}
+/* 단순 표가 비어 있어도 표 머리를 유지하고 안내 문구를 표 안 한 줄로 둠. */
+td.crm-empty-row {
+  color: var(--lb-color-text-muted);
+  text-align: center;
+}
+.crm-table-scroll {
+  overflow: auto;
+  min-width: 0;
+}
+/* 표 툴바 여백·높이·건수 색은 공통 .workspace-toolbar가 정하고 여기서는 폭과 줄바꿈만 더함. */
+.crm-list-toolbar {
+  flex-wrap: wrap;
+  gap: var(--lb-space-3);
+  width: 100%;
+}
+/* 좁은 카드(파이프라인 정보)용 3열 배치임. 항목명을 칸 위에 두고, 휴대폰 폭에서는 한 열로 둠. */
+.crm-profile-fields--three-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lb-space-3);
+}
+.crm-profile-fields--three-columns > .crm-profile-field {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lb-space-1);
+}
+.crm-profile-fields--three-columns > .crm-profile-field > span {
+  min-height: 0;
+}
+.crm-profile-fields--three-columns > .crm-profile-field--wide {
+  grid-column: 1 / -1;
+}
+.crm-profile-fields--three-columns > .crm-profile-field--span-2 {
+  grid-column: span 2;
+}
+@media (max-width: 600px) {
+  .crm-profile-fields--three-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crm-profile-fields--three-columns > .crm-profile-field--span-2 {
+    grid-column: 1 / -1;
+  }
+}

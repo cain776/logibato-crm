@@ -1,0 +1,306 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Button, InlineMessage, SegmentedControl, Select, TextInput } from '../../design-system';
+import {
+  caseStatusLabels,
+  options,
+  ownerOptions,
+  type Case,
+  type CaseStatus,
+} from '../../entities/crm/model';
+import { useSave, useSettings } from '../../entities/crm/queries';
+import { api, errorMessage, getCurrentUserId } from '../../shared/api/client';
+import { today } from '../../shared/lib/files';
+import { TextArea } from '../../shared/form/TextArea';
+import './case-form.css';
+
+/** 항목명을 칸 위에 두는 3열 배치 한 칸임(파이프라인 정보와 같은 모양). */
+function Field({
+  label,
+  required,
+  wide,
+  span2,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  wide?: boolean;
+  span2?: boolean;
+  children: ReactNode;
+}) {
+  const extra = wide ? ' crm-profile-field--wide' : span2 ? ' crm-profile-field--span-2' : '';
+  return (
+    <div className={`crm-profile-field${extra}`}>
+      <span data-required={required || undefined}>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+const toDraft = (
+  item?: Case,
+  initialBusiness = '',
+  initialOwnerId = getCurrentUserId(),
+  initialService = '',
+) => ({
+  business: item?.business ?? initialBusiness,
+  service: item?.service ?? initialService,
+  title: item?.title ?? '',
+  content: item?.content ?? '',
+  status: item?.status ?? ('open' as CaseStatus),
+  ownerId: item?.ownerId ?? initialOwnerId,
+  nextAction: item?.nextAction ?? '',
+  // 시작일은 정확한 날이 아니라 처음 등록한 날임. 새 안건은 오늘로 시작함.
+  startedAt: item ? (item.startedAt ?? '') : today(),
+  nextActionAt: item?.nextActionAt ?? '',
+});
+
+/**
+ * 안건 한 장을 목록 자리에서 바로 등록·수정하는 칸임(기획 5.3). 안건은 하위 진행 기록 없이
+ * 안건명 · 내용 · 상태 · 시작일 · 종료일 · 담당자 · 다음 할 일만 가짐. 진행 상황은 내용을 고쳐 적음.
+ * 수정 기준(base)은 칸을 연 순간의 안건임. 그사이 목록이 다시 조회돼도 이 updatedAt으로 저장·삭제하므로
+ * 다른 사람이 먼저 바꿨으면 409로 거절됨. 저장하지 않은 변경은 onDirtyChange로 알림.
+ */
+export function CaseForm({
+  companyId,
+  businesses = [],
+  initialBusiness,
+  initialService,
+  initialOwnerId,
+  owners = [],
+  item,
+  onDone,
+  onNotice,
+  onDirtyChange,
+}: {
+  companyId: string;
+  businesses?: readonly string[];
+  initialBusiness?: string;
+  /** 서비스별로 나눈 줄에서 등록하면 그 서비스임. */
+  initialService?: string;
+  initialOwnerId?: string;
+  /** 업체의 사업별(서비스별) 줄. 담당자 기본값과 서비스 선택지로 씀. */
+  owners?: readonly { business: string; service?: string; ownerId?: string }[];
+  item?: Case;
+  onDone: () => void;
+  onNotice: (message: string) => void;
+  onDirtyChange: (dirty: boolean) => void;
+}) {
+  const settings = useSettings();
+  const [base] = useState(item);
+  const [baseBusiness] = useState(
+    () => initialBusiness ?? (businesses.length === 1 ? businesses[0] : ''),
+  );
+  const [baseOwner] = useState(() => initialOwnerId ?? getCurrentUserId());
+  // 사업에 서비스별 줄이 있으면 그 사업의 서비스 중 하나를 고름. 처음 값은 등록한 줄의 서비스(없으면 첫 줄)임.
+  const servicesOf = (business: string) =>
+    owners
+      .filter((line) => line.business === business && line.service)
+      .map((line) => line.service!);
+  const [baseService] = useState(() => initialService ?? servicesOf(baseBusiness)[0] ?? '');
+  const [draft, setDraft] = useState(() => toDraft(base, baseBusiness, baseOwner, baseService));
+  const [error, setError] = useState('');
+  const save = useSave((payload: object) =>
+    base
+      ? api<Case>('PUT', `/cases/${encodeURIComponent(base.id)}`, payload)
+      : api<Case>('POST', '/cases', payload),
+  );
+  const remove = useSave(() =>
+    api('DELETE', `/cases/${encodeURIComponent(base!.id)}`, { updatedAt: base!.updatedAt }),
+  );
+  const dirty =
+    JSON.stringify(draft) !== JSON.stringify(toDraft(base, baseBusiness, baseOwner, baseService));
+  const serviceChoices = [
+    ...new Set([...servicesOf(draft.business), draft.service].filter(Boolean)),
+  ];
+  const change = (patch: Partial<typeof draft>) =>
+    setDraft((previous) => ({ ...previous, ...patch }));
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
+
+  function cancel() {
+    if (dirty && !window.confirm('저장하지 않은 변경을 버릴까요?')) return;
+    onDone();
+  }
+
+  async function submit() {
+    if (!draft.title.trim()) return setError('안건명을 입력해주세요.');
+    if (draft.startedAt && draft.nextActionAt && draft.nextActionAt < draft.startedAt)
+      return setError('종료일은 시작일보다 빠를 수 없습니다.');
+    try {
+      await save.mutateAsync({
+        companyId,
+        business: draft.business || undefined,
+        service: draft.service || undefined,
+        title: draft.title,
+        content: draft.content || undefined,
+        status: draft.status,
+        ownerId: draft.ownerId,
+        nextAction: draft.nextAction || undefined,
+        startedAt: draft.startedAt || undefined,
+        nextActionAt: draft.nextActionAt || undefined,
+        // 해결일은 처음 해결할 때 서버가 오늘로 채우고, 이미 해결된 안건은 그대로 둠.
+        resolvedAt: draft.status === 'resolved' ? base?.resolvedAt : undefined,
+        weeklyCheck: base?.weeklyCheck,
+        updatedAt: base?.updatedAt,
+      });
+      onNotice(base ? '안건을 저장했습니다.' : '안건을 등록했습니다.');
+      onDirtyChange(false);
+      onDone();
+    } catch (failure) {
+      setError(errorMessage(failure));
+    }
+  }
+
+  async function destroy() {
+    if (
+      !base ||
+      !window.confirm(`'${base.title}' 안건을 삭제할까요? 삭제한 안건은 되돌릴 수 없습니다.`)
+    )
+      return;
+    try {
+      await remove.mutateAsync(undefined);
+      onNotice('안건을 삭제했습니다.');
+      onDirtyChange(false);
+      onDone();
+    } catch (failure) {
+      setError(errorMessage(failure));
+    }
+  }
+
+  const busy = save.isPending || remove.isPending;
+  return (
+    <div className="crm-case-form">
+      <div className="crm-profile-fields crm-profile-fields--three-columns">
+        <Field label="사업" wide>
+          <Select
+            label="사업"
+            value={draft.business}
+            options={[
+              { value: '', label: '-' },
+              ...[...new Set([...businesses, draft.business].filter(Boolean))].map((value) => ({
+                value,
+                label: value,
+              })),
+            ]}
+            onValueChange={(business) => {
+              const service = servicesOf(business)[0] ?? '';
+              const ownerId = owners.find(
+                (profile) => profile.business === business && (profile.service ?? '') === service,
+              )?.ownerId;
+              change({
+                business,
+                service,
+                ...(ownerOptions(settings.data).some((owner) => owner.value === ownerId)
+                  ? { ownerId: ownerId! }
+                  : {}),
+              });
+            }}
+          />
+        </Field>
+        {serviceChoices.length > 0 && (
+          <Field label="서비스" wide>
+            <Select
+              label="서비스"
+              value={draft.service}
+              options={serviceChoices.map((value) => ({ value, label: value }))}
+              onValueChange={(service) => {
+                const ownerId = owners.find(
+                  (profile) => profile.business === draft.business && profile.service === service,
+                )?.ownerId;
+                change({
+                  service,
+                  ...(ownerOptions(settings.data).some((owner) => owner.value === ownerId)
+                    ? { ownerId: ownerId! }
+                    : {}),
+                });
+              }}
+            />
+          </Field>
+        )}
+        <Field label="안건명" required wide>
+          <TextInput
+            label="안건명"
+            placeholder="예: 단가 경쟁력 부족, 시스템 연동 이슈"
+            value={draft.title}
+            onChange={(event) => change({ title: event.target.value })}
+          />
+        </Field>
+        <Field label="내용" wide>
+          <TextArea
+            label="내용"
+            showLabel={false}
+            rows={4}
+            placeholder="이슈 상황과 진행 상황"
+            value={draft.content}
+            onChange={(event) => change({ content: event.target.value })}
+          />
+        </Field>
+        <Field label="상태">
+          <SegmentedControl
+            label="상태"
+            value={draft.status}
+            options={options(caseStatusLabels)}
+            onValueChange={(status) => change({ status: status as CaseStatus })}
+          />
+        </Field>
+        <Field label="시작일">
+          <TextInput
+            label="시작일"
+            type="date"
+            value={draft.startedAt}
+            onChange={(event) => change({ startedAt: event.target.value })}
+          />
+        </Field>
+        <Field label="종료일">
+          <TextInput
+            label="종료일"
+            type="date"
+            min={draft.startedAt || undefined}
+            value={draft.nextActionAt}
+            onChange={(event) => change({ nextActionAt: event.target.value })}
+          />
+        </Field>
+        <Field label="담당자">
+          <Select
+            label="담당자"
+            value={
+              ownerOptions(settings.data).some((user) => user.value === draft.ownerId)
+                ? draft.ownerId
+                : ''
+            }
+            placeholder="-"
+            options={ownerOptions(settings.data)}
+            onValueChange={(ownerId) => change({ ownerId })}
+          />
+        </Field>
+        <Field label="다음 할 일" span2>
+          <TextInput
+            label="다음 할 일"
+            placeholder="예: 타겟가 회신 받기"
+            value={draft.nextAction}
+            onChange={(event) => change({ nextAction: event.target.value })}
+          />
+        </Field>
+      </div>
+      {error && <InlineMessage>{error}</InlineMessage>}
+      <div className="crm-case-form-actions">
+        {base && (
+          <Button variant="danger" disabled={busy} onClick={() => void destroy()}>
+            삭제
+          </Button>
+        )}
+        <span className="crm-case-form-spacer" />
+        <Button onClick={cancel} disabled={busy}>
+          취소
+        </Button>
+        <Button
+          variant="primary"
+          disabled={busy || (!!base && !dirty)}
+          onClick={() => void submit()}
+        >
+          {save.isPending ? '저장 중' : '저장'}
+        </Button>
+      </div>
+    </div>
+  );
+}

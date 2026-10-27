@@ -1,0 +1,20 @@
+.crm-text-area textarea {
+  width: 100%;
+  min-height: calc(var(--lb-control-height) * 2);
+  padding: var(--lb-space-2) var(--lb-space-3);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: inherit;
+  font: inherit;
+  line-height: var(--lb-line-height-relaxed);
+  resize: vertical;
+}
+.crm-text-area textarea:not(:disabled):not([aria-invalid='true']):is(:hover, :focus) {
+  border-color: var(--lb-color-primary);
+}
+.crm-text-area textarea:disabled,
+.crm-text-area textarea[readonly] {
+  background: var(--lb-color-bg-subtle);
+  color: var(--lb-color-text-muted);
+}

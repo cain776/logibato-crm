@@ -1,0 +1,108 @@
+.lb-grouped-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.lb-row-grouped-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--lb-z-sticky);
+  height: var(--lb-grouped-header-height);
+  padding-block: 0;
+}
+.lb-row-grouped-table td {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lb-row-grouped-table .is-center {
+  text-align: center;
+}
+.lb-row-grouped-table tr[data-highlighted='true'] > td,
+.lb-row-grouped-table tr[aria-selected='true'] > td {
+  background: var(--lb-color-success-bg);
+}
+.lb-row-grouped-table tr[data-summary='true'] > td {
+  background: var(--lb-color-bg-card-header);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.lb-row-grouped-table tr[data-disabled='true'] > td {
+  color: var(--lb-color-text-disabled);
+  background: var(--lb-color-bg-subtle);
+}
+.lb-row-grouped-table .lb-grouped-state {
+  padding: var(--lb-space-5);
+  text-align: center;
+}
+.lb-grouped-marker {
+  width: 32px;
+}
+.lb-row-grouped-table th.lb-grouped-sortable-heading {
+  padding-inline: 0;
+}
+.lb-grouped-column-heading {
+  position: relative;
+  width: 100%;
+  height: var(--lb-grouped-header-height);
+}
+.lb-grouped-sort-title,
+.lb-grouped-sort-direction {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.lb-grouped-sort-title {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding-left: var(--lb-space-3);
+  padding-right: var(--lb-grouped-sort-hit-width);
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.is-center .lb-grouped-sort-title {
+  padding-inline: 0;
+  text-align: center;
+}
+/* grid-header.ts와 같은 오른쪽 26~5px 클릭 영역, 중심 x=오른쪽 14px임. */
+.lb-grouped-sort-directions {
+  position: absolute;
+  top: 0;
+  right: 5px;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--lb-grouped-sort-hit-width) - 5px);
+  height: 100%;
+}
+.lb-grouped-sort-direction {
+  position: relative;
+  width: 100%;
+  height: 50%;
+  color: var(--lb-color-text-disabled);
+}
+.lb-grouped-sort-direction svg {
+  position: absolute;
+  left: 8.5px;
+  fill: currentColor;
+}
+/* 7×4px 삼각형을 헤더 중앙 위아래 4px에 그림. Canvas 원문과 같은 좌표임. */
+.lb-grouped-sort-direction.is-ascending svg {
+  bottom: 2px;
+}
+.lb-grouped-sort-direction.is-descending svg {
+  top: 2px;
+}
+.lb-grouped-sort-direction[aria-pressed='true'] {
+  color: var(--lb-color-primary);
+}
+.lb-grouped-action--underlined {
+  text-decoration: underline;
+}
+.lb-grouped-image {
+  max-width: 100%;
+  max-height: var(--lb-control-height);
+}

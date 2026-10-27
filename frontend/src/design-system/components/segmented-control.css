@@ -1,0 +1,14 @@
+.lb-segmented-field {
+  display: grid;
+}
+.lb-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-1);
+  width: max-content;
+  height: var(--lb-control-height);
+  padding: var(--lb-space-1);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+}

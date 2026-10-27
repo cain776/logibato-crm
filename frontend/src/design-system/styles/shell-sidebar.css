@@ -1,0 +1,370 @@
+/* 사이드바: 브랜드·센터/셀러 선택·대리 접속·메뉴·하단 영역임. */
+.lb-sidebar {
+  width: 216px;
+  flex: none;
+  position: sticky;
+  /* sticky 부모의 층을 올려 접힌 사용자 메뉴가 본문 Canvas 표에 가려지지 않게 함. */
+  z-index: var(--lb-z-drawer);
+  top: 0;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--lb-sidebar-bg);
+  border-right: 1px solid var(--lb-sidebar-border);
+  color: var(--lb-sidebar-fg);
+  transition: width 160ms ease;
+}
+.lb-sidebar[data-collapsed='true'] {
+  width: 52px;
+}
+.lb-brand {
+  display: flex;
+  gap: var(--lb-space-2);
+  align-items: center;
+  height: var(--lb-section-bar-height);
+  flex: none;
+  padding: 0 var(--lb-space-3) 0 var(--lb-space-4);
+  border-bottom: 1px solid var(--lb-sidebar-border);
+}
+.lb-brand-collapse {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lb-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* 브랜드 버튼은 화면 맨 위·왼쪽에 붙어 있어 바깥 링이 잘리므로 안쪽 링으로 표시함. */
+.lb-brand-collapse:focus-visible,
+.lb-rail-brand:focus-visible {
+  outline-offset: -2px;
+}
+.lb-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--lb-radius);
+  /* 접힌 사이드바에서도 원본 로고 전체를 표시함. */
+  object-fit: contain;
+  flex: none;
+}
+.lb-brand-wordmark {
+  display: block;
+  width: 128px;
+  max-width: 100%;
+  height: auto;
+}
+.login-brand .lb-brand-wordmark {
+  width: 180px;
+}
+.lb-rail-brand {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.lb-sidebar[data-collapsed='true'] .lb-brand {
+  width: 100%;
+  /* style-exception: 52px 레일에서 28px 로고를 가운데 두는 여백임. */
+  padding: 0 11px;
+}
+.lb-brand small {
+  display: block;
+  color: var(--lb-sidebar-muted);
+  font-size: var(--lb-font-size-sidebar-meta);
+}
+@media (min-width: 601px) {
+  .lb-brand-label {
+    display: block;
+    font-size: var(--lb-font-size-heading);
+    font-weight: var(--lb-font-weight-semibold);
+    line-height: var(--lb-line-height-none);
+    white-space: nowrap;
+  }
+  .lb-sidebar:not([data-collapsed='true']) .lb-brand {
+    position: relative;
+    gap: 0;
+    /* 접기 버튼 쪽 여백을 더 두어 로고 중심을 왼쪽으로 10px 옮기고 클릭 영역 안에 유지함. */
+    padding-inline: var(--lb-space-5) var(--lb-space-10);
+  }
+  .lb-brand-collapse {
+    justify-content: center;
+  }
+  .lb-brand-collapse > span {
+    max-width: 100%;
+    transform: translateY(var(--lb-space-1));
+  }
+  .lb-brand > .lb-icon-button {
+    position: absolute;
+    right: var(--lb-space-1);
+  }
+}
+.lb-context {
+  flex-shrink: 0;
+  padding: var(--lb-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1-5);
+  border-bottom: 1px solid var(--lb-sidebar-border);
+}
+.lb-context .lb-select-trigger {
+  padding-left: var(--lb-space-2);
+  background: var(--lb-sidebar-input);
+  border-color: var(--lb-sidebar-border);
+  color: var(--lb-sidebar-fg);
+  font-size: var(--lb-font-size-caption);
+}
+.lb-sidebar .lb-button {
+  color: var(--lb-sidebar-muted);
+}
+.lb-sidebar .lb-button:hover:not(:disabled) {
+  background: var(--lb-sidebar-hover);
+}
+.lb-proxy-switcher {
+  padding: var(--lb-space-1-5) var(--lb-space-2) 0;
+  background: var(--lb-color-warning-bg);
+}
+.lb-proxy-switcher .lb-select-trigger {
+  padding-left: var(--lb-space-2);
+  border-color: var(--lb-color-warning-border);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-warning-strong);
+}
+.lb-proxy-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--lb-space-1);
+  min-height: 38px;
+  padding: var(--lb-space-1) var(--lb-space-2) var(--lb-space-1) var(--lb-space-3);
+  border-bottom: 1px solid var(--lb-color-warning-border);
+  background: var(--lb-color-warning-bg);
+  color: var(--lb-color-warning-strong);
+}
+.lb-proxy-context > span {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-1);
+  min-width: 0;
+  font-size: var(--lb-font-size-sidebar-meta);
+  white-space: nowrap;
+}
+.lb-proxy-context .lb-button {
+  height: var(--lb-control-height-xs);
+  min-height: var(--lb-control-height-xs);
+  padding: 0 var(--lb-space-1-5);
+  color: var(--lb-color-warning-strong);
+  font-size: var(--lb-font-size-sidebar-meta);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.lb-proxy-context .lb-proxy-return {
+  height: var(--lb-control-height-xs);
+  min-height: var(--lb-control-height-xs);
+  padding: 0 var(--lb-space-2);
+  border: 1px solid var(--lb-color-warning-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-warning-bg);
+}
+.lb-proxy-rail {
+  position: relative;
+  width: var(--lb-control-height);
+  min-height: var(--lb-control-height);
+  margin: var(--lb-space-2) auto 0;
+  padding: 0;
+  color: var(--lb-color-warning-strong) !important;
+  background: var(--lb-color-warning-bg) !important;
+}
+.lb-proxy-rail > span {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--lb-sidebar-bg);
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-danger);
+}
+.lb-nav {
+  min-height: 0;
+  padding: var(--lb-space-2) var(--lb-space-3) var(--lb-space-3);
+  flex: 1;
+  overflow-y: auto;
+}
+.lb-nav-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  width: 100%;
+  min-height: 32px;
+  margin-top: var(--lb-space-0-5);
+  padding: 0 var(--lb-space-2);
+  border: 0;
+  border-radius: var(--lb-radius);
+  background: transparent;
+  color: var(--lb-sidebar-fg);
+  font-weight: var(--lb-font-weight-medium);
+  text-align: left;
+}
+.lb-nav-heading > span {
+  flex: 1;
+}
+.lb-nav-heading > svg:first-child {
+  color: var(--lb-sidebar-muted);
+}
+.lb-nav-heading:hover {
+  background: var(--lb-sidebar-hover);
+}
+.lb-nav-heading.is-active {
+  color: var(--lb-sidebar-active-fg);
+}
+.lb-sidebar[data-collapsed='true'] .lb-nav {
+  padding: var(--lb-space-2);
+  overflow: hidden auto;
+}
+.lb-sidebar[data-collapsed='true'] .lb-nav-heading {
+  justify-content: center;
+  width: var(--lb-control-height);
+  min-height: var(--lb-control-height);
+  padding: 0;
+}
+.lb-sidebar[data-collapsed='true'] .lb-nav-heading.is-active {
+  background: var(--lb-sidebar-active-bg);
+}
+.lb-sidebar[data-collapsed='true'] .lb-nav-heading > span,
+.lb-sidebar[data-collapsed='true'] .lb-nav-heading > svg:last-child {
+  display: none;
+}
+.lb-nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-0-5);
+  /* style-exception: 왼쪽 15px는 하위 메뉴 안내선을 그룹 아이콘 중앙에 맞춘 값임. */
+  margin: var(--lb-space-0-5) 0 var(--lb-space-1-5) 15px;
+  padding-left: var(--lb-space-1-5);
+  border-left: 1px solid var(--lb-sidebar-border);
+}
+.lb-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--lb-radius);
+}
+.lb-nav-item[data-drop='true'] {
+  box-shadow: inset 0 2px 0 var(--lb-sidebar-active-fg);
+}
+.lb-nav-item[data-favorite='true'] {
+  cursor: grab;
+}
+.lb-nav-link {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  text-align: left;
+  min-height: 30px;
+  padding: var(--lb-space-1) var(--lb-space-0-5) var(--lb-space-1) var(--lb-space-2);
+  border-radius: var(--lb-radius);
+  color: var(--lb-sidebar-fg);
+  background: transparent;
+  font-size: var(--lb-font-size-body);
+  overflow-wrap: anywhere;
+}
+.lb-nav-item:hover:not(:has(.lb-nav-link:disabled)) {
+  background: var(--lb-sidebar-hover);
+}
+.lb-nav-link[aria-current='page'] {
+  color: var(--lb-sidebar-active-fg);
+  font-weight: var(--lb-font-weight-medium);
+}
+.lb-nav-link[data-label-tone='strong']:not(:disabled) {
+  color: var(--lb-color-text-strong);
+}
+.lb-nav-link[data-label-tone='danger']:not(:disabled) {
+  color: var(--lb-color-danger);
+}
+.lb-nav-item:has(.lb-nav-link[aria-current='page']) {
+  background: var(--lb-sidebar-active-bg);
+}
+/* 별표 자리를 모든 행에 같은 폭으로 예약해 라벨 시작·끝 위치를 그룹과 무관하게 맞춤. */
+.lb-nav-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: var(--lb-control-height-xs);
+  margin-right: var(--lb-space-1);
+  visibility: hidden;
+}
+.lb-nav-item:hover .lb-nav-actions,
+.lb-nav-item:focus-within .lb-nav-actions,
+.lb-nav-item:has(.lb-nav-star[aria-pressed='true']) .lb-nav-actions {
+  visibility: visible;
+}
+.lb-nav-action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--lb-control-height-xs);
+  height: var(--lb-control-height-xs);
+  padding: 0;
+  border: 0;
+  border-radius: var(--lb-radius);
+  background: transparent;
+  color: var(--lb-sidebar-muted);
+}
+.lb-nav-action:hover:not(:disabled) {
+  background: var(--lb-sidebar-border);
+  color: var(--lb-sidebar-fg);
+}
+.lb-nav-action:disabled {
+  opacity: 0.35;
+}
+.lb-nav-star[aria-pressed='true'] {
+  color: var(--lb-color-warning-accent);
+}
+.lb-nav-empty {
+  margin: var(--lb-space-0-5) 0;
+  padding: var(--lb-space-1) var(--lb-space-2);
+  color: var(--lb-sidebar-muted);
+  font-size: var(--lb-font-size-caption);
+  line-height: var(--lb-line-height-relaxed);
+}
+/* 터치 기기는 hover가 없으므로 별표를 항상 노출함. */
+@media (hover: none) {
+  .lb-nav-actions {
+    visibility: visible;
+  }
+}
+.lb-sidebar-footer {
+  flex-shrink: 0;
+  padding: var(--lb-space-3);
+  border-top: 1px solid var(--lb-sidebar-border);
+  display: block;
+}
+.lb-sidebar-footer .lb-button {
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--lb-space-2);
+  gap: var(--lb-space-1-5);
+  color: var(--lb-sidebar-fg);
+  background: var(--lb-sidebar-input);
+  border-color: var(--lb-sidebar-border);
+  font-size: var(--lb-font-size-caption);
+}
+.lb-sidebar[data-collapsed='true'] .lb-sidebar-footer {
+  padding: var(--lb-space-2);
+}

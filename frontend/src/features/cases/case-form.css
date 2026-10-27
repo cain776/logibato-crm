@@ -1,0 +1,17 @@
+/* 안건 목록 안에서 펼쳐 고치는 칸임. 목록 줄과 구분되도록 테두리를 둠. */
+.crm-case-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  padding: var(--lb-space-4);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+}
+.crm-case-form-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+}
+.crm-case-form-spacer {
+  flex: 1;
+}

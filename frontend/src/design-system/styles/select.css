@@ -1,0 +1,337 @@
+/* All application dropdowns use the shared Select trigger and portal. */
+.lb-multiselect-panel {
+  position: fixed;
+  z-index: var(--lb-z-dropdown);
+  max-height: min(330px, calc(100dvh - 16px));
+  overflow: auto;
+  padding: var(--lb-space-1);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-overlay);
+  font-size: var(--lb-font-size-body);
+}
+.lb-multiselect-panel label {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-2);
+  border-radius: var(--lb-radius);
+  cursor: pointer;
+}
+.lb-multiselect-panel label:hover,
+.lb-multiselect-panel label:focus-within {
+  background: var(--lb-color-primary-soft);
+}
+.lb-multiselect-extra {
+  border-top: 1px solid var(--lb-color-border);
+  margin-top: var(--lb-space-1);
+}
+/* 검색·조건 줄의 Select width 단계. standard 데스크톱 136px · large 200px · xlarge 240px. */
+.lb-select-standard {
+  --lb-select-width: var(--lb-filter-width-standard);
+}
+.lb-select-large {
+  --lb-select-width: 200px;
+}
+.lb-select-xlarge {
+  --lb-select-width: 240px;
+}
+.lb-field.lb-select:is(.lb-select-standard, .lb-select-large, .lb-select-xlarge) {
+  flex: 0 0 var(--lb-select-width);
+  width: var(--lb-select-width);
+  min-width: var(--lb-select-width);
+  max-width: var(--lb-select-width);
+}
+@media (max-width: 600px) {
+  .lb-field.lb-select:is(.lb-select-standard, .lb-select-large, .lb-select-xlarge) {
+    flex: 1 1 var(--lb-select-width);
+    width: auto;
+    max-width: none;
+  }
+}
+.lb-select-trigger {
+  min-height: var(--lb-control-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lb-space-3);
+  width: 100%;
+  height: var(--lb-control-height);
+  padding: 0 var(--lb-space-3);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-body);
+  text-align: left;
+}
+.lb-select-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-select-trigger:hover:not(:disabled):not([aria-invalid='true']) {
+  border-color: var(--lb-color-primary);
+}
+/* 열림·키보드 포커스는 기존 1px 테두리 색으로만 표시함. 바깥 링과 추가 그림자를 두지 않음. */
+.lb-select-trigger[data-state='open']:not([aria-invalid='true']),
+.lb-select-trigger:focus-visible:not([aria-invalid='true']),
+.lb-select-trigger:focus-visible:hover:not(:disabled):not([aria-invalid='true']) {
+  border-color: var(--lb-color-primary);
+}
+.lb-select-trigger[aria-invalid='true'],
+.lb-select-trigger[aria-invalid='true']:focus-visible {
+  border-color: var(--lb-color-danger);
+}
+.lb-select-trigger:disabled {
+  opacity: 1;
+  background: var(--lb-color-bg-subtle);
+  color: var(--lb-color-text-disabled);
+  cursor: not-allowed;
+}
+.lb-select-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--lb-color-text-muted);
+}
+.lb-select-trigger[data-state='open'] .lb-select-chevron {
+  transform: rotate(180deg);
+}
+.lb-select-content {
+  z-index: var(--lb-z-dropdown);
+  min-width: var(--radix-select-trigger-width);
+  max-width: calc(100vw - 16px);
+  max-height: min(280px, var(--radix-select-content-available-height));
+  overflow: hidden;
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text-strong);
+  box-shadow: var(--lb-shadow-overlay);
+  font-size: var(--lb-font-size-body);
+}
+.lb-select-viewport {
+  padding: var(--lb-space-1);
+}
+.lb-select-option-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  vertical-align: middle;
+}
+.lb-select-option-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex: none;
+}
+.lb-select-option-icon--desktop {
+  display: none;
+}
+.lb-select-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  /* style-exception: 오른쪽 30px는 선택 체크 아이콘 자리임. */
+  padding: var(--lb-space-1-5) 30px var(--lb-space-1-5) var(--lb-space-2);
+  border-radius: var(--lb-radius);
+  user-select: none;
+  cursor: pointer;
+  /* 키보드 이동 시 Radix가 옵션에 포커스를 주며 강조는 아래 data-highlighted 배경이 담당하므로 outline을 두지 않음. */
+  outline: none;
+}
+.lb-select-option[data-highlighted] {
+  background: var(--lb-color-primary-soft);
+}
+.lb-select-option[data-state='checked'] {
+  color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-medium);
+}
+.lb-select-option[data-disabled] {
+  color: var(--lb-color-text-disabled);
+  cursor: not-allowed;
+}
+.lb-select-check {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+}
+.lb-select-scroll {
+  display: flex;
+  justify-content: center;
+  height: 20px;
+  color: var(--lb-color-text-muted);
+}
+.lb-select-empty {
+  padding: var(--lb-space-3);
+  color: var(--lb-color-text-muted);
+}
+/* searchable 목록의 검색칸. 목록 스크롤과 따로 위에 고정함. */
+.lb-select-search {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  height: var(--lb-control-height);
+  padding: 0 var(--lb-space-3);
+  border-bottom: 1px solid var(--lb-color-border);
+  color: var(--lb-color-text-muted);
+}
+/* 목록 위 검색칸의 키보드 포커스는 아래 선을 2px 초록으로 표시함. outline 제거는 base.css 공통 규칙임. */
+.lb-select-search:has(input:focus-visible) {
+  border-bottom-color: var(--lb-color-primary);
+  box-shadow: inset 0 -1px 0 var(--lb-color-primary);
+}
+.lb-select-search input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--lb-color-text-strong);
+  font: inherit;
+}
+.lb-select-search input::placeholder {
+  color: var(--lb-color-text-disabled);
+}
+.lb-select-option-hidden {
+  display: none;
+}
+/* 검색 중에는 마우스가 포커스를 옮기지 않으므로 hover로 강조함. */
+.lb-select-content-searchable .lb-select-option:hover:not([data-disabled]) {
+  background: var(--lb-color-primary-soft);
+}
+
+.lb-select-floating-label {
+  display: none;
+}
+
+/* 선택값 정렬·플로팅 라벨은 데스크톱 공통 prop으로만 고름. */
+@media (min-width: 601px) {
+  /* 큰 목록은 전체 길이의 기본 스크롤바를 쓰며 Radix의 항목 기반 스크롤 버튼은 생략함. */
+  .lb-select-content-virtual .lb-select-viewport {
+    scrollbar-width: thin;
+  }
+  .lb-select-content-virtual .lb-select-viewport::-webkit-scrollbar {
+    display: block;
+    width: var(--lb-space-2);
+  }
+  /* 큰 목록의 스크롤 위치와 한 줄 옵션 높이를 같은 원문 값으로 맞춤. */
+  .lb-select-content-virtual .lb-select-option:not(.lb-select-option-hidden) {
+    height: var(--lb-select-option-height);
+    min-height: var(--lb-select-option-height);
+    max-height: var(--lb-select-option-height);
+  }
+  /* 로고·이름·화살표를 standard 136px 안에 유지함. 기존 모바일 크기·간격은 보존함. */
+  .lb-select-trigger[data-has-icons='true'] {
+    padding-inline: var(--lb-space-2);
+    gap: var(--lb-space-1-5);
+  }
+  .lb-select-trigger[data-has-icons='true'] > span:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .lb-select-option > span:first-child {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .lb-select-option-label {
+    max-width: 100%;
+    gap: var(--lb-space-1-5);
+  }
+  .lb-select-option-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .lb-select-option-icon--desktop {
+    display: block;
+  }
+  .lb-select-option-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lb-field.lb-select[data-desktop-width='standard'] {
+    --lb-select-width: var(--lb-filter-width-standard);
+  }
+  .lb-field.lb-select[data-desktop-width='large'] {
+    --lb-select-width: 200px;
+  }
+  .lb-field.lb-select[data-desktop-width='xlarge'] {
+    --lb-select-width: 240px;
+  }
+  .lb-field.lb-select[data-desktop-width] {
+    flex: 0 0 var(--lb-select-width);
+    width: var(--lb-select-width);
+    min-width: var(--lb-select-width);
+    max-width: var(--lb-select-width);
+  }
+  /* Radix 목록이 flex로 높이를 나눌 때도 검색칸은 기본 입력 높이를 유지함. */
+  .lb-select-search {
+    flex-shrink: 0;
+  }
+  .lb-select--center-desktop .lb-select-trigger > span:first-child {
+    flex: 1;
+    text-align: center;
+  }
+  .lb-select--center-desktop .lb-select-trigger > span:first-child > span {
+    justify-content: center;
+  }
+  .lb-select--floating-label > .lb-field-label {
+    display: none;
+  }
+  .lb-select--floating-label .lb-select-trigger {
+    position: relative;
+  }
+  .lb-select-floating-label {
+    position: absolute;
+    display: block;
+    top: 50%;
+    left: var(--lb-space-2);
+    max-width: calc(100% - var(--lb-control-height));
+    padding: 0 var(--lb-space-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(-50%);
+    background: var(--lb-color-bg);
+    color: var(--lb-color-text-strong);
+    font-size: var(--lb-font-size-body);
+    transition:
+      top 150ms ease,
+      font-size 150ms ease,
+      color 150ms ease;
+  }
+  .lb-select--floating-label
+    .lb-select-trigger:is([data-filled='true'], [data-state='open'], :focus)
+    .lb-select-floating-label {
+    top: 0;
+    font-size: var(--lb-font-size-caption);
+  }
+  .lb-select--floating-label
+    .lb-select-trigger[data-filled='false']:not([data-state='open']):not(:focus)
+    > span:first-child {
+    opacity: 0;
+  }
+  .lb-select--floating-label
+    .lb-select-trigger:is([data-state='open'], :focus-visible):not([aria-invalid='true'])
+    .lb-select-floating-label {
+    color: var(--lb-color-primary);
+  }
+  .lb-select--floating-label .lb-select-trigger[aria-invalid='true'] .lb-select-floating-label {
+    color: var(--lb-color-danger);
+  }
+  .lb-select--floating-label .lb-select-trigger:disabled .lb-select-floating-label {
+    background: var(--lb-color-bg-subtle);
+    color: var(--lb-color-text-disabled);
+  }
+}
+@media (min-width: 601px) and (prefers-reduced-motion: reduce) {
+  .lb-select-floating-label {
+    transition: none;
+  }
+}

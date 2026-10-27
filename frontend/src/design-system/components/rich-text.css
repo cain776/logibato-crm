@@ -1,0 +1,45 @@
+.lb-rich-text {
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  overflow: hidden;
+  min-width: 0;
+}
+.lb-rich-toolbar,
+.lb-rich-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lb-space-1-5);
+  padding: var(--lb-space-3);
+  background: var(--lb-color-bg-card-header);
+  border-bottom: 1px solid var(--lb-color-border);
+}
+.lb-rich-toolbar .lb-select {
+  width: 110px;
+}
+.lb-rich-toolbar button[aria-pressed='true'] {
+  background: var(--lb-color-primary-selected);
+}
+.lb-rich-text .ql-container {
+  border: 0;
+  font: inherit;
+}
+.lb-rich-text .ql-editor {
+  min-height: 240px;
+  font: inherit;
+  line-height: var(--lb-line-height-prose);
+  overflow-wrap: anywhere;
+}
+.lb-rich-text .ql-editor p {
+  margin: 0;
+}
+.lb-rich-text--readonly {
+  border: 0;
+}
+.lb-rich-text--readonly .ql-editor {
+  min-height: 100px;
+  padding: 0;
+}
+.lb-rich-text .ql-editor.ql-blank::before {
+  font-style: normal;
+  color: var(--lb-color-text-muted);
+}

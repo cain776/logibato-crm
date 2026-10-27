@@ -1,0 +1,97 @@
+import { createRootRoute, createRoute, createRouter, Navigate } from '@tanstack/react-router';
+import { EmptyState, ErrorBoundary } from '../design-system';
+import { CompaniesPage } from '../pages/crm/CompaniesPage';
+import { DocumentsPage } from '../pages/crm/DocumentsPage';
+import { PipelinePage } from '../pages/crm/PipelinePage';
+import { SettingsPage } from '../pages/crm/SettingsPage';
+import { WeeklyPage } from '../pages/crm/WeeklyPage';
+import { CrmApp } from './CrmApp';
+import { readSearch, type CrmSearch } from './search';
+
+const rootRoute = createRootRoute({
+  component: () => (
+    <ErrorBoundary>
+      <CrmApp />
+    </ErrorBoundary>
+  ),
+  notFoundComponent: () => (
+    <EmptyState title="페이지를 찾을 수 없습니다." description="왼쪽 메뉴에서 이동해주세요." />
+  ),
+});
+const homeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  component: () => <Navigate to="/crm/$menuId" params={{ menuId: 'pipeline' }} replace />,
+});
+export const crmRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/crm/$menuId',
+  validateSearch: readSearch,
+  component: CrmRoute,
+});
+
+function CrmRoute() {
+  const { menuId } = crmRoute.useParams();
+  const search = crmRoute.useSearch();
+  const navigate = crmRoute.useNavigate();
+  const go = (menu: string, next: CrmSearch, replace = false) =>
+    void navigate({ to: '/crm/$menuId', params: { menuId: menu }, search: next, replace });
+  // 파이프라인은 업체(company)와 그 업체의 안건(case)을 함께 고름.
+  const openPipeline = (
+    company?: string,
+    caseId?: string,
+    replace = false,
+    business?: string,
+    service?: string,
+  ) =>
+    go(
+      'pipeline',
+      {
+        ...(company ? { company } : {}),
+        ...(company && caseId ? { case: caseId } : {}),
+        ...(company && business !== undefined ? { business } : {}),
+        ...(company && business !== undefined && service ? { service } : {}),
+      },
+      replace,
+    );
+  const openCompany = (id: string) => go('companies', { company: id });
+  // 같은 화면에서 행만 바꾸면 방문 기록을 쌓지 않음. id가 없으면 선택을 비움.
+  const select = (id?: string) => go(menuId, id ? { company: id } : {}, true);
+
+  if (menuId === 'pipeline')
+    return (
+      <PipelinePage
+        selectedId={search.company}
+        business={search.business}
+        service={search.service}
+        caseId={search.case}
+        onSelect={(company, caseId, business, service) =>
+          openPipeline(company, caseId, true, business, service)
+        }
+        onOpenCompany={openCompany}
+      />
+    );
+  if (menuId === 'companies')
+    return <CompaniesPage selectedId={search.company} onSelect={select} />;
+  if (menuId === 'weekly')
+    return (
+      <WeeklyPage
+        tab={search.weeklyTab ?? 'today'}
+        checkView={search.checkView ?? 'company'}
+        onCheckViewChange={(checkView) => go('weekly', { ...search, checkView })}
+        week={search.week}
+        onWeekChange={(week) => go('weekly', { ...search, week })}
+        onOpenCase={(company, caseId) => openPipeline(company, caseId)}
+      />
+    );
+  if (menuId === 'documents') return <DocumentsPage onOpenCompany={openCompany} />;
+  if (menuId === 'settings') return <SettingsPage tab={search.settingsTab ?? 'codes'} />;
+  return <EmptyState title="등록되지 않은 메뉴입니다." description="왼쪽 메뉴에서 이동해주세요." />;
+}
+
+export const router = createRouter({ routeTree: rootRoute.addChildren([homeRoute, crmRoute]) });
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router;
+  }
+}

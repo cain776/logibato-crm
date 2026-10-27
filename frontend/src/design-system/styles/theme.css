@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+
+@import './tokens.css';
+@import './workspace.css';
+@import './base.css';
+@import './shell-layout.css';
+@import './shell-sidebar.css';
+@import './shell-header.css';
+@import './shell-user-menu.css';
+@import './components.css';
+@import './simple-table.css';
+@import './responsive.css';
+@import './select.css';

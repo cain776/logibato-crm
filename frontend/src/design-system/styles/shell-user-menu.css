@@ -1,0 +1,127 @@
+/* 사용자 메뉴: 계정 버튼·드롭다운·아바타임. */
+.lb-user-menu {
+  position: relative;
+  margin-left: auto;
+  flex: none;
+}
+.lb-user-menu--sidebar {
+  width: 100%;
+  margin-left: 0;
+}
+.lb-user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--lb-z-popover);
+  min-width: 156px;
+  padding: var(--lb-space-1-5);
+  background: var(--lb-color-bg);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  box-shadow: var(--lb-shadow-overlay);
+}
+.lb-user-dropdown .lb-button {
+  width: 100%;
+  justify-content: flex-start;
+  /* style-exception: 드롭다운 항목은 Select 옵션 행과 같은 32px 메뉴 행이며 컨트롤 높이 사다리 대상이 아님. */
+  min-height: 32px;
+  padding: 0 var(--lb-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--lb-color-text);
+  font-weight: var(--lb-font-weight-regular);
+}
+.lb-user-dropdown .lb-button:hover:not(:disabled) {
+  background: var(--lb-color-bg-hover);
+}
+.lb-user-menu--sidebar .lb-user-dropdown {
+  top: auto;
+  right: 0;
+  bottom: calc(100% + 8px);
+  left: 0;
+}
+.lb-user-menu--sidebar.is-collapsed .lb-user-dropdown {
+  right: auto;
+  bottom: 0;
+  left: calc(100% + 10px);
+  width: 180px;
+}
+.lb-user-dropdown-profile {
+  display: grid;
+  gap: var(--lb-space-0-5);
+  margin-bottom: var(--lb-space-1);
+  padding: var(--lb-space-1-5) var(--lb-space-2) var(--lb-space-3);
+  border-bottom: 1px solid var(--lb-color-border);
+  line-height: var(--lb-line-height-tight);
+}
+.lb-user-dropdown-profile strong {
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-body);
+}
+.lb-user-dropdown-profile span,
+.lb-user-dropdown-profile small {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.lb-user {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  margin-left: auto;
+  flex: none;
+}
+.lb-user--sidebar {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  margin-left: 0;
+  padding: 0 var(--lb-space-2);
+  border-color: var(--lb-sidebar-border);
+  background: var(--lb-sidebar-input);
+  color: var(--lb-sidebar-fg);
+}
+.lb-user--sidebar > svg:last-child {
+  margin-left: auto;
+}
+.lb-user-menu--sidebar.is-collapsed .lb-user--sidebar {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.lb-user-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-width: 0;
+  text-align: left;
+  line-height: var(--lb-line-height-none);
+  white-space: nowrap;
+}
+.lb-user strong {
+  font-weight: var(--lb-font-weight-semibold);
+  color: var(--lb-color-text-strong);
+}
+.lb-user-identity strong,
+.lb-user-identity small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lb-user small {
+  display: inline-flex;
+  align-items: center;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  line-height: var(--lb-line-height-tight);
+  padding-left: var(--lb-space-1-5);
+  border-left: 1px solid var(--lb-sidebar-border);
+}
+.lb-avatar {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-primary);
+  color: var(--lb-color-text-on-accent);
+  font-size: var(--lb-font-size-caption);
+}

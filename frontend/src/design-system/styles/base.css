@@ -1,0 +1,440 @@
+@font-face {
+  font-family: Pretendard;
+  src: url('/fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  font-family:
+    Pretendard,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    'Segoe UI',
+    sans-serif;
+  color: var(--lb-color-text-strong);
+  background: var(--lb-color-bg-subtle);
+  font-size: var(--lb-font-size-body);
+  font-weight: var(--lb-font-weight-regular);
+  line-height: var(--lb-line-height-base);
+  -webkit-font-smoothing: antialiased;
+  /* 글자 크기는 아래 역할 토큰만 씀. 12px 미만은 좁은 사이드바 보조 글자에만 허용함. */
+  --lb-font-size-sidebar-meta: 11px;
+  --lb-font-size-caption: 12px;
+  --lb-font-size-body: 13px;
+  --lb-font-size-title: 14px;
+  --lb-font-size-heading: 18px;
+  --lb-font-size-display: 24px;
+  --lb-font-size-metric: 28px;
+  /* 굵기·줄높이도 역할 토큰만 씀. scripts/check-typography.mjs가 위반을 막음. */
+  --lb-font-weight-regular: 450;
+  --lb-font-weight-medium: 500;
+  --lb-font-weight-semibold: 600;
+  --lb-line-height-none: 1;
+  --lb-line-height-tight: 1.25;
+  --lb-line-height-base: 1.4;
+  --lb-line-height-relaxed: 1.6;
+  --lb-line-height-prose: 1.8;
+  --lb-letter-spacing-tight: -0.02em;
+  --lb-letter-spacing-wide: 0.1em;
+  /* 색·모서리·그림자·겹침 순서 토큰은 tokens.css에 있음. */
+  /*
+   * 컨트롤 높이 사다리임. md 36px가 기본 입력·버튼·Select, sm 28px가 입력칸 안·표 안의 작은 버튼(Button size="sm"),
+   * xs 24px가 사이드바 별표·대리접속 복귀처럼 한 줄 안에 끼우는 아주 작은 아이콘 버튼, lg 44px가 로그인 소셜 버튼임.
+   * 메뉴·옵션 행(32px)과 표 행·썸네일은 컨트롤이 아니므로 이 사다리를 쓰지 않음.
+   */
+  --lb-control-height-xs: 24px;
+  --lb-control-height-sm: 28px;
+  --lb-control-height: 36px;
+  --lb-control-height-lg: 44px;
+  --lb-section-bar-height: 52px;
+  /* 검색 조건의 기본 Select·날짜 입력·기간 버튼이 공유하는 열 너비임. 모바일 기존 기준임. */
+  --lb-filter-width-standard: 150px;
+  --lb-section-bar-padding: calc(
+    (var(--lb-section-bar-height) - var(--lb-control-height) - 2px) / 2
+  );
+}
+
+@media (min-width: 601px) {
+  :root {
+    --lb-filter-width-standard: 136px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+button,
+select,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 2px solid var(--lb-color-primary);
+  outline-offset: 3px;
+}
+/*
+ * 박스형 입력(텍스트·날짜·검색·키워드 textarea·파일 선택·Select 트리거)은 전역 outline 대신 박스 테두리로 포커스를 표시함.
+ * 텍스트 입력의 키보드 포커스(:focus-visible)는 1px 그림자를 더함. 데스크톱 Select는 아래 예외에서 기존 테두리 색으로만 표시함.
+ * 감싸는 요소(.lb-search-input·.lb-file-picker·.lb-field--inline-label)는 안쪽 input 대신 상자에 표시함.
+ * 오류 입력은 같은 두께의 붉은 테두리임. 화면별로 outline·box-shadow를 다시 정하지 않음.
+ */
+.lb-field input:not([type='hidden']):focus,
+.lb-search-input input:focus,
+.lb-select-search input:focus,
+.lb-keyword-popover textarea:focus,
+.lb-file-picker input:focus,
+.lb-select-trigger:focus-visible {
+  outline: none;
+}
+.lb-field:not(.lb-field--inline-label) input:not([type='hidden']):focus-visible,
+.lb-field--inline-label:has(input:focus-visible),
+.lb-search-input:has(input:focus-visible),
+.lb-file-picker:has(input:focus-visible),
+.lb-keyword-popover textarea:focus-visible,
+.lb-select-trigger:focus-visible {
+  box-shadow: 0 0 0 1px var(--lb-color-primary);
+}
+.lb-field:not(.lb-field--inline-label) input[aria-invalid='true']:focus-visible,
+.lb-field--inline-label:has(input[aria-invalid='true']:focus-visible),
+.lb-search-input:has(input[aria-invalid='true']:focus-visible),
+.lb-select-trigger[aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 1px var(--lb-color-danger);
+}
+/* 데스크톱 Select는 클릭·키보드 조작 시에도 테두리를 굵히지 않음. */
+@media (min-width: 601px) {
+  .lb-select-trigger:focus-visible,
+  .lb-select-trigger[aria-invalid='true']:focus-visible {
+    box-shadow: none;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--lb-color-text-disabled);
+}
+input[type='checkbox'] {
+  accent-color: var(--lb-color-primary);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+input[type='checkbox']:disabled {
+  cursor: not-allowed;
+}
+
+.lb-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: var(--lb-space-1-5);
+  height: var(--lb-control-height);
+  min-height: var(--lb-control-height);
+  padding: 0 var(--lb-space-3);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+}
+.lb-button:hover:not(:disabled) {
+  background: var(--lb-color-bg-hover);
+}
+.lb-button--primary {
+  color: var(--lb-color-text-on-accent);
+  background: var(--lb-color-primary);
+  border-color: var(--lb-color-primary);
+}
+.lb-button--primary:hover:not(:disabled) {
+  background: var(--lb-color-primary-hover);
+}
+.lb-edit-button {
+  border: 0.5px solid var(--lb-color-primary);
+  color: var(--lb-color-primary);
+  background: var(--lb-color-bg);
+}
+.lb-edit-button:hover:not(:disabled) {
+  border-color: var(--lb-color-primary);
+  background: var(--lb-color-primary);
+  color: var(--lb-color-text-on-accent);
+}
+.lb-button--danger {
+  color: var(--lb-color-danger);
+}
+/* 추가 버튼은 파란 글자, 삭제 버튼(danger)은 붉은 글자로 전 메뉴에서 통일함. */
+.lb-button--add {
+  color: var(--lb-color-info);
+}
+.lb-button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--lb-color-text-muted);
+}
+.lb-icon-button {
+  width: var(--lb-control-height);
+  padding: 0;
+}
+/* size="sm": 입력칸 안·표 안·아이콘 줄의 작은 버튼임. 화면 CSS에서 버튼 높이를 따로 줄이지 않음. */
+.lb-button--sm {
+  height: var(--lb-control-height-sm);
+  min-height: var(--lb-control-height-sm);
+  padding: 0 var(--lb-space-2);
+  font-size: var(--lb-font-size-caption);
+}
+.lb-button--sm.lb-icon-button {
+  width: var(--lb-control-height-sm);
+}
+/* 문장 속 링크처럼 보이는 버튼임. 높이·테두리 없이 주색 글자만 씀. size="sm"과 함께 쓰면 글자만 작아짐(로그인의 찾기·회원가입 안내). */
+.lb-button--link {
+  height: auto;
+  min-height: 0;
+  padding: 0 var(--lb-space-1);
+  border-color: transparent;
+  background: transparent;
+  color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.lb-button--link:hover:not(:disabled) {
+  background: transparent;
+  color: var(--lb-color-primary-hover);
+}
+/* 긴 문구가 여러 줄로 늘어나는 목록형 버튼임(약관 목차·첨부 다운로드). 높이는 내용에 맞춤. */
+.lb-button--wrap {
+  height: auto;
+  min-height: var(--lb-control-height);
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.lb-button svg {
+  flex: none;
+}
+.lb-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lb-field input:not([type='hidden']) {
+  width: 100%;
+  height: var(--lb-control-height);
+  padding: 0 var(--lb-space-3);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: inherit;
+}
+/* 읽기 전용·비활성 입력은 옅은 바탕과 보조 글자색으로 구분함. 화면별로 다시 정하지 않음. */
+.lb-field input[readonly],
+.lb-field input:disabled {
+  background: var(--lb-color-bg-subtle);
+  color: var(--lb-color-text-muted);
+}
+.lb-field input:not([type='hidden']):not(:disabled):not([aria-invalid='true']):hover,
+.lb-field input:not([type='hidden']):not([aria-invalid='true']):focus {
+  border-color: var(--lb-color-primary);
+}
+.lb-field input[aria-invalid='true'] {
+  border-color: var(--lb-color-danger);
+}
+.lb-field--inline-label {
+  flex-direction: row;
+  align-items: center;
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+}
+.lb-input-label {
+  flex-shrink: 0;
+  padding-left: var(--lb-space-3);
+  color: var(--lb-color-text-muted);
+}
+.lb-field--inline-label input:not([type='hidden']) {
+  min-width: 0;
+  height: calc(var(--lb-control-height) - 2px);
+  border: 0;
+  background: transparent;
+}
+.lb-field--inline-label:not(:has(input:disabled)):hover,
+.lb-field--inline-label:focus-within {
+  border-color: var(--lb-color-primary);
+}
+.lb-field--inline-label:has(input[aria-invalid='true']) {
+  border-color: var(--lb-color-danger);
+}
+/* 상단 항목명은 입력·Select·MultiSelect가 함께 사용함. 모바일의 기존 표현은 유지함. */
+.lb-field-label {
+  display: none;
+}
+@media (min-width: 601px) {
+  .lb-field-label {
+    display: block;
+    margin-bottom: var(--lb-space-1-5);
+    color: var(--lb-color-text-secondary);
+    font-size: var(--lb-font-size-caption);
+    font-weight: var(--lb-font-weight-medium);
+  }
+  .lb-field-label[data-required]::after {
+    content: '*';
+    margin-left: var(--lb-space-0-5);
+    color: var(--lb-color-danger);
+  }
+  .lb-field--labeled.lb-field--inline-label {
+    flex-direction: column;
+    align-items: stretch;
+    border: 0;
+    background: transparent;
+  }
+  .lb-field--labeled > .lb-input-label {
+    display: none;
+  }
+  .lb-field--labeled.lb-field--inline-label input:not([type='hidden']) {
+    height: var(--lb-control-height);
+    border: 1px solid var(--lb-color-border);
+    background: var(--lb-color-bg);
+  }
+  .lb-field--labeled.lb-field--inline-label input[readonly],
+  .lb-field--labeled.lb-field--inline-label input:disabled {
+    background: var(--lb-color-bg-subtle);
+  }
+  .lb-field--labeled.lb-field--inline-label
+    input:not(:disabled):not([aria-invalid='true']):is(:hover, :focus) {
+    border-color: var(--lb-color-primary);
+  }
+  .lb-field--labeled.lb-field--inline-label input[aria-invalid='true'] {
+    border-color: var(--lb-color-danger);
+  }
+  /* 상단 제목을 함께 감싸는 바깥 칸 대신 입력 상자에 기존 키보드 포커스를 표시함. */
+  .lb-field--labeled.lb-field--inline-label:has(input:focus-visible) {
+    box-shadow: none;
+  }
+  .lb-field--labeled.lb-field--inline-label input:focus-visible {
+    box-shadow: 0 0 0 1px var(--lb-color-primary);
+  }
+  .lb-field--labeled.lb-field--inline-label input[aria-invalid='true']:focus-visible {
+    box-shadow: 0 0 0 1px var(--lb-color-danger);
+  }
+}
+.lb-field-error,
+.lb-inline-error {
+  font-size: var(--lb-font-size-caption);
+  color: var(--lb-color-danger);
+  margin-top: var(--lb-space-1-5);
+}
+.lb-inline-error {
+  padding: 0 var(--lb-space-5) var(--lb-space-3);
+}
+.lb-field [aria-invalid='true'] {
+  border-color: var(--lb-color-danger);
+}
+.lb-help-text {
+  font-size: var(--lb-font-size-caption);
+  line-height: var(--lb-line-height-relaxed);
+  color: var(--lb-color-text-muted);
+  padding: 0 var(--lb-space-5) var(--lb-space-3);
+  margin: 0;
+}
+/* 카드 안쪽 여백이 필요 없는 자리(입력 줄 옆·표 안·팝업 본문)의 도움말임. */
+.lb-help-text--plain {
+  padding: 0;
+}
+/* InlineMessage: 한 줄 상태·오류 문구임. tone별 글자색만 다르고 배경·테두리는 두지 않음. */
+.lb-inline-message {
+  display: block;
+  margin: var(--lb-space-1-5) 0 0;
+  font-size: var(--lb-font-size-caption);
+  line-height: var(--lb-line-height-relaxed);
+}
+.lb-inline-message--danger {
+  color: var(--lb-color-danger);
+}
+.lb-inline-message--info {
+  color: var(--lb-color-info);
+}
+.lb-inline-message--success {
+  color: var(--lb-color-success);
+}
+.lb-inline-message--warning {
+  color: var(--lb-color-warning);
+}
+.lb-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--lb-space-1-5);
+  border-radius: var(--lb-radius);
+  border: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg-subtle);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+}
+.lb-badge--success {
+  background: var(--lb-color-success-bg);
+  color: var(--lb-color-success);
+  border-color: var(--lb-color-success-border);
+}
+.lb-badge--danger {
+  background: var(--lb-color-danger-bg);
+  color: var(--lb-color-danger);
+  border-color: var(--lb-color-danger-border);
+}
+.lb-badge--info {
+  background: var(--lb-color-info-bg);
+  color: var(--lb-color-info);
+  border-color: var(--lb-color-info-border);
+}
+.lb-badge--warning {
+  background: var(--lb-color-warning-bg);
+  color: var(--lb-color-warning);
+  border-color: var(--lb-color-warning-border);
+}
+.lb-empty {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lb-space-2);
+  color: var(--lb-color-text-muted);
+}
+.lb-empty strong {
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-medium);
+  color: var(--lb-color-text-secondary);
+}
+.lb-empty p {
+  margin: 0;
+  white-space: normal;
+  text-align: center;
+}

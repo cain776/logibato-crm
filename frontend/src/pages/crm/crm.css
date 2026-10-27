@@ -1,0 +1,235 @@
+/* 목록·상세 분할 화면(파이프라인 7:3, 업체 정보 6:4)임. 기준은 WMS 공지사항 화면임. */
+.crm-split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(360px, 3fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--lb-space-3);
+  flex: 1 1 0;
+  min-height: 360px;
+}
+.crm-split--wide-panel {
+  grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
+}
+.crm-split > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── 오른쪽 카드 ─────────────────────────────────────────── */
+.crm-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+/* 제목줄은 왼쪽 표 툴바와 같은 한 줄 높이를 유지함. 긴 이름은 말줄임, 버튼은 줄바꿈하지 않음. */
+.crm-side h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 제목줄 오른쪽 여백(12px)에 8px를 더해 수정·등록 버튼 끝을 검색 조건의 조회 버튼(본문 20px)과 맞춤. */
+.crm-side .crm-inline-actions {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  margin-right: var(--lb-space-2);
+}
+/*
+ * CRM 글자 역할임. 관리자 공지 상세 제목(heading)·카드 제목(title)과 같은 단계를 씀.
+ * heading 18: 상세 제목 / title 14: 카드·구역·팝업 대상 제목 / body 13 굵게: 상세 배지 / caption 12: 보조 정보.
+ * 굵기는 semibold(600)까지만 씀. strong의 브라우저 기본 bold(700)는 쓰지 않음.
+ */
+.crm-side-heading {
+  font-size: var(--lb-font-size-heading);
+  font-weight: var(--lb-font-weight-semibold);
+  line-height: var(--lb-line-height-tight);
+}
+.crm-side-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  padding: var(--lb-space-4) var(--lb-space-5) 0;
+}
+/* 이름과 배지(단계·업체 정보 등)는 한 줄에 두고 좁으면 줄바꿈함. */
+.crm-side-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-2) var(--lb-space-3);
+  min-width: 0;
+}
+.crm-side-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+}
+/* 카드의 단계 배지는 한눈에 보이도록 공통 배지보다 한 단계 크고 진하게 둠. 배지 틀은 그대로임. */
+.crm-side-badge-text {
+  font-size: var(--lb-font-size-body);
+  font-weight: var(--lb-font-weight-semibold);
+}
+/* 오른쪽 카드의 탭(기본 정보 · 안건)임. 이름 줄과 본문 사이에 구분선을 둠. */
+.crm-side-tabs {
+  padding: var(--lb-space-4) var(--lb-space-5) 0;
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+/* 작은 탭은 기본 간격이 0이라 카드 안에서는 탭 사이를 띄움(배치만 바꿈). */
+.crm-side-tabs .lb-tabs button + button {
+  margin-left: var(--lb-space-4);
+}
+.crm-side-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--lb-space-5);
+  padding: var(--lb-space-4) var(--lb-space-5);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.crm-side-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-2);
+}
+.crm-side-section h3 {
+  margin: 0;
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+}
+
+/* ── 파이프라인 카드의 안건 목록 ─────────────────────────── */
+/* 줄을 누르면 화면 전환 없이 그 줄 아래가 열림(아코디언). 열린 줄은 화살표를 뒤집고 아래 칸을 펼침. */
+.crm-case-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-case-list > li {
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+.crm-case-list > li > button {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1);
+  width: 100%;
+  padding: var(--lb-space-3) var(--lb-space-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-case-list > li > button:hover,
+.crm-case-list > li.is-open > button {
+  background: var(--lb-color-bg);
+}
+.crm-case-list > li > button:focus-visible {
+  outline: 2px solid var(--lb-color-primary);
+  outline-offset: -2px;
+}
+.crm-case-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-2);
+}
+/* 안건 줄 글자: 안건명 title(14), 내용·다음 할 일·날짜 body(13). 보조 글자도 caption(12)보다 작게 두지 않음. */
+.crm-case-list-head > strong {
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+}
+/* 줄 오른쪽 끝의 시작일임. */
+.crm-case-list-date {
+  margin-left: auto;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-body);
+}
+.crm-case-list-chevron {
+  flex-shrink: 0;
+  color: var(--lb-color-text-muted);
+  transition: transform 160ms ease;
+}
+.crm-case-list > li.is-open .crm-case-list-chevron {
+  transform: rotate(180deg);
+}
+.crm-case-list-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--lb-font-size-body);
+}
+.crm-case-list-next {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-body);
+}
+.crm-case-list-next.crm-text-danger {
+  color: var(--lb-color-danger);
+}
+.crm-case-list-panel {
+  padding: 0 var(--lb-space-2) var(--lb-space-3);
+  background: var(--lb-color-bg);
+  animation: crm-case-open 160ms ease-out;
+}
+.crm-case-list-panel--new {
+  margin-bottom: var(--lb-space-3);
+  padding-top: var(--lb-space-3);
+  border-radius: var(--lb-radius);
+}
+.crm-case-list-panel .crm-case-form {
+  padding: 0;
+  border: 0;
+}
+@keyframes crm-case-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-case-list-chevron {
+    transition: none;
+  }
+  .crm-case-list-panel {
+    animation: none;
+  }
+}
+
+/* ── 업체 점검·주간 보고 ─────────────────────────────────── */
+.crm-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-4);
+  overflow: auto;
+}
+.crm-weekly-table {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── 공통 ───────────────────────────────────────────────── */
+.crm-text-danger {
+  color: var(--lb-color-danger);
+}
+.crm-backup-table {
+  max-width: 640px;
+}
+@media (max-width: 1200px) {
+  .crm-split,
+  .crm-split--wide-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 480px auto;
+    flex: 0 0 auto;
+  }
+}

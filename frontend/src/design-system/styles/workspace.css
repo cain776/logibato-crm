@@ -1,0 +1,47 @@
+.workspace-eyebrow {
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-semibold);
+  letter-spacing: var(--lb-letter-spacing-wide);
+  color: var(--lb-color-primary) !important;
+  margin-bottom: var(--lb-space-1);
+}
+.workspace-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-4);
+  background: var(--lb-color-bg);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+}
+.workspace-filters .lb-field {
+  max-width: 320px;
+  flex: 1;
+}
+.workspace-filter-note {
+  color: var(--lb-color-text-muted);
+  margin-left: auto;
+  font-size: var(--lb-font-size-caption);
+}
+.workspace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--lb-section-bar-height);
+  padding: var(--lb-section-bar-padding) var(--lb-space-4);
+}
+.workspace-toolbar strong {
+  font-weight: var(--lb-font-weight-semibold);
+}
+.workspace-toolbar strong span {
+  margin-left: var(--lb-space-2);
+  color: var(--lb-color-primary);
+}
+@media (max-width: 900px) {
+  .workspace-filters {
+    flex-wrap: wrap;
+  }
+  .workspace-filter-note {
+    display: none;
+  }
+}

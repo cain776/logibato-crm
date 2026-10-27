@@ -1,0 +1,652 @@
+/*
+ * 목록 화면의 조회 조건·안내는 줄이지 않고 표 카드만 남는 높이에 맞춤. :where로 명시도를 낮춰, 화면이
+ * .lb-order-view > .x로 줄어들게 지정하면 CSS 로드 순서와 관계없이 그 규칙이 이기게 함. 명시도가 같으면
+ * 나중에 로드되는 이 규칙이 이겨 창이 낮은 노트북(예: 1440×780)에서 아래쪽이 잘렸음.
+ */
+.lb-order-view > :where(:not(.lb-table-card)) {
+  flex-shrink: 0;
+}
+.lb-order-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  min-height: 0;
+  max-height: 50%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lb-order-controls > * {
+  flex-shrink: 0;
+}
+.lb-table-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.lb-table-heading {
+  display: flex;
+  align-items: center;
+  min-height: var(--lb-section-bar-height);
+  gap: var(--lb-space-2);
+  padding-right: var(--lb-space-3);
+  background: var(--lb-color-bg-card-header);
+  flex-shrink: 0;
+}
+.lb-table-toolbar {
+  flex: 1;
+  min-width: 0;
+}
+.lb-table-title {
+  flex: 1;
+  padding-left: var(--lb-space-5);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.lb-table-toggle {
+  flex-shrink: 0;
+}
+.lb-table-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.lb-table-body > .lb-pagination {
+  flex-shrink: 0;
+}
+.lb-table-card > .lb-table-heading {
+  max-height: 35%;
+  min-height: var(--lb-section-bar-height);
+  overflow: auto;
+}
+.lb-grid-viewport .lb-empty {
+  height: 100%;
+  min-height: 0;
+  padding: var(--lb-space-4);
+}
+.lb-grid-empty-overlay {
+  position: absolute;
+  inset: 36px 0 16px;
+  pointer-events: none;
+}
+.lb-grid-image-preview {
+  position: fixed;
+  z-index: var(--lb-z-preview);
+  width: 220px;
+  height: 220px;
+  padding: var(--lb-space-1-5);
+  pointer-events: none;
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius-lg);
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-overlay);
+}
+.lb-grid-image-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--lb-radius);
+  object-fit: contain;
+}
+.lb-grid-viewport > [role='alert'] {
+  height: 100%;
+}
+.lb-toast {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  z-index: var(--lb-z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-width: 300px;
+  max-width: 440px;
+  /* 토스트 상자 높이는 컨트롤이 아니라 안의 닫기 버튼(sm)과 여백에 맞춘 값임. */
+  min-height: 44px;
+  padding: var(--lb-space-2) var(--lb-space-2) var(--lb-space-2) var(--lb-space-4);
+  border: 1px solid var(--lb-color-primary);
+  border-radius: var(--lb-radius-lg);
+  background: var(--lb-color-primary);
+  box-shadow: var(--lb-shadow-overlay);
+  color: var(--lb-color-text-on-accent);
+  font-weight: var(--lb-font-weight-medium);
+  transform: translateX(-50%);
+  animation: lb-toast-enter 160ms ease-out;
+}
+.lb-toast::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-bg);
+  box-shadow: 0 0 0 3px var(--lb-color-bg-inverse-subtle);
+}
+.lb-toast > span {
+  flex: 1;
+}
+.lb-toast > button {
+  display: grid;
+  place-items: center;
+  width: var(--lb-control-height-sm);
+  height: var(--lb-control-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--lb-radius);
+  background: transparent;
+  color: var(--lb-color-text-on-inverse-muted);
+}
+.lb-toast > button:hover {
+  background: var(--lb-color-bg-inverse-subtle);
+  color: var(--lb-color-text-on-accent);
+}
+@keyframes lb-toast-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-toast {
+    animation: none;
+  }
+}
+.lb-card {
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius-lg);
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-card);
+  min-width: 0;
+}
+.lb-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--lb-section-bar-height);
+  padding: var(--lb-section-bar-padding) var(--lb-space-3) var(--lb-section-bar-padding)
+    var(--lb-space-5);
+  gap: var(--lb-space-3);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+.lb-card-heading,
+.lb-action-toolbar,
+.workspace-toolbar {
+  background: var(--lb-color-bg-card-header);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.lb-card-heading :is(h2, h3) {
+  margin: 0;
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+  letter-spacing: var(--lb-letter-spacing-tight);
+}
+.lb-card-heading-title {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-width: 0;
+}
+/* 상세 카드의 기존 44px 제목 규격. 공통 기본 제목 높이는 유지함. */
+.lb-card-heading--compact {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0 var(--lb-space-5);
+  gap: var(--lb-space-2);
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+  letter-spacing: var(--lb-letter-spacing-tight);
+}
+/* 번호가 붙은 입력 구역. 본문은 CardHeader 다음의 한 요소로 묶어 전달함. */
+@media (min-width: 601px) {
+  .lb-card[data-layout='form'] {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .lb-card[data-layout='form'] > .lb-card-heading {
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+    word-break: keep-all;
+    border-bottom: 0;
+    border-right: 1px solid var(--lb-color-border-subtle);
+    border-start-end-radius: 0;
+    border-end-start-radius: inherit;
+  }
+  .lb-card[data-layout='form'] > :not(.lb-card-heading) {
+    min-width: 0;
+  }
+  /* 상세 팝업의 평면 구역. 카드 외곽 대신 상단 제목의 구분선으로 영역을 나눔. */
+  .lb-card[data-layout='section'] {
+    padding: var(--lb-space-4);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .lb-card[data-layout='section'] > .lb-card-heading {
+    min-height: calc(var(--lb-control-height-sm) + var(--lb-space-3) + 1px);
+    margin-bottom: var(--lb-space-4);
+    padding: 0 0 var(--lb-space-3);
+    border-bottom-color: var(--lb-color-border);
+    background: transparent;
+  }
+  .lb-card[data-layout='section'][data-section-tone='subtle'] {
+    border-radius: var(--lb-radius-lg);
+    background: var(--lb-color-bg-subtle);
+  }
+}
+.lb-upload-fields {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--lb-space-2);
+  border: 0;
+  padding: var(--lb-space-3) var(--lb-space-5);
+  margin: 0;
+}
+.lb-file-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--lb-control-height);
+  border: 1px dashed var(--lb-color-border-strong);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg-subtle);
+  grid-column: span 2;
+  overflow: hidden;
+  cursor: pointer;
+}
+.lb-file-picker > span:first-child {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  padding: 0 var(--lb-space-3);
+  background: var(--lb-color-bg);
+  border-right: 1px solid var(--lb-color-border);
+  font-weight: var(--lb-font-weight-medium);
+}
+.lb-file-picker > span:nth-child(2) {
+  padding: 0 var(--lb-space-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lb-file-picker .is-muted {
+  color: var(--lb-color-text-disabled);
+}
+.lb-file-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.lb-file-picker:has(input:not(:disabled)):hover,
+.lb-file-picker:focus-within {
+  border-color: var(--lb-color-primary);
+}
+.lb-inline-check {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  min-height: var(--lb-control-height);
+  white-space: nowrap;
+}
+/* DatePresetButtons(전월·당월·오늘)의 공통 배치. 표준 선택 열과 같은 폭을 씀. */
+.lb-date-presets {
+  display: flex;
+  flex: 0 0 var(--lb-filter-width-standard);
+  width: var(--lb-filter-width-standard);
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  min-height: var(--lb-control-height);
+}
+.lb-date-presets > .lb-button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0;
+}
+.lb-filter-fields {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3) var(--lb-space-5) var(--lb-space-4);
+}
+.lb-filter-fields > .lb-field {
+  min-width: 140px;
+}
+/* 검색 조건의 날짜 입력은 standard Select·기간 버튼과 같은 폭으로 열을 맞춤. */
+@media (min-width: 601px) {
+  .lb-filter-fields > .lb-field:has(> input[type='date']) {
+    flex: 0 0 var(--lb-filter-width-standard);
+    width: var(--lb-filter-width-standard);
+    min-width: var(--lb-filter-width-standard);
+  }
+  /* 브라우저의 영문 월명·연도·달력 버튼이 잘리지 않도록 Select large와 같은 200px를 사용함. */
+  .lb-filter-fields > .lb-field:has(> input[type='month']) {
+    flex: 0 0 200px;
+    width: 200px;
+    min-width: 200px;
+  }
+}
+/*
+ * FilterBreak가 있으면 줄 사이 간격을 항목 위아래 여백(5px씩)으로 바꿔 높이 0인 줄이 간격을 두 번 만들지 않게 함.
+ * 항목 여백만큼 안쪽 여백을 줄여 줄바꿈이 없는 검색 영역과 같은 여백으로 보이게 함.
+ * 음수 마진은 카드 밖으로 여백이 넘쳐 위쪽 영역에 스크롤이 생기므로 쓰지 않음.
+ * 모바일(600px 이하)은 작업 보류 중이라 줄바꿈 표시를 숨기고 기존 자연 줄바꿈에 맡김.
+ */
+.lb-filter-break {
+  display: none;
+}
+@media (min-width: 601px) {
+  .lb-filter-fields:has(> .lb-filter-break) {
+    row-gap: 0;
+    /* style-exception: 두 줄 필터의 행 높이를 한 줄 필터·섹션 바 높이에 맞춘 값임. */
+    padding-block: 7px 11px;
+  }
+  .lb-filter-fields:has(> .lb-filter-break) > * {
+    /* style-exception: 두 줄 필터 칸 사이 세로 간격을 행 높이 기준에 맞춘 값임. */
+    margin-block: 5px;
+  }
+  .lb-filter-fields > .lb-filter-break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+    margin-block: 0;
+  }
+}
+/* 900px 이하 공통 안쪽 여백(12px)에 맞춤. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .lb-filter-fields:has(> .lb-filter-break) {
+    /* style-exception: 두 줄 필터의 행 높이를 900px 이하 안쪽 여백 기준에 맞춘 값임. */
+    padding-block: 7px;
+  }
+}
+.lb-filter-actions {
+  display: flex;
+  gap: var(--lb-space-1-5);
+  margin-left: auto;
+}
+.lb-keyword {
+  display: flex;
+  position: relative;
+  gap: var(--lb-space-1-5);
+  flex: 1;
+  min-width: 220px;
+  max-width: 292px;
+}
+@media (min-width: 601px) {
+  .lb-keyword {
+    /* 입력박스 기본 폭을 250px에서 16% 줄인 210px로 적용함. 옆 버튼과 간격은 유지함. */
+    max-width: calc(210px + var(--lb-control-height) + var(--lb-space-1-5));
+  }
+}
+.lb-keyword > .lb-button {
+  width: var(--lb-control-height);
+}
+.lb-search-input {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-width: 0;
+  flex: 1;
+  height: var(--lb-control-height);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  padding: 0 var(--lb-space-3);
+  color: var(--lb-color-text-disabled);
+}
+.lb-search-input:hover,
+.lb-search-input:focus-within {
+  border-color: var(--lb-color-primary);
+}
+.lb-search-input:has(input[aria-invalid='true']) {
+  border-color: var(--lb-color-danger);
+}
+.lb-search-input input {
+  border: 0;
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  color: var(--lb-color-text-strong);
+}
+.lb-keyword-popover {
+  position: fixed;
+  width: min(380px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  z-index: var(--lb-z-popover);
+  padding: var(--lb-space-3) var(--lb-space-4);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius-lg);
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-overlay);
+}
+.lb-popover-heading,
+.lb-popover-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+}
+.lb-popover-heading > strong {
+  flex: 1;
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.lb-keyword-popover > p {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  margin: var(--lb-space-1) 0 var(--lb-space-2);
+}
+.lb-keyword-popover textarea {
+  width: 100%;
+  padding: var(--lb-space-3);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  resize: vertical;
+}
+.lb-keyword-popover textarea:not(:disabled):hover,
+.lb-keyword-popover textarea:focus {
+  border-color: var(--lb-color-primary);
+}
+.lb-popover-footer {
+  margin-top: var(--lb-space-2);
+}
+.lb-popover-footer > span {
+  margin-right: auto;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.lb-popover-footer > [role='alert'] {
+  color: var(--lb-color-danger);
+}
+.lb-action-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--lb-space-3);
+  flex-wrap: wrap;
+  min-height: var(--lb-section-bar-height);
+  padding: var(--lb-section-bar-padding) var(--lb-space-4);
+}
+.lb-table-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--lb-space-2);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+}
+.lb-table-summary strong {
+  font-weight: var(--lb-font-weight-semibold);
+  color: var(--lb-color-text-strong);
+}
+.lb-table-summary > span + span::before {
+  content: '/';
+  color: var(--lb-color-border-strong);
+  margin-right: var(--lb-space-2);
+}
+.lb-table-summary .lb-selection-count {
+  color: var(--lb-color-primary);
+}
+.lb-table-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-3);
+  flex-wrap: wrap;
+}
+@media (min-width: 601px) {
+  .lb-table-actions {
+    margin-left: auto;
+    justify-content: flex-end;
+  }
+  .lb-action-toolbar--ungrouped .lb-table-actions,
+  .lb-action-toolbar--ungrouped .lb-action-group {
+    gap: var(--lb-space-2);
+  }
+  .lb-action-toolbar--ungrouped .lb-action-group + .lb-action-group {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+.lb-action-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--lb-space-1-5);
+}
+.lb-action-group + .lb-action-group {
+  border-left: 1px solid var(--lb-color-border);
+  padding-left: var(--lb-space-3);
+}
+.lb-action-group-label {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-medium);
+  margin-right: var(--lb-space-0-5);
+  white-space: nowrap;
+}
+.lb-grid-viewport {
+  flex: 1 1 auto;
+  height: 320px;
+  min-height: 0;
+  min-width: 0;
+  border-top: 1px solid var(--lb-color-border);
+  overflow: hidden;
+  position: relative;
+}
+.lb-grid-sort-snapshot {
+  position: absolute;
+  z-index: var(--lb-z-grid-control);
+  pointer-events: none;
+}
+.lb-grid-refresh-status {
+  position: absolute;
+  z-index: var(--lb-z-grid-control);
+  pointer-events: none;
+  right: var(--lb-space-3);
+  bottom: var(--lb-space-3);
+  padding: var(--lb-space-1) var(--lb-space-2);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+}
+.lb-grid-cell-editor {
+  position: absolute;
+  z-index: var(--lb-z-grid-control);
+  box-sizing: border-box;
+  padding: 0 var(--lb-space-2);
+  border: 1px solid var(--lb-color-primary);
+  border-radius: 0;
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text);
+  font: inherit;
+  text-align: inherit;
+  outline: none;
+}
+.lb-grid-select-all {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--lb-z-grid-control);
+  /* DataTable sets both variables from the Glide header height and marker width. */
+  width: var(--lb-grid-marker-width, 32px);
+  height: var(--lb-grid-header-height, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lb-color-bg-subtle);
+  /* Glide draws the marker edge just outside this width and the header bottom line just inside
+     this height; the overlay must not extend past either or add adjacent CSS borders. */
+  cursor: pointer;
+}
+.lb-grid-select-all input {
+  margin: 0;
+}
+.lb-grid-select-all input:focus-visible {
+  outline-offset: 3px;
+}
+.lb-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lb-space-3);
+  min-height: var(--lb-section-bar-height);
+  padding: var(--lb-section-bar-padding) var(--lb-space-4);
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  border-top: 1px solid var(--lb-color-border);
+  flex-wrap: wrap;
+}
+.lb-page-buttons {
+  display: flex;
+  gap: var(--lb-space-3);
+  align-items: center;
+}
+.lb-page-buttons > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--lb-control-height);
+  min-width: var(--lb-control-height);
+}
+.lb-page-size {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+}
+.lb-page-size .lb-select-trigger {
+  width: 80px;
+}
+.lb-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--lb-space-1-5);
+  font-size: var(--lb-font-size-caption);
+  color: var(--lb-color-text-muted);
+}
+.lb-preview-bar--start {
+  justify-content: flex-start;
+}
+.lb-preview-bar > div {
+  display: flex;
+  gap: var(--lb-space-0-5);
+}
+.lb-preview-bar .lb-button {
+  font-size: var(--lb-font-size-caption);
+  padding: 0 var(--lb-space-2);
+}
+.lb-preview-bar .lb-button[aria-pressed='true'] {
+  color: var(--lb-color-primary);
+  background: var(--lb-color-primary-selected);
+}

@@ -1,0 +1,123 @@
+/*
+ * 색·모서리·그림자·겹침 순서 토큰의 원문임. 화면 CSS는 이 파일의 역할 토큰만 쓰며
+ * scripts/check-style-tokens.mjs가 직접 적은 색·그림자·모서리·z-index를 막음.
+ * 글자 크기·굵기·줄높이·자간 토큰은 base.css에 있음.
+ */
+:root {
+  /* 글자색 */
+  --lb-color-text-strong: #18181b;
+  --lb-color-text: #27272a;
+  --lb-color-text-secondary: #52525b;
+  --lb-color-text-muted: #62626c;
+  --lb-color-text-disabled: #a1a1aa;
+  --lb-color-text-on-accent: #fff;
+
+  /* 면 */
+  --lb-color-bg: #fff;
+  --lb-color-bg-subtle: #fafafa;
+  --lb-color-bg-hover: #f4f4f5;
+  --lb-color-bg-card-header: #f3f8f7;
+
+  /* 테두리 */
+  --lb-color-border: #e4e4e7;
+  --lb-color-border-subtle: #f0f0f2;
+  --lb-color-border-strong: #d4d4d8;
+
+  /* 주색(청록) */
+  --lb-color-primary: #0f5c5a;
+  --lb-color-primary-hover: #0c4b49;
+  --lb-color-primary-soft: #e8f2f1;
+  --lb-color-primary-selected: #e0f2f1;
+  --lb-color-primary-border: #d7e9e6;
+
+  /* 상태색 */
+  --lb-color-danger: #b91c1c;
+  --lb-color-danger-bg: #fef2f2;
+  --lb-color-danger-border: #fecaca;
+  --lb-color-success: #15803d;
+  --lb-color-success-bg: #f0fdf4;
+  --lb-color-success-border: #bbf7d0;
+  --lb-color-info: #1d4ed8;
+  --lb-color-info-bg: #eff6ff;
+  --lb-color-info-border: #bfdbfe;
+  --lb-color-warning: #b45309;
+  --lb-color-warning-strong: #92400e;
+  --lb-color-warning-accent: #d97706;
+  --lb-color-warning-bg: #fffbeb;
+  --lb-color-warning-border: #fde68a;
+
+  /* 어두운 토스트 위의 글자·면 */
+  --lb-color-text-on-inverse-muted: rgb(255 255 255 / 78%);
+  --lb-color-bg-inverse-subtle: rgb(255 255 255 / 14%);
+
+  /* 가림막 */
+  --lb-color-overlay: rgb(15 23 42 / 40%);
+  --lb-color-overlay-light: rgb(15 23 42 / 16%);
+
+  /* 그림자: 면에 깔린 카드와 화면 위에 떠 있는 층(드롭다운·팝오버·모달·토스트·서랍) 두 종류만 씀. */
+  --lb-shadow-card: 0 1px 2px rgb(16 24 40 / 4%);
+  --lb-shadow-overlay: 0 12px 32px rgb(0 0 0 / 12%);
+
+  /* 모서리: 컨트롤·작은 요소는 기본, 카드·모달·팝오버 같은 큰 면은 lg, 원형은 full만 씀. */
+  --lb-radius: 6px;
+  --lb-radius-lg: 12px;
+  --lb-radius-full: 999px;
+
+  /* 간격: padding·margin·gap은 4px 기준 단계와 촘촘한 버튼 묶음용 6px, 미세 정렬용 2px만 씀. */
+  --lb-space-0-5: 2px;
+  --lb-space-1: 4px;
+  --lb-space-1-5: 6px;
+  --lb-space-2: 8px;
+  --lb-space-3: 12px;
+  --lb-space-4: 16px;
+  --lb-space-5: 20px;
+  --lb-space-6: 24px;
+  --lb-space-8: 32px;
+  --lb-space-10: 40px;
+  --lb-space-16: 64px;
+
+  /* 겹침 순서: 낮은 값부터 표 내부 → 서랍 → 로딩 → 팝오버 → 도움말 → 드롭다운 → 토스트 → 이미지 미리보기 → 건너뛰기 링크 */
+  --lb-z-sticky: 1;
+  --lb-z-grid-control: 2;
+  --lb-z-drawer: 30;
+  --lb-z-drawer-backdrop: 29;
+  --lb-z-loading: 40;
+  --lb-z-popover: 50;
+  --lb-z-panel: 60;
+  --lb-z-dropdown: 100;
+  --lb-z-toast: 110;
+  --lb-z-preview: 120;
+  --lb-z-skip-link: 130;
+
+  /*
+   * 반응형 분기점(px)임. CSS 변수를 @media에 쓸 수 없어 값으로 적으며 scripts/check-style-tokens.mjs가 아래 값만 허용함.
+   * max-width 기준이고 min-width는 +1px(601·901·1201·1401)로 씀.
+   *   mobile  600  모바일 경계(모바일 작업 보류 중이라 값을 옮기지 않음)
+   *   narrow  900  좁은 데스크톱: 두 열 → 한 열, 사이드바 축소, 안쪽 여백 축소, 필터 줄바꿈
+   *   wide   1200  넓은 데스크톱: 세 열 → 두 열, 상세 분할 화면·설정 열을 한 열로
+   *   full   1400  사이드바 포함 전체 폭: 7열 업로드 줄·3패널 결합상품·설정 항목의 라벨 가로 배치
+   * 로그인 카드의 680px만 login.css에 style-exception으로 둠.
+   */
+}
+
+/* 사이드바 테마: 밝은 테마는 공통 토큰을 따르고 어두운 테마만 전용 색을 둠. */
+.lb-shell {
+  --lb-sidebar-bg: var(--lb-color-bg-subtle);
+  --lb-sidebar-border: var(--lb-color-border);
+  --lb-sidebar-fg: var(--lb-color-text);
+  --lb-sidebar-muted: var(--lb-color-text-muted);
+  --lb-sidebar-hover: var(--lb-color-bg-hover);
+  --lb-sidebar-input: var(--lb-color-bg);
+  --lb-sidebar-active-bg: var(--lb-color-primary-selected);
+  --lb-sidebar-active-fg: var(--lb-color-primary);
+}
+.lb-shell[data-sidebar-theme='dark'] {
+  --lb-sidebar-bg: #0d3d3c;
+  --lb-sidebar-border: #1a5453;
+  --lb-sidebar-fg: #c6e5e3;
+  --lb-sidebar-muted: #7fb5b2;
+  --lb-sidebar-hover: #155150;
+  --lb-sidebar-input: #0f4746;
+  --lb-sidebar-active-bg: #1a6462;
+  --lb-sidebar-active-fg: #fff;
+}

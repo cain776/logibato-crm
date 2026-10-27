@@ -1,0 +1,114 @@
+.lb-modal {
+  --lb-modal-width: 640px;
+  width: min(var(--lb-modal-width), calc(100vw - 48px));
+  height: fit-content;
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius-lg);
+  background: var(--lb-color-bg);
+  color: inherit;
+  overflow: hidden;
+  box-shadow: var(--lb-shadow-overlay);
+}
+.lb-modal[data-size='sm'] {
+  --lb-modal-width: 480px;
+}
+.lb-modal[data-size='lg'] {
+  --lb-modal-width: 800px;
+}
+.lb-modal[data-size='xl'] {
+  --lb-modal-width: 1040px;
+}
+.lb-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+.lb-modal::backdrop {
+  background: var(--lb-color-overlay);
+}
+.lb-modal-header,
+.lb-modal-footer {
+  display: flex;
+  align-items: center;
+  min-height: var(--lb-section-bar-height);
+  padding: var(--lb-space-2) var(--lb-space-5);
+  flex-shrink: 0;
+}
+.lb-modal-header {
+  justify-content: space-between;
+  gap: var(--lb-space-3);
+  border-bottom: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg-card-header);
+}
+.lb-modal-header h2 {
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.lb-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+}
+.lb-modal-body {
+  min-height: 0;
+  flex: 0 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: var(--lb-space-6);
+}
+@media (min-width: 601px) {
+  .lb-modal[data-size='wide'] {
+    --lb-modal-width: 1440px;
+  }
+  /* 제목·본문·하단 버튼의 좌우 기준선을 공유함. 스크롤이 없을 때 한쪽 여백을 예약하지 않음. */
+  .lb-modal-body {
+    padding-inline: var(--lb-space-5);
+    scrollbar-gutter: auto;
+  }
+
+  /* 열릴 때 자동으로 받은 포커스는 본문 전체에 굵은 링을 표시하지 않음. Tab 재진입은 기존 링을 유지함. */
+  .lb-modal-body[data-initial-focus]:focus-visible {
+    outline: none;
+  }
+  .lb-modal[data-body-spacing='compact'] .lb-modal-body {
+    padding-block: var(--lb-space-1);
+  }
+  .lb-modal[data-header-spacing='compact'] .lb-modal-header {
+    min-height: var(--lb-control-height);
+    padding-block: 0;
+  }
+}
+/* 본문은 열릴 때 포커스를 받는 스크롤 영역임. 팝업이 overflow: hidden이라 안쪽 링으로 표시함. */
+.lb-modal-body:focus-visible {
+  outline-offset: -2px;
+}
+/* 패널형 본문(기본표 등록처럼 안쪽 영역이 각자 스크롤하는 창)은 본문 여백 없이 창을 꽉 채움. */
+.lb-modal[data-body-spacing='flush'] .lb-modal-body {
+  padding: 0;
+}
+.lb-modal-footer {
+  gap: var(--lb-space-2);
+  justify-content: flex-end;
+  border-top: 1px solid var(--lb-color-border);
+}
+/* 하단 버튼 줄의 안내 문구는 공통 여백(아래 12px)을 빼야 버튼과 같은 높이 중앙에 맞음. */
+.lb-modal-footer > .lb-help-text {
+  padding: 0;
+}
+@media (max-width: 600px) {
+  .lb-modal {
+    width: min(var(--lb-modal-width), calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+  }
+  .lb-modal-header,
+  .lb-modal-footer {
+    padding-inline: var(--lb-space-4);
+  }
+  .lb-modal-body {
+    padding: var(--lb-space-4);
+  }
+}

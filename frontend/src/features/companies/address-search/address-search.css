@@ -1,0 +1,16 @@
+.address-search-widget {
+  width: 100%;
+  min-width: 0;
+  height: 450px;
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  overflow: hidden;
+  background: var(--lb-color-bg);
+}
+@media (min-width: 601px) {
+  .address-search-widget--embedded {
+    height: min(560px, 60dvh);
+    border: 0;
+    border-radius: 0;
+  }
+}

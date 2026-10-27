@@ -1,0 +1,76 @@
+/*
+ * 단순 HTML 표(.lb-simple-table)임. 열이 고정된 상세·설정 표에 쓰며 목록 조회는 DataTable을 씀.
+ * 헤더·셀 글자·구분선·hover는 Glide Canvas 표(DataGrid 테마)와 같은 토큰을 씀.
+ * 화면 CSS는 열 너비·고정 헤더·합계 행·의미별 셀 색만 더하고 글자·여백·선을 다시 정하지 않음.
+ */
+.lb-simple-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: var(--lb-font-size-body);
+  line-height: var(--lb-line-height-base);
+  color: var(--lb-color-text);
+}
+.lb-simple-table th,
+.lb-simple-table td {
+  padding: var(--lb-space-2) var(--lb-space-3);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+  text-align: left;
+  vertical-align: middle;
+}
+.lb-simple-table thead th {
+  background: var(--lb-color-bg-subtle);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-semibold);
+  white-space: nowrap;
+}
+.lb-simple-table tbody th {
+  font-weight: var(--lb-font-weight-medium);
+}
+.lb-simple-table tbody tr:hover > td,
+.lb-simple-table tbody tr:hover > th {
+  background: var(--lb-color-bg-hover);
+}
+/* 숫자·코드 칸은 자릿수 폭을 맞추고 수량은 오른쪽 정렬함. */
+.lb-simple-table .is-code {
+  font-variant-numeric: tabular-nums;
+}
+.lb-simple-table .is-number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* 가운데 정렬 표(재고 상세·권한표). 행 머리글은 왼쪽을 유지함. */
+.lb-simple-table--center th,
+.lb-simple-table--center td {
+  text-align: center;
+}
+.lb-simple-table--center tbody th {
+  text-align: left;
+}
+/* 긴 값을 한 줄로 줄이고 말줄임함(결합상품 구성·변경 이력). 원문은 title로 둠. */
+.lb-simple-table--truncate th,
+.lb-simple-table--truncate td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 모든 칸에 테두리를 두는 문서형 표(약관의 수집 항목 표). */
+.lb-simple-table--bordered th,
+.lb-simple-table--bordered td {
+  border: 1px solid var(--lb-color-border);
+}
+.lb-simple-table--bordered th + th,
+.lb-simple-table--bordered td + td,
+.lb-simple-table--bordered th + td {
+  border-left: 0;
+}
+.lb-simple-table--bordered tr + tr > * {
+  border-top: 0;
+}
+/* 배송·주문 묶음처럼 공통 칸을 합친 표는 시작 행과 긴 원문을 함께 읽도록 함. */
+.lb-simple-table--grouped tbody td {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,62 @@
+.crm-weekly-import,
+.crm-weekly-generate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-4);
+}
+.crm-preview-table {
+  min-width: 1100px;
+}
+.crm-preview-table td {
+  vertical-align: top;
+}
+.crm-preview-table .crm-col-check {
+  width: 56px;
+  text-align: center;
+}
+.crm-preview-table .crm-col-section {
+  width: 132px;
+}
+.crm-preview-table .crm-col-company {
+  width: 220px;
+}
+.crm-preview-table .crm-col-case {
+  width: 220px;
+}
+.crm-preview-table .crm-col-type {
+  width: 120px;
+}
+.crm-preview-table tr.is-excluded td {
+  color: var(--lb-color-text-disabled);
+}
+.crm-preview-company {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1);
+}
+.crm-preview-badges {
+  display: flex;
+  gap: var(--lb-space-1);
+}
+.crm-preview-summary {
+  line-height: var(--lb-line-height-relaxed);
+  white-space: pre-wrap;
+}
+.crm-report-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--lb-space-4);
+  align-items: start;
+}
+.crm-report-table .crm-col-company {
+  width: 140px;
+}
+.crm-report-table td {
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+@media (max-width: 1200px) {
+  .crm-report-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

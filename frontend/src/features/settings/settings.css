@@ -1,0 +1,14 @@
+.crm-settings-table {
+  max-width: 880px;
+}
+.crm-settings-table .crm-col-id {
+  width: 80px;
+}
+.crm-settings-table .crm-col-flag {
+  width: 96px;
+  text-align: center;
+}
+.crm-settings-table .crm-col-move {
+  width: 160px;
+  white-space: nowrap;
+}

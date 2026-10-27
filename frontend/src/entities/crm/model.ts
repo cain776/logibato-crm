@@ -87,6 +87,24 @@ export type CompanyView = Omit<Company, 'businessPipelines'> & {
   nextActionAt?: string;
 };
 
+/** 업체 뉴스 목록의 기사 한 줄임. source는 원문 도메인이며 요약은 네이버 뉴스 검색이 준 내용임. */
+export type NewsArticle = {
+  id: string;
+  companyId: string;
+  companyName: string;
+  title: string;
+  summary: string;
+  source: string;
+  publishedAt: string;
+  link: string;
+};
+export type NewsCollectResult = {
+  companies: number;
+  collected: number;
+  articles: number;
+  failed: { name: string; message: string }[];
+};
+
 export type CaseStatus = 'open' | 'resolved';
 /** 안건은 고객화 중에 생긴 이슈 하나이며 한 장으로 관리함(하위 진행 기록 없음). 단계·확률 같은 고객화 값은 업체에 둠. */
 export type Case = Base & {
@@ -126,26 +144,14 @@ export type DocumentRecord = Base & {
 };
 export type DocumentView = DocumentRecord & { companyName?: string; caseTitle?: string };
 
-export const codeGroups = [
-  'category',
-  'serviceType',
-  'route',
-  'activityType',
-  'documentType',
-  'source',
-] as const;
-export type CodeGroup = (typeof codeGroups)[number];
-export const codeGroupLabels: Record<CodeGroup, string> = {
-  category: '업체 분류',
-  serviceType: '사업',
-  route: '서비스',
-  activityType: '점검 유형',
-  documentType: '자료 유형',
-  source: '유입 경로',
-};
-export type CodeItem = { label: string; active: boolean };
+export type SelectionGroup =
+  'category' | 'serviceType' | 'route' | 'activityType' | 'documentType' | 'source';
 export type User = { id: string; name: string; email?: string; active: boolean };
-export type Settings = { updatedAt: string; users: User[]; codes: Record<CodeGroup, CodeItem[]> };
+export type Settings = {
+  updatedAt: string;
+  users: User[];
+  options: Readonly<Record<SelectionGroup, readonly string[]>>;
+};
 
 export type Section = 'lastWeek' | 'thisWeek';
 export type ParsedRow = {
@@ -271,9 +277,12 @@ export const sectionLabels: Record<Section, string> = { lastWeek: '지난주', t
 export const options = <T extends string>(labels: Record<T, string>, keys?: readonly T[]) =>
   (keys ?? (Object.keys(labels) as T[])).map((value) => ({ value, label: labels[value] }));
 
-export function codeOptions(settings: Settings | undefined, group: CodeGroup, current?: string) {
-  const items = settings?.codes[group] ?? [];
-  const values = items.filter((item) => item.active).map((item) => item.label);
+export function selectionOptions(
+  settings: Settings | undefined,
+  group: SelectionGroup,
+  current?: string,
+) {
+  const values = [...(settings?.options[group] ?? [])];
   if (current && !values.includes(current)) values.push(current);
   return values.map((value) => ({ value, label: value }));
 }

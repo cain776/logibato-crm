@@ -2,16 +2,21 @@ import { createRootRoute, createRoute, createRouter, Navigate } from '@tanstack/
 import { EmptyState, ErrorBoundary } from '../design-system';
 import { CompaniesPage } from '../pages/crm/CompaniesPage';
 import { DocumentsPage } from '../pages/crm/DocumentsPage';
+import { NewsPage } from '../pages/crm/NewsPage';
 import { PipelinePage } from '../pages/crm/PipelinePage';
 import { SettingsPage } from '../pages/crm/SettingsPage';
 import { WeeklyPage } from '../pages/crm/WeeklyPage';
 import { CrmApp } from './CrmApp';
-import { readSearch, type CrmSearch } from './search';
+import { AuthGate } from './AuthGate';
+import { legacySettingsMenu, readSearch, type CrmSearch } from './search';
+import { useSession } from '../shared/api/client';
 
 const rootRoute = createRootRoute({
   component: () => (
     <ErrorBoundary>
-      <CrmApp />
+      <AuthGate>
+        <CrmApp />
+      </AuthGate>
     </ErrorBoundary>
   ),
   notFoundComponent: () => (
@@ -34,6 +39,7 @@ function CrmRoute() {
   const { menuId } = crmRoute.useParams();
   const search = crmRoute.useSearch();
   const navigate = crmRoute.useNavigate();
+  const user = useSession()?.user;
   const go = (menu: string, next: CrmSearch, replace = false) =>
     void navigate({ to: '/crm/$menuId', params: { menuId: menu }, search: next, replace });
   // 파이프라인은 업체(company)와 그 업체의 안건(case)을 함께 고름.
@@ -73,6 +79,13 @@ function CrmRoute() {
     );
   if (menuId === 'companies')
     return <CompaniesPage selectedId={search.company} onSelect={select} />;
+  if (menuId === 'news')
+    return (
+      <NewsPage
+        articleId={search.article}
+        onSelect={(article) => go('news', article ? { article } : {}, true)}
+      />
+    );
   if (menuId === 'weekly')
     return (
       <WeeklyPage
@@ -85,7 +98,24 @@ function CrmRoute() {
       />
     );
   if (menuId === 'documents') return <DocumentsPage onOpenCompany={openCompany} />;
-  if (menuId === 'settings') return <SettingsPage tab={search.settingsTab ?? 'codes'} />;
+  if (menuId === 'settings' || menuId === 'codes')
+    return (
+      <Navigate
+        to="/crm/$menuId"
+        params={{
+          menuId: legacySettingsMenu(
+            menuId === 'settings' ? search.settingsTab : undefined,
+            user?.role,
+          ),
+        }}
+        replace
+      />
+    );
+  if (menuId === 'accounts' || menuId === 'profile' || menuId === 'backup') {
+    if (user?.role !== 'admin' && menuId !== 'profile')
+      return <Navigate to="/crm/$menuId" params={{ menuId: 'profile' }} replace />;
+    return <SettingsPage section={menuId} />;
+  }
   return <EmptyState title="등록되지 않은 메뉴입니다." description="왼쪽 메뉴에서 이동해주세요." />;
 }
 

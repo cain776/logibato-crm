@@ -7,6 +7,22 @@ export type Base = {
   createdBy: string;
 };
 
+/** 네이버 뉴스 검색에서 받은 기사 하나임. id는 원문 링크로 만든 짧은 해시이고 source는 원문 도메인임. */
+export type NewsArticle = {
+  id: string;
+  title: string;
+  summary: string;
+  source: string;
+  publishedAt: string;
+  link: string;
+};
+
+/** 업체별 수집 뉴스임. id는 업체 ID이며 기사는 최근 30일·최신순 최대 5건임. */
+export type CompanyNews = Base & {
+  collectedAt: string;
+  articles: NewsArticle[];
+};
+
 export type Contact = {
   name: string;
   title?: string;
@@ -166,22 +182,14 @@ export type WeeklyReport = Base & {
   status: 'draft' | 'confirmed';
 };
 
-export type CodeItem = { label: string; active: boolean };
-export const codeGroups = [
-  'category',
-  'serviceType',
-  'route',
-  'activityType',
-  'documentType',
-  'source',
-] as const;
-export type CodeGroup = (typeof codeGroups)[number];
+export type SelectionGroup =
+  'category' | 'serviceType' | 'route' | 'activityType' | 'documentType' | 'source';
 export type User = { id: string; name: string; email?: string; active: boolean };
 export type Settings = {
   updatedAt: string;
   users: User[];
-  codes: Record<CodeGroup, CodeItem[]>;
 };
+export type SettingsView = Settings & { options: Record<SelectionGroup, string[]> };
 
 export const isOpenCase = (item: Case) => item.status === 'open';
 
@@ -209,7 +217,8 @@ export function isoWeek(date: string): string {
   const thursday = addDays(weekStart(date), 3);
   const year = thursday.slice(0, 4);
   const firstThursday = addDays(weekStart(`${year}-01-04`), 3);
-  const week = Math.round((toUtc(thursday).getTime() - toUtc(firstThursday).getTime()) / 604_800_000) + 1;
+  const week =
+    Math.round((toUtc(thursday).getTime() - toUtc(firstThursday).getTime()) / 604_800_000) + 1;
   return `${year}-W${String(week).padStart(2, '0')}`;
 }
 
@@ -268,8 +277,10 @@ export function legacyBusinessPipelines(company: Company): BusinessPipeline[] {
 }
 
 /** 같은 사업·서비스 줄인지 비교함. 서비스가 없으면 빈 값으로 봄. */
-export const sameLine = (a: { business: string; service?: string }, b: { business: string; service?: string }) =>
-  a.business === b.business && (a.service ?? '') === (b.service ?? '');
+export const sameLine = (
+  a: { business: string; service?: string },
+  b: { business: string; service?: string },
+) => a.business === b.business && (a.service ?? '') === (b.service ?? '');
 
 /** 사업이 하나인 예전 안건만 자동 연결함. 사업이 여러 개면 임의로 추측하지 않음. */
 export function caseBusiness(item: Case, company: Company): string {
@@ -280,7 +291,9 @@ export function caseBusiness(item: Case, company: Company): string {
 export function caseLine(item: Case, company: Company): { business: string; service?: string } {
   const business = caseBusiness(item, company);
   const lines = businessPipelines(company).filter((pipeline) => pipeline.business === business);
-  const service = lines.some((line) => (line.service ?? '') === (item.service ?? '')) ? item.service : lines[0]?.service;
+  const service = lines.some((line) => (line.service ?? '') === (item.service ?? ''))
+    ? item.service
+    : lines[0]?.service;
   return { business, service: service || undefined };
 }
 
@@ -296,9 +309,11 @@ function groupBy<T>(items: T[], key: (item: T) => string | undefined) {
 
 /** 진행 상황은 안건 입력 화면의 시작일이 가장 최근인 안건임. 같은 시작일일 때만 수정일로 비교함. */
 function latestStartedCase(items: readonly Case[]): Case | undefined {
-  return [...items].sort((a, b) =>
-    (b.startedAt ?? '').localeCompare(a.startedAt ?? '') ||
-    b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id),
+  return [...items].sort(
+    (a, b) =>
+      (b.startedAt ?? '').localeCompare(a.startedAt ?? '') ||
+      b.updatedAt.localeCompare(a.updatedAt) ||
+      b.id.localeCompare(a.id),
   )[0];
 }
 
@@ -317,7 +332,8 @@ export function companyViews(companies: Company[], cases: Case[]): CompanyView[]
         const related = own.filter((item) => sameLine(caseLine(item, company), pipeline));
         const active = related.filter(isOpenCase);
         const recent = latestStartedCase(related);
-        const action = [...active].sort((a, b) => (a.nextActionAt ?? '9999').localeCompare(b.nextActionAt ?? '9999'))
+        const action = [...active]
+          .sort((a, b) => (a.nextActionAt ?? '9999').localeCompare(b.nextActionAt ?? '9999'))
           .find((item) => item.nextAction || item.nextActionAt);
         return {
           ...pipeline,

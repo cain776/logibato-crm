@@ -14,6 +14,7 @@ import {
   type CaseView,
   type CompanyView,
   type DocumentView,
+  type NewsArticle,
   type Settings,
 } from '../../entities/crm/model';
 import { column } from '../../entities/crm/table';
@@ -162,6 +163,15 @@ export function companyColumns(settings: Settings | undefined) {
     column<CompanyView>('status', '상태', 84, (row) => statusLabels[row.status]),
     column<CompanyView>('owner', '담당자', 90, (row) => ownerName(settings, row.ownerId)),
     column<CompanyView>('referrer', '소개자', 110, (row) => row.referrer ?? ''),
+  ];
+}
+
+/** 업체 뉴스 목록 컬럼임(기획 5.9). 한 줄이 기사 한 건이며 요약·링크는 오른쪽 카드에서 봄. */
+export function newsColumns() {
+  return [
+    column<NewsArticle>('publishedAt', '기사일자', 100, (row) => koreanDate(row.publishedAt)),
+    column<NewsArticle>('companyName', '업체명', 140, (row) => row.companyName),
+    column<NewsArticle>('title', '기사제목', 360, (row) => row.title, { grow: 1 }),
   ];
 }
 

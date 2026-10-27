@@ -6,6 +6,8 @@
 
 Node.js 24와 PowerShell 7이 필요함. Docker·DB·인증 서버는 필요하지 않음.
 
+처음 사용하기 전에 저장소 루트의 터미널에서 `node server/src/create-admin.ts`를 실행해 최초 관리자 계정을 만듦. 기존 내부 담당자를 선택하고 로그인 아이디·비밀번호를 입력함. 비밀번호 입력은 화면에 표시하지 않으며 공용 기본 비밀번호는 두지 않음. 계정 준비 후 아래 방법으로 서버를 실행하고 로그인함.
+
 - Windows: [실행.bat](실행.bat)을 더블클릭하면 서버를 백그라운드로 띄우고 브라우저를 엶. [종료.bat](종료.bat)은 이 작업공간의 CRM 서버만 종료함.
 - 처음 실행하면 `frontend`·`server` 의존성을 설치하고, `data/`가 없으면 2026-10-26 영업 주간 보고(W43·W44) 기준 18개 업체·안건·점검 기록 26건을 만듦.
 
@@ -23,6 +25,19 @@ node server/src/seed.ts --force                         # 초기 자료로 덮�
 
 로그는 `.local/api.log`·`.local/web.log`에 있음.
 
+## 로그인과 계정
+
+- 아이디·비밀번호로 로그인함. 작성자는 로그인 계정에 연결된 내부 담당자로 기록함.
+- 로그인 화면의 아이디·비밀번호 저장을 선택하면 성공한 아이디를 이 브라우저에 기억함. 비밀번호는 브라우저 비밀번호 관리자의 저장 기능을 이용하며 웹 저장소에는 남기지 않음. 실제 저장 여부는 브라우저 설정과 사용자 선택에 따름.
+- 설정 > 계정관리에서 계정·이름·비밀번호·권한·사용 여부를 한곳에서 관리함. 담당자를 따로 등록하거나 연결할 필요 없음. 이름을 바꾸면 기존 업무에 연결된 담당자 이름에도 반영함.
+- 비밀번호 없이 계정을 먼저 준비할 수 있음. 비밀번호 미설정 계정은 로그인할 수 없으며, 계정관리에서 비밀번호를 지정하고 사용으로 바꾸면 로그인할 수 있음.
+- 비밀번호는 4~128자이며 숫자 4자리도 사용할 수 있음. 계정관리·본인 비밀번호 변경·최초 관리자 생성에 같은 기준을 적용함.
+- 설정은 왼쪽 메뉴의 계정관리·내 계정·백업으로 나눔. 일반 사용자는 내 계정에서 본인 비밀번호를 변경함.
+- 일반 사용자는 업무 자료를 조회·수정하고 본인 비밀번호를 변경함. 계정관리와 백업 내보내기는 관리자만 사용함.
+- 비밀번호 변경·계정 수정·사용 중지 후에는 해당 계정으로 다시 로그인해야 함. 로그아웃·서버 재시작·세션 만료 때도 다시 로그인함.
+- 계정은 `data/auth-accounts.json`에 비밀번호 해시와 함께 저장함. 업무 자료 내보내기에는 계정 해시·로그인 세션을 포함하지 않음. 운영 백업은 업무 자료와 계정 파일을 함께 별도 보관함.
+- 외부 HTTPS 운영 시 `CRM_PUBLIC_ORIGIN`에 실제 접속 주소를, `CRM_COOKIE_SECURE`에 `true`를 지정함. 계정·세션은 WMS·관리자 저장소와 공유하지 않음.
+
 ## 구조
 
 페이지가 있는 CRM 전체 목록(파이프라인·안건 점검·업체 정보·자료실)의 기본 조회는 페이지당 200건임. 페이지당 행 수 선택으로 조정할 수 있음.
@@ -37,7 +52,7 @@ Logibato-crm/
 │  └─ src/
 │     ├─ app/           라우터·AppShell·헤더 탭 (/crm/pipeline·weekly·documents·companies·settings)
 │     ├─ pages/crm/     파이프라인·업체 정보(목록·상세 분할)·업체 점검·자료실·설정
-│     ├─ features/      companies·cases·activities·weekly·documents·settings 입력 팝업·편집
+│     ├─ features/      companies·cases·pipeline·weekly·documents·accounts·auth 입력 팝업·편집
 │     ├─ entities/crm/  자료 형태·표시 문구·조회 훅·목록 정렬
 │     ├─ design-system/ 공통 UI (수정 금지)
 │     └─ shared/        API 호출·파일 내려받기·여러 줄 입력
@@ -59,6 +74,10 @@ Logibato-crm/
 ## 자료 저장
 
 - `data/{companies,cases,activities,documents,weekly-reports}.json`과 `data/settings.json`임. 파일 하나가 컬렉션 하나임.
+- 로그인 계정은 `data/auth-accounts.json`에 별도로 저장함. `data/` 전체가 Git 제외 대상임.
+- 영업 관리 > 업체 뉴스의 기사는 `data/company-news.json`에 업체별로 저장함. 표 툴바의 뉴스 수집을 누를 때만 종료 업체를 뺀 전체 업체를 NAVER API HUB 뉴스 검색(관련도순)으로 찾고, 최근 30일·같은 링크·같은 제목 제외·최신순 5건만 남김. 다시 수집할 수 있는 값이라 업무 JSON 내보내기에는 넣지 않음.
+- 네이버 API 키는 Git 제외 파일 `.local/naver-news.env`에 `CRM_NAVER_API_KEY_ID`·`CRM_NAVER_API_KEY`로 둠(같은 이름의 환경 변수가 있으면 그 값이 앞섬). 수집할 때마다 읽으므로 키를 재발급하면 파일만 바꾸면 됨. 키는 네이버 클라우드 플랫폼 콘솔 > NAVER API HUB > Application의 인증 정보에서 확인함.
+- `settings.json`에는 내부 담당자만 저장함. 업무 입력의 분류·사업·서비스 등은 `GET /api/settings`의 읽기 전용 `options`로 제공함. 서비스 선택값에는 기존 업체·사업에서 사용한 값도 포함함. 코드 편집 화면과 `PUT /api/settings`는 제공하지 않음.
 - 저장은 임시 파일에 쓴 뒤 교체하며, 바로 전 파일을 `data/backups/<컬렉션>/`에 남기고 최근 50개를 유지함. 복원은 백업 파일을 `data/`로 복사함.
 - 업로드 파일은 `data/files/<자료 ID>/`에 있음. 설정 > 백업에서 전체 JSON을 내려받을 수 있음.
 - 서버 프로세스 하나가 쓰기를 직렬화함. 서버를 두 개 이상 띄워 같은 `data/`를 쓰지 않음.
@@ -68,4 +87,5 @@ Logibato-crm/
 ```powershell
 cd server;   npm test; npx tsc --noEmit     # 주차·파서·생성 + 실제 서버 저장·409·백업·가져오기
 cd frontend; npm run build                  # 구조·UI·글자·토큰 검사 + 타입 + 번들
+cd frontend; npm test                       # 로그인·계정과 기존 업무 화면
 ```

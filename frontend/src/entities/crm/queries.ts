@@ -5,6 +5,7 @@ import type {
   CompanyView,
   DocumentView,
   GeneratedReport,
+  NewsArticle,
   Settings,
   WeeklyReportSummary,
 } from './model';
@@ -30,6 +31,13 @@ export const useCompanyDetail = (id: string | undefined) =>
     queryKey: key('company', id),
     queryFn: () => api<CompanyDetail>('GET', `/companies/${encodeURIComponent(id!)}`),
     enabled: !!id,
+  });
+
+/** 업체 뉴스 기사 전체(기사 한 건 한 줄)와 최근 수집 일시임. */
+export const useNews = () =>
+  useQuery({
+    queryKey: key('news'),
+    queryFn: () => api<Items<NewsArticle> & { collectedAt?: string }>('GET', '/news'),
   });
 
 export const useCases = () =>

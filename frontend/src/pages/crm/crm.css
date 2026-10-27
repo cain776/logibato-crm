@@ -233,3 +233,27 @@
     flex: 0 0 auto;
   }
 }
+
+/* ── 업체 뉴스 카드의 기사 상세 ─────────────────────────── */
+/* 글자: 기사제목은 SidePanel heading, 일자·언론사·요약·원문 링크 body(13). */
+.crm-news-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+}
+.crm-news-meta {
+  margin: 0;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-body);
+}
+.crm-news-summary {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--lb-font-size-body);
+}
+.crm-news-link {
+  overflow-wrap: anywhere;
+  color: var(--lb-color-primary);
+  font-size: var(--lb-font-size-body);
+}

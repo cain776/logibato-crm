@@ -2,10 +2,13 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
+import { authorizeRequest } from './auth-session.ts';
 import { Router, sendJson } from './http.ts';
 import { runMigrations } from './migrate.ts';
+import { registerNewsRoutes } from './news.ts';
 import { registerCoreRoutes } from './routes-core.ts';
 import { registerExtraRoutes } from './routes-extra.ts';
+import { registerAuthRoutes } from './routes-auth.ts';
 import { dataRoot } from './store.ts';
 
 const port = Number(process.env.CRM_API_PORT ?? 5187);
@@ -23,9 +26,11 @@ const mimeTypes: Record<string, string> = {
   '.webp': 'image/webp',
 };
 
-const router = new Router();
+const router = new Router(authorizeRequest);
+registerAuthRoutes(router);
 registerCoreRoutes(router);
 registerExtraRoutes(router);
+registerNewsRoutes(router);
 
 /** 빌드한 프런트가 있으면 같은 포트에서 제공함. 개발 중에는 Vite(5177)가 /api를 이 서버로 넘김. */
 async function serveFrontend(url: string, response: import('node:http').ServerResponse) {
@@ -45,11 +50,16 @@ async function serveFrontend(url: string, response: import('node:http').ServerRe
 
 const server = createServer(async (request, response) => {
   const url = request.url ?? '/';
+  response.setHeader('x-content-type-options', 'nosniff');
+  if (url.startsWith('/api/')) response.setHeader('cache-control', 'no-store');
   if (await router.handle(request, response)) return;
   if (url.startsWith('/api/'))
     return sendJson(response, 404, { code: 'NOT_FOUND', message: '없는 API 경로입니다.' });
   if (request.method === 'GET' && (await serveFrontend(url, response))) return;
-  sendJson(response, 404, { code: 'NOT_FOUND', message: '프런트 빌드가 없습니다. 개발 서버(5177)를 사용해주세요.' });
+  sendJson(response, 404, {
+    code: 'NOT_FOUND',
+    message: '프런트 빌드가 없습니다. 개발 서버(5177)를 사용해주세요.',
+  });
 });
 
 // 저장 형식 변경을 먼저 맞춤. 실패해도 조회는 할 수 있게 서버는 띄우고 원인을 로그에 남김.

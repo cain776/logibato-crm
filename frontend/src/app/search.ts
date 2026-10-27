@@ -3,17 +3,32 @@
 export const menus = [
   { id: 'pipeline', title: '파이프라인', group: 'sales' },
   { id: 'weekly', title: '업체 점검', group: 'sales' },
+  { id: 'news', title: '업체 뉴스', group: 'sales' },
   { id: 'documents', title: '자료실', group: 'sales' },
   { id: 'companies', title: '업체 정보', group: 'master' },
-  { id: 'settings', title: '설정', group: 'master' },
+  { id: 'accounts', title: '계정관리', group: 'settings' },
+  { id: 'profile', title: '내 계정', group: 'settings' },
+  { id: 'backup', title: '백업', group: 'settings' },
 ] as const;
 export type MenuId = (typeof menus)[number]['id'];
 
 export type WeeklyTab = 'today' | 'report';
-export type SettingsTab = 'codes' | 'users' | 'backup';
+export type SettingsTab = 'profile' | 'users' | 'accounts' | 'backup';
+export type SettingsMenuId = 'accounts' | 'profile' | 'backup';
+
+/** 기존 설정 탭 주소도 현재 설정 하위 메뉴로 연결함. */
+export function legacySettingsMenu(
+  tab: SettingsTab | undefined,
+  role?: 'admin' | 'member',
+): SettingsMenuId {
+  if (role !== 'admin') return 'profile';
+  return tab === 'profile' || tab === 'backup' ? tab : 'accounts';
+}
 
 export type CrmSearch = {
   case?: string;
+  /** 업체 뉴스에서 고른 기사 ID임. */
+  article?: string;
   company?: string;
   business?: string;
   service?: string;
@@ -29,6 +44,7 @@ const id = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
 export function readSearch(search: Record<string, unknown>): CrmSearch {
   const caseId = id(search.case);
+  const article = id(search.article);
   const company = id(search.company);
   const business =
     typeof search.business === 'string' && search.business.trim().length <= 50
@@ -43,9 +59,10 @@ export function readSearch(search: Record<string, unknown>): CrmSearch {
   const weeklyTab = pick(search.weeklyTab, ['today', 'report'] as const);
   const checkView = pick(search.checkView, ['company', 'date'] as const);
   const week = typeof search.week === 'string' && /^\d{4}-W\d{2}$/.test(search.week);
-  const settingsTab = pick(search.settingsTab, ['codes', 'users', 'backup'] as const);
+  const settingsTab = pick(search.settingsTab, ['profile', 'users', 'accounts', 'backup'] as const);
   return {
     ...(caseId ? { case: caseId } : {}),
+    ...(article ? { article } : {}),
     ...(company ? { company } : {}),
     ...(business !== undefined ? { business } : {}),
     ...(service ? { service } : {}),

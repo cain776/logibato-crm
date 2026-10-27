@@ -2,7 +2,18 @@ import type { Cell, SheetData } from 'write-excel-file/browser';
 
 /** 일시(ISO)의 한국 날짜 YYYY-MM-DD임. 값이 없으면 지금임. */
 export function koreanDate(iso?: string): string {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(iso ? new Date(iso) : new Date());
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(
+    iso ? new Date(iso) : new Date(),
+  );
+}
+
+/** 일시(ISO)의 한국 일시 YYYY-MM-DD HH:mm임. */
+export function koreanDateTime(iso: string): string {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Seoul',
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(iso));
 }
 
 export function today(): string {

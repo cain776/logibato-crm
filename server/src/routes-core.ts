@@ -19,6 +19,7 @@ import {
 } from './domain.ts';
 import { activities, cases, companies, documents } from './db.ts';
 import { amount, badRequest, date, list, oneOf, text, type Request, type Router } from './http.ts';
+import { removeCompanyNews } from './news.ts';
 import { normalizeName } from './report.ts';
 import { HttpError } from './store.ts';
 
@@ -357,7 +358,11 @@ export function registerCoreRoutes(router: Router) {
           'IN_USE',
           '안건·자료가 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
         );
-      return companies.transact((draft) => draft.remove(request.params.id, expectedUpdatedAt));
+      const removed = await companies.transact((draft) =>
+        draft.remove(request.params.id, expectedUpdatedAt),
+      );
+      await removeCompanyNews(removed.id);
+      return removed;
     })
     .get('/api/cases', async () => ({ items: await caseList() }))
     .post('/api/cases', async (request: Request) => {

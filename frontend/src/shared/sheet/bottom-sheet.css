@@ -1,4 +1,7 @@
-/* 휴대폰 바텀시트임(파이프라인 필터·등록). 위 모서리만 둥글고 화면 높이의 94%까지 올라옴. 컨트롤은 손가락 크기(44px)임. */
+/*
+ * 휴대폰 바텀시트임(파이프라인 필터·등록). 위 모서리만 둥글고 화면 높이의 94%까지 올라옴. 컨트롤은 손가락 크기(44px)임.
+ * 열릴 때 아래에서 올라오고 뒤 배경은 서서히 어두워짐. 닫힘은 공통 Toast와 같이 바로 사라짐.
+ */
 .crm-sheet {
   --lb-control-height: var(--lb-control-height-lg);
   position: fixed;
@@ -17,9 +20,29 @@
 .crm-sheet[open] {
   display: flex;
   flex-direction: column;
+  animation: crm-sheet-enter 220ms ease-out;
 }
 .crm-sheet::backdrop {
   background: var(--lb-color-overlay);
+}
+.crm-sheet[open]::backdrop {
+  animation: crm-sheet-backdrop-enter 220ms ease-out;
+}
+@keyframes crm-sheet-enter {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes crm-sheet-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-sheet[open],
+  .crm-sheet[open]::backdrop {
+    animation: none;
+  }
 }
 .crm-sheet-header {
   display: flex;

@@ -1,0 +1,44 @@
+/* 휴대폰 업체 뉴스(NewsMobile)임. 공통 카드 목록(mobile-list.css) 위에 기사 제목·요약·원문 링크만 더함. */
+.crm-m-news-collected {
+  margin: 0;
+  padding: var(--lb-space-1) 0 0;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+/* 접힌 카드는 제목을 두 줄까지, 펼치면 전체를 보여줌. */
+.crm-m-news-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-medium);
+  line-height: var(--lb-line-height-base);
+}
+.crm-m-news-title.is-open {
+  -webkit-line-clamp: unset;
+}
+.crm-m-news-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  padding: 0 var(--lb-space-4);
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-m-news-summary {
+  margin: 0;
+  padding-top: var(--lb-space-3);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: var(--lb-line-height-relaxed);
+}
+.crm-m-news-link {
+  overflow-wrap: anywhere;
+  color: var(--lb-color-primary);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-m-news-detail > .crm-m-detail-actions {
+  padding: 0 0 var(--lb-space-4);
+}

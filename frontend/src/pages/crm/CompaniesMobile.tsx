@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Button,
   EmptyState,
@@ -16,6 +16,8 @@ import {
 } from '../../entities/crm/model';
 import { useCompanyDetail } from '../../entities/crm/queries';
 import { errorMessage, getCurrentUserId } from '../../shared/api/client';
+import { Expand } from '../../shared/expand/Expand';
+import { useRevealOpenCard } from '../../shared/expand/reveal';
 import { useDirtyGuard } from '../../shared/lib/dirty-guard';
 import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import {
@@ -80,12 +82,7 @@ export function CompaniesMobile({
   const list = useRef<HTMLDivElement>(null);
 
   // 카드를 펼치면 그 카드가 목록 맨 위에 오도록 옮김.
-  useEffect(() => {
-    if (!selectedId) return;
-    list.current
-      ?.querySelector<HTMLElement>('[data-open="true"]')
-      ?.scrollIntoView({ block: 'start' });
-  }, [selectedId, loading]);
+  useRevealOpenCard(list, selectedId, loading);
 
   const set = (patch: Partial<CompanyFilters>) => onFiltersChange({ ...filters, ...patch });
   const changed = (['category', 'status', 'service', 'owner'] as const).filter(
@@ -199,18 +196,20 @@ export function CompaniesMobile({
                         {`담당 ${owner}${row.referrer ? ` · 소개 ${row.referrer}` : ''}`}
                       </span>
                     </button>
-                    {open && (
-                      <CompanyMobileDetail
-                        key={row.id}
-                        companyId={row.id}
-                        settings={settings}
-                        onOpenPipeline={() => onOpenPipeline(row.id)}
-                        onDelete={onDelete}
-                        deleting={deleting}
-                        onNotice={onNotice}
-                        onDirtyChange={onDirtyChange}
-                      />
-                    )}
+                    <Expand open={open}>
+                      {open && (
+                        <CompanyMobileDetail
+                          key={row.id}
+                          row={row}
+                          settings={settings}
+                          onOpenPipeline={() => onOpenPipeline(row.id)}
+                          onDelete={onDelete}
+                          deleting={deleting}
+                          onNotice={onNotice}
+                          onDirtyChange={onDirtyChange}
+                        />
+                      )}
+                    </Expand>
                   </article>
                 );
               })}
@@ -253,10 +252,11 @@ function InfoList({
 
 /**
  * 펼친 업체 카드임. 기업 정보 · 영업 정보 · 상대 담당자를 보여주고, 영업 현황(단계·안건)은 파이프라인 링크로 넘김.
+ * 상세가 오기 전에는 목록 줄(같은 업체 기록)로 먼저 그려 빈 화면이 깜빡이지 않게 함. 안건·자료 수는 상세가 와야 알 수 있음.
  * 삭제는 안건·자료가 없는(잘못 등록한) 업체만 가능하며 최종 판정은 서버가 함.
  */
 function CompanyMobileDetail({
-  companyId,
+  row,
   settings,
   onOpenPipeline,
   onDelete,
@@ -264,7 +264,7 @@ function CompanyMobileDetail({
   onNotice,
   onDirtyChange,
 }: {
-  companyId: string;
+  row: CompanyView;
   settings?: Settings;
   onOpenPipeline: () => void;
   onDelete: () => void;
@@ -272,16 +272,10 @@ function CompanyMobileDetail({
   onNotice: (message: string) => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
-  const detail = useCompanyDetail(companyId);
-  const edit = useCompanyEdit(companyId, onNotice);
+  const detail = useCompanyDetail(row.id);
+  const edit = useCompanyEdit(row.id, onNotice);
   useDirtyGuard(edit.dirty, onDirtyChange);
 
-  if (detail.isPending)
-    return (
-      <div className="crm-m-company">
-        <EmptyState title="업체 정보를 불러오고 있습니다." />
-      </div>
-    );
   if (detail.isError)
     return (
       <div className="crm-m-company">
@@ -293,16 +287,24 @@ function CompanyMobileDetail({
       </div>
     );
 
-  const { company, cases, documents } = detail.data;
-  const locked = cases.length > 0 || documents.length > 0;
-  const deleteNote = locked
-    ? '안건·자료가 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리합니다.'
-    : '안건·자료가 없는 업체만 삭제할 수 있습니다.';
+  const company = detail.data?.company ?? row;
+  const counts = detail.data && {
+    cases: detail.data.cases.length,
+    documents: detail.data.documents.length,
+  };
+  const locked = !counts || counts.cases > 0 || counts.documents > 0;
+  const deleteNote = !counts
+    ? '안건·자료를 확인하고 있습니다.'
+    : locked
+      ? '안건·자료가 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리합니다.'
+      : '안건·자료가 없는 업체만 삭제할 수 있습니다.';
 
   return (
     <div className="crm-m-company">
       <div className="crm-m-company-head">
-        <span className="crm-m-meta">{`안건 ${cases.length} · 자료 ${documents.length}`}</span>
+        <span className="crm-m-meta">
+          {counts ? `안건 ${counts.cases} · 자료 ${counts.documents}` : '안건·자료 확인 중'}
+        </span>
         {edit.editing ? (
           <>
             <Button onClick={edit.cancel}>취소</Button>

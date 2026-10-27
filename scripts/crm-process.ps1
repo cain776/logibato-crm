@@ -3,8 +3,10 @@ $crmRoot = Split-Path $PSScriptRoot -Parent
 $apiPort = 5187
 $webPort = 5177
 
-function Get-PortProcess([int]$Port) {
+function Get-PortProcess([int]$Port, [string]$Address) {
     $connections = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+    # 주소를 주면 그 주소(또는 모든 주소 0.0.0.0·::)에 묶인 프로세스만 돌려줌. 화면 서버를 주소별로 따로 띄울 때 씀.
+    if ($Address) { $connections = $connections | Where-Object { $_.LocalAddress -in @($Address, '0.0.0.0', '::') } }
     foreach ($id in @($connections | Select-Object -ExpandProperty OwningProcess -Unique)) {
         Get-CimInstance Win32_Process -Filter "ProcessId = $id" -ErrorAction SilentlyContinue
     }

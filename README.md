@@ -14,6 +14,7 @@ Node.js 24와 PowerShell 7이 필요함. Docker·DB·인증 서버는 필요하�
 ```powershell
 pwsh -File scripts/start-crm.ps1                        # 현재 창에서 실행 (Ctrl+C 종료)
 pwsh -File scripts/start-crm.ps1 -Background -OpenBrowser
+pwsh -File scripts/start-crm.ps1 -Background -OpenBrowser -Tailscale  # 휴대폰(Tailscale)에서도 봄
 pwsh -File scripts/stop-crm.ps1
 node server/src/seed.ts --force                         # 초기 자료로 덮어씀 (기존 자료 삭제 주의)
 ```
@@ -22,8 +23,9 @@ node server/src/seed.ts --force                         # 초기 자료로 덮�
 | --- | --- | --- |
 | 화면 | http://127.0.0.1:5177 | Vite 개발 서버. `/api`를 API 서버로 넘김 |
 | API | http://127.0.0.1:5187 | `frontend/dist`가 있으면 같은 포트에서 빌드된 화면도 제공함 |
+| 화면(휴대폰) | http://<Tailscale IPv4>:5177 | `-Tailscale` 옵션으로 띄움. PC·휴대폰 모두 같은 Tailscale 계정에 로그인돼 있어야 하며 사내망에는 열리지 않음 |
 
-로그는 `.local/api.log`·`.local/web.log`에 있음.
+로그는 `.local/api.log`·`.local/web.log`(휴대폰용은 `.local/web-tailscale.log`)에 있음.
 
 ## 로그인과 계정
 

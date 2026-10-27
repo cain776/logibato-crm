@@ -6,6 +6,8 @@ import { useClientTable } from '../../entities/crm/table';
 import { NewsCollectDialog, type NewsPeriod } from '../../features/news/NewsCollectDialog';
 import { api, errorMessage } from '../../shared/api/client';
 import { koreanDate, koreanDateTime } from '../../shared/lib/files';
+import { useMobile } from '../../shared/lib/media';
+import { NewsMobile } from './NewsMobile';
 import { newsColumns, newsMenu, openArticle } from './record-columns';
 import { ListToolbar, SidePanel, SidePanelState } from './SidePanel';
 import './crm.css';
@@ -14,6 +16,7 @@ import './crm.css';
  * 업체 뉴스(기획 5.9)임. 한 줄이 기사 한 건이며 행을 누르면 오른쪽에 요약·원문 링크를 보여줌.
  * 뉴스 수집은 종료 업체를 뺀 전체 업체를 서버가 한 번에 수집함. 선택 기사는 URL(article)에 둠.
  * 업체와 관계없는 기사는 지울 수 있으며, 지운 기사는 서버가 제외 목록에 남겨 다시 수집해도 넣지 않음.
+ * 휴대폰(600px 이하)에서는 날짜별 카드 목록으로 보여주고 카드를 제자리에서 펼침(NewsMobile).
  */
 export function NewsPage({
   articleId,
@@ -22,6 +25,7 @@ export function NewsPage({
   articleId?: string;
   onSelect: (id?: string) => void;
 }) {
+  const mobile = useMobile();
   const companies = useCompanies();
   const news = useNews();
   const [draft, setDraft] = useState('');
@@ -94,6 +98,41 @@ export function NewsPage({
     });
   }
 
+  const overlays = (
+    <>
+      {choosing && <NewsCollectDialog onClose={() => setChoosing(false)} onSubmit={run} />}
+      {/* 전체 업체 수집은 10초~2분 걸리므로 화면을 덮어 처리 중임을 알림. */}
+      {collect.isPending && <LoadingPopup message="뉴스를 수집하고 있습니다." />}
+      {notice && <Toast message={notice} onClose={() => setNotice('')} />}
+    </>
+  );
+
+  if (mobile)
+    return (
+      <>
+        <NewsMobile
+          rows={rows}
+          companyOptions={companyOptions}
+          companyId={companyId}
+          onCompanyChange={(next) => {
+            setDraft(next);
+            setCompanyId(next);
+          }}
+          collectedAt={news.data?.collectedAt}
+          loading={news.isPending}
+          error={news.isError ? errorMessage(news.error) : undefined}
+          onRetry={() => void news.refetch()}
+          selectedId={articleId}
+          onToggle={(id) => onSelect(id === articleId ? undefined : id)}
+          onCollect={() => setChoosing(true)}
+          collecting={collect.isPending}
+          onDelete={destroy}
+          deleting={remove.isPending}
+        />
+        {overlays}
+      </>
+    );
+
   return (
     <div className="crm-page">
       <FilterPanel
@@ -160,10 +199,7 @@ export function NewsPage({
           onDelete={destroy}
         />
       </div>
-      {choosing && <NewsCollectDialog onClose={() => setChoosing(false)} onSubmit={run} />}
-      {/* 전체 업체 수집은 10초~2분 걸리므로 화면을 덮어 처리 중임을 알림. */}
-      {collect.isPending && <LoadingPopup message="뉴스를 수집하고 있습니다." />}
-      {notice && <Toast message={notice} onClose={() => setNotice('')} />}
+      {overlays}
     </div>
   );
 }

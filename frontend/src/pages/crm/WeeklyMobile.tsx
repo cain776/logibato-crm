@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Button,
   EmptyState,
@@ -27,6 +27,8 @@ import { useCases, useCompanies, useSettings } from '../../entities/crm/queries'
 import { CaseDialog } from '../../features/cases/CaseDialog';
 import { ReportGenerateMobile } from '../../features/weekly/ReportGenerateMobile';
 import { errorMessage, getCurrentUserId } from '../../shared/api/client';
+import { Expand } from '../../shared/expand/Expand';
+import { useRevealOpenCard } from '../../shared/expand/reveal';
 import { today } from '../../shared/lib/files';
 import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import {
@@ -144,12 +146,8 @@ function CheckMobile({
   const ready = !pending && !failure;
   const item = rows.find((row) => row.id === open);
 
-  useEffect(() => {
-    if (!open) return;
-    list.current
-      ?.querySelector<HTMLElement>('[data-open="true"]')
-      ?.scrollIntoView({ block: 'start' });
-  }, [open, pending]);
+  // 카드를 펼치면 그 카드가 목록 맨 위에 오도록 옮김.
+  useRevealOpenCard(list, open, pending);
 
   // 업체별은 업체·사업으로, 일자별은 종료일로 묶음. 종료일이 없는 안건은 마지막임.
   const groupsByKey = new Map<string, Group>();
@@ -438,26 +436,28 @@ function CheckCard({
           <span className="crm-m-meta">{`${owner} · 시작 ${mmdd(row.startedAt)}`}</span>
         )}
       </button>
-      {open && (
-        <>
-          <div className="crm-m-card-actions">
-            <Button disabled={saving} onClick={onEdit}>
-              수정
-            </Button>
-            <Button disabled={saving} aria-pressed={!!row.weeklyCheck} onClick={onWeeklyCheck}>
-              {row.weeklyCheck ? '주간 점검 해제' : '주간 점검 표시'}
-            </Button>
-            <span className="crm-m-spacer" />
-            <Button variant="danger" disabled={saving} onClick={onDelete}>
-              삭제
-            </Button>
-          </div>
-          <button type="button" className="crm-m-card-link" onClick={onOpenCase}>
-            파이프라인에서 안건 열기
-            <Icon name="right" size="sm" aria-hidden />
-          </button>
-        </>
-      )}
+      <Expand open={open}>
+        {open && (
+          <>
+            <div className="crm-m-card-actions">
+              <Button disabled={saving} onClick={onEdit}>
+                수정
+              </Button>
+              <Button disabled={saving} aria-pressed={!!row.weeklyCheck} onClick={onWeeklyCheck}>
+                {row.weeklyCheck ? '주간 점검 해제' : '주간 점검 표시'}
+              </Button>
+              <span className="crm-m-spacer" />
+              <Button variant="danger" disabled={saving} onClick={onDelete}>
+                삭제
+              </Button>
+            </div>
+            <button type="button" className="crm-m-card-link" onClick={onOpenCase}>
+              파이프라인에서 안건 열기
+              <Icon name="right" size="sm" aria-hidden />
+            </button>
+          </>
+        )}
+      </Expand>
     </article>
   );
 }

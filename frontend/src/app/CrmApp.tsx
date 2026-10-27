@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { AppShell, InlineMessage, Tabs, type TabItem } from '../design-system';
 import { api, errorMessage, setSession, useSession } from '../shared/api/client';
-import { useMobile } from '../shared/lib/media';
+import { useMobile, wantsViewTransition } from '../shared/lib/media';
 import { MobileTabBar } from './MobileTabBar';
 import { buildNavigation } from './navigation';
 import {
@@ -63,8 +63,14 @@ export function CrmApp() {
     }
   }
 
+  // 휴대폰에서는 메뉴·탭 이동을 브라우저 View Transition(이전 화면 → 새 화면 크로스페이드)으로 감쌈. 웹과 동작 줄이기 설정은 바로 바뀜.
   function go(menu: string, next: CrmSearch = {}) {
-    void navigate({ to: '/crm/$menuId', params: { menuId: menu }, search: next });
+    void navigate({
+      to: '/crm/$menuId',
+      params: { menuId: menu },
+      search: next,
+      viewTransition: wantsViewTransition(),
+    });
   }
 
   const tabs =

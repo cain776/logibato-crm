@@ -10,6 +10,7 @@ import { CrmApp } from './CrmApp';
 import { AuthGate } from './AuthGate';
 import { legacySettingsMenu, readSearch, type CrmSearch } from './search';
 import { useSession } from '../shared/api/client';
+import { wantsViewTransition } from '../shared/lib/media';
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -42,6 +43,14 @@ function CrmRoute() {
   const user = useSession()?.user;
   const go = (menu: string, next: CrmSearch, replace = false) =>
     void navigate({ to: '/crm/$menuId', params: { menuId: menu }, search: next, replace });
+  // 업체별 ↔ 일자별처럼 화면이 통째로 바뀌는 보기 전환은 휴대폰에서 크로스페이드로 넘김.
+  const switchView = (menu: string, next: CrmSearch) =>
+    void navigate({
+      to: '/crm/$menuId',
+      params: { menuId: menu },
+      search: next,
+      viewTransition: wantsViewTransition(),
+    });
   // 파이프라인은 업체(company)와 그 업체의 안건(case)을 함께 고름.
   const openPipeline = (
     company?: string,
@@ -97,7 +106,7 @@ function CrmRoute() {
       <WeeklyPage
         tab={search.weeklyTab ?? 'today'}
         checkView={search.checkView ?? 'company'}
-        onCheckViewChange={(checkView) => go('weekly', { ...search, checkView })}
+        onCheckViewChange={(checkView) => switchView('weekly', { ...search, checkView })}
         week={search.week}
         onWeekChange={(week) => go('weekly', { ...search, week })}
         onOpenCase={(company, caseId) => openPipeline(company, caseId)}

@@ -12,6 +12,7 @@ import {
 } from '../../entities/crm/model';
 import type { PipelineView } from '../../entities/crm/pipelines';
 import { PipelineFields } from '../../features/pipeline/PipelineFields';
+import { Expand } from '../../shared/expand/Expand';
 import { useDirtyGuard } from '../../shared/lib/dirty-guard';
 import {
   PipelineCaseList,
@@ -92,7 +93,7 @@ export function PipelineMobileCard({
         )}
         <span className={`crm-m-meta${stale ? ' crm-text-danger' : ''}`}>{meta}</span>
       </button>
-      {children}
+      <Expand open={open}>{children}</Expand>
     </article>
   );
 }

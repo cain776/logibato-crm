@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Button,
   EmptyState,
@@ -12,7 +12,9 @@ import {
 import type { CaseView, Settings } from '../../entities/crm/model';
 import type { PipelineView } from '../../entities/crm/pipelines';
 import { getCurrentUserId } from '../../shared/api/client';
+import { useRevealOpenCard } from '../../shared/expand/reveal';
 import { today } from '../../shared/lib/files';
+import { transitionView } from '../../shared/lib/view-transition';
 import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import {
   changedFilterCount,
@@ -96,15 +98,12 @@ export function PipelineMobile({
   // 수정 화면을 연 줄임. 다른 줄이 선택되면(뒤로 가기 등) 수정 화면을 보이지 않음.
   const [editRow, setEditRow] = useState<string>();
   const editing = !!selected && editRow === selected.rowId;
+  // 목록 ↔ 수정 화면은 통째로 바뀌므로 크로스페이드로 넘김.
+  const showEdit = (rowId?: string) => transitionView(() => setEditRow(rowId));
   const list = useRef<HTMLDivElement>(null);
 
   // 카드를 펼치면(주간 점검에서 안건을 열고 들어온 경우 포함) 그 카드가 목록 맨 위에 오도록 옮김.
-  useEffect(() => {
-    if (!selected?.rowId) return;
-    list.current
-      ?.querySelector<HTMLElement>('[data-open="true"]')
-      ?.scrollIntoView({ block: 'start' });
-  }, [selected?.rowId, loading]);
+  useRevealOpenCard(list, selected?.rowId, loading);
 
   const set = (patch: Partial<PipelineFilters>) => onFiltersChange({ ...filters, ...patch });
   const quarter = quarterOf(now);
@@ -221,7 +220,7 @@ export function PipelineMobile({
                             tab={tab}
                             onTabChange={onTabChange}
                             onSelectCase={onSelectCase}
-                            onEdit={() => setEditRow(row.rowId)}
+                            onEdit={() => showEdit(row.rowId)}
                             onOpenCompany={onOpenCompany}
                             onDelete={() => onDelete(row)}
                             deleting={deleting}
@@ -244,7 +243,7 @@ export function PipelineMobile({
           row={selected}
           cases={cases}
           settings={settings}
-          onClose={() => setEditRow(undefined)}
+          onClose={() => showEdit(undefined)}
           onNotice={onNotice}
           onDirtyChange={onDirtyChange}
         />

@@ -21,6 +21,8 @@
   font-weight: var(--lb-font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
+  /* 두 번 탭 확대를 끄고 탭 반응을 바로 줌. */
+  touch-action: manipulation;
 }
 /* 아이콘과 글자를 한 덩어리(둥근 상자)로 두고, 현재 메뉴는 그 상자를 연한 초록으로 채움. 아이콘 선·글자는 초록, 도형 안은 옅게 채움. */
 .crm-tabbar-item {
@@ -30,7 +32,13 @@
   gap: var(--lb-space-0-5);
   padding: var(--lb-space-1) var(--lb-space-3);
   border-radius: var(--lb-radius-lg);
-  transition: background 160ms ease;
+  transition:
+    background 160ms ease,
+    transform 120ms ease;
+}
+/* 누르는 동안 살짝 눌림. */
+.crm-tabbar > button:active .crm-tabbar-item {
+  transform: scale(0.92);
 }
 .crm-tabbar > button[aria-current='page'] {
   color: var(--lb-color-primary);

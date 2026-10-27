@@ -62,6 +62,7 @@
   gap: var(--lb-space-1-5);
   padding: var(--lb-space-2) var(--lb-space-4) 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 .crm-m-chip {
@@ -78,6 +79,11 @@
   font-weight: var(--lb-font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease;
+}
+.crm-m-chip:not([aria-pressed='true']):active {
+  background: var(--lb-color-bg-hover);
 }
 .crm-m-chip[aria-pressed='true'] {
   border-color: var(--lb-color-primary-border);
@@ -123,6 +129,8 @@
   min-height: 0;
   padding: 0 var(--lb-space-4) var(--lb-space-6);
   overflow: auto;
+  /* 목록 끝에서 바깥 화면까지 튕기지 않게 함. */
+  overscroll-behavior: contain;
 }
 .crm-m-group-head {
   position: sticky;
@@ -170,6 +178,15 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease;
+}
+/* 누르는 동안 머리를 옅게 채움. 펼친 카드는 아래 상세와 이어지므로 아래 모서리를 각지게 둠. */
+.crm-m-card-head:active {
+  background: var(--lb-color-bg-hover);
+}
+.crm-m-card[data-open='true'] > .crm-m-card-head {
+  border-radius: var(--lb-radius-lg) var(--lb-radius-lg) 0 0;
 }
 .crm-m-card-title {
   display: flex;
@@ -306,6 +323,7 @@
   min-height: 0;
   padding: var(--lb-space-3) var(--lb-space-4) var(--lb-space-6);
   overflow: auto;
+  overscroll-behavior: contain;
 }
 .crm-m-edit-head {
   display: flex;
@@ -491,6 +509,11 @@
   font-weight: var(--lb-font-weight-semibold);
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease;
+}
+.crm-m-card-link:active {
+  background: var(--lb-color-bg-hover);
 }
 .crm-m-card-link:focus-visible {
   outline: 2px solid var(--lb-color-primary);
@@ -501,6 +524,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 
 /* ── 필터 바텀시트 ───────────────────────────────────────── */
@@ -516,7 +540,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crm-m-chevron {
+  .crm-m-chevron,
+  .crm-m-chip,
+  .crm-m-card-head,
+  .crm-m-card-link {
     transition: none;
   }
 }

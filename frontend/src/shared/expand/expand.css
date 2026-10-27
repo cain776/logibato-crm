@@ -1,0 +1,18 @@
+/* 펼침 틀임. grid 행 높이를 0fr → 1fr로 바꿔 내용 높이만큼 부드럽게 펼치고 접음. 전환 중에는 넘치는 내용을 잘라 보여줌. */
+.crm-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease;
+}
+.crm-expand[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.crm-expand-body {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-expand {
+    transition: none;
+  }
+}

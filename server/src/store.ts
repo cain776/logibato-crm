@@ -31,7 +31,8 @@ export const dataRoot = path.resolve(
 );
 
 const stamp = () => new Date().toISOString();
-const backupName = () => new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+const backupName = () =>
+  new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
 
 async function readJson<T>(file: string, fallback: T): Promise<T> {
   try {
@@ -47,11 +48,14 @@ async function writeJson(name: string, value: unknown) {
   const file = path.join(dataRoot, `${name}.json`);
   const tmp = `${file}.tmp`;
   await mkdir(dataRoot, { recursive: true });
-  await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+  await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, { encoding: 'utf8', mode: 0o600 });
   const backups = path.join(dataRoot, 'backups', name);
   try {
     await mkdir(backups, { recursive: true });
-    await copyFile(file, path.join(backups, `${backupName()}-${process.hrtime.bigint() % 1000n}.json`));
+    await copyFile(
+      file,
+      path.join(backups, `${backupName()}-${process.hrtime.bigint() % 1000n}.json`),
+    );
     const old = (await readdir(backups)).sort().slice(0, -BACKUP_KEEP);
     await Promise.all(old.map((entry) => rm(path.join(backups, entry))));
   } catch (error) {
@@ -130,7 +134,11 @@ export class Draft<T extends Base> {
     const item = this.file.items.find((entry) => entry.id === id);
     if (!item) throw new HttpError(404, 'NOT_FOUND', `${id} 자료를 찾을 수 없습니다.`);
     if (expectedUpdatedAt && expectedUpdatedAt !== item.updatedAt)
-      throw new HttpError(409, 'CONFLICT', '다른 사용자가 먼저 변경했습니다. 최신 내용을 다시 확인해주세요.');
+      throw new HttpError(
+        409,
+        'CONFLICT',
+        '다른 사용자가 먼저 변경했습니다. 최신 내용을 다시 확인해주세요.',
+      );
     return item;
   }
 
@@ -184,7 +192,11 @@ export class JsonDocument<T extends { updatedAt: string }> {
     return serialize(this.name, async () => {
       const current = await this.read();
       if (current.updatedAt && expectedUpdatedAt !== current.updatedAt)
-        throw new HttpError(409, 'CONFLICT', '다른 사용자가 먼저 변경했습니다. 최신 내용을 다시 확인해주세요.');
+        throw new HttpError(
+          409,
+          'CONFLICT',
+          '다른 사용자가 먼저 변경했습니다. 최신 내용을 다시 확인해주세요.',
+        );
       const value = { ...next, updatedAt: stamp() } as T;
       await writeJson(this.name, value);
       return value;

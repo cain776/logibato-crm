@@ -1,0 +1,23 @@
+.crm-password-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  width: min(100%, 420px);
+}
+.crm-auth-identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lb-space-4);
+  margin: 0 0 var(--lb-space-3);
+}
+.crm-auth-identity > div {
+  display: flex;
+  gap: var(--lb-space-2);
+}
+.crm-auth-identity dt {
+  color: var(--lb-color-text-muted);
+}
+.crm-auth-identity dd {
+  margin: 0;
+  font-weight: var(--lb-font-weight-medium);
+}

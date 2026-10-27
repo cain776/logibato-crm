@@ -9,7 +9,7 @@ import {
   Toast,
 } from '../../design-system';
 import {
-  codeOptions,
+  selectionOptions,
   daysSince,
   openPipelineStages,
   options,
@@ -244,7 +244,7 @@ export function PipelinePage({
           label="분류"
           width="standard"
           value={draft.category}
-          options={[allOption('전체 분류'), ...codeOptions(settings.data, 'category')]}
+          options={[allOption('전체 분류'), ...selectionOptions(settings.data, 'category')]}
           onValueChange={(category) => setDraft({ ...draft, category })}
         />
         <Select
@@ -260,7 +260,7 @@ export function PipelinePage({
           width="large"
           desktopWidth="standard"
           value={draft.service}
-          options={[allOption('전체 사업'), ...codeOptions(settings.data, 'serviceType')]}
+          options={[allOption('전체 사업'), ...selectionOptions(settings.data, 'serviceType')]}
           onValueChange={(service) => setDraft({ ...draft, service })}
         />
         <Select

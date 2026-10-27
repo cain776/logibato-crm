@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button, Card, CardHeader, InlineMessage, Toast } from '../../design-system';
 import { useBackups } from '../../entities/crm/queries';
-import { SettingsEditor } from '../../features/settings/SettingsEditor';
-import { errorMessage } from '../../shared/api/client';
+import { AccountsEditor } from '../../features/accounts/AccountsEditor';
+import { PasswordEditor } from '../../features/auth/PasswordEditor';
+import { errorMessage, useSession } from '../../shared/api/client';
 
 const collectionLabels: Record<string, string> = {
   companies: '업체',
@@ -11,13 +12,21 @@ const collectionLabels: Record<string, string> = {
   documents: '자료',
   'weekly-reports': '주간 보고',
   settings: '설정',
+  'auth-accounts': '로그인 계정',
 };
 
-export function SettingsPage({ tab }: { tab: 'codes' | 'users' | 'backup' }) {
+export function SettingsPage({ section }: { section: 'profile' | 'accounts' | 'backup' }) {
   const [notice, setNotice] = useState('');
+  const activeSection = useSession()?.user?.role === 'admin' ? section : 'profile';
   return (
     <div className="crm-page">
-      {tab === 'backup' ? <Backups /> : <SettingsEditor key={tab} part={tab} onNotice={setNotice} />}
+      {activeSection === 'profile' ? (
+        <PasswordEditor onNotice={setNotice} />
+      ) : activeSection === 'accounts' ? (
+        <AccountsEditor onNotice={setNotice} />
+      ) : (
+        <Backups />
+      )}
       {notice && <Toast message={notice} onClose={() => setNotice('')} />}
     </div>
   );
@@ -30,13 +39,14 @@ function Backups() {
     <Card aria-label="백업">
       <CardHeader title="백업">
         <Button variant="primary" onClick={() => window.open('/api/export', '_blank')}>
-          전체 JSON 내보내기
+          업무 JSON 내보내기
         </Button>
       </CardHeader>
       <div className="crm-card-body">
         <p className="lb-help-text lb-help-text--plain">
           자료는 서버의 data 폴더에 JSON으로 저장됩니다. 저장할 때마다 직전 파일을 data/backups에
-          남기며 컬렉션별로 최근 50개를 유지합니다. 복원은 해당 파일을 data 폴더로 복사해 진행합니다.
+          남기며 컬렉션별로 최근 50개를 유지합니다. 복원은 해당 파일을 data 폴더로 복사해
+          진행합니다. 내보내기에는 로그인 계정이 포함되지 않으므로 계정 파일은 별도로 백업해주세요.
         </p>
         {backups.isError && <InlineMessage>{errorMessage(backups.error)}</InlineMessage>}
         {backups.data && (

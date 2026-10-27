@@ -8,7 +8,7 @@ import {
   Select,
   TextInput,
 } from '../../design-system';
-import { codeOptions, type DocumentRecord } from '../../entities/crm/model';
+import { selectionOptions, type DocumentRecord } from '../../entities/crm/model';
 import { useCases, useCompanies, useSave, useSettings } from '../../entities/crm/queries';
 import { api, errorMessage, uploadFile } from '../../shared/api/client';
 import { TextArea } from '../../shared/form/TextArea';
@@ -47,9 +47,14 @@ export function DocumentEditor({
     memo: item?.memo ?? '',
   });
   const [error, setError] = useState('');
-  const change = (patch: Partial<typeof draft>) => setDraft((previous) => ({ ...previous, ...patch }));
+  const change = (patch: Partial<typeof draft>) =>
+    setDraft((previous) => ({ ...previous, ...patch }));
   const save = useSave(async () => {
-    const meta = { ...draft, companyId: draft.companyId || undefined, caseId: draft.caseId || undefined };
+    const meta = {
+      ...draft,
+      companyId: draft.companyId || undefined,
+      caseId: draft.caseId || undefined,
+    };
     if (item) return api('PUT', `/documents/${item.id}`, { ...meta, updatedAt: item.updatedAt });
     if (storage === 'link') return api('POST', '/documents', meta);
     return uploadFile('/documents/file', file!, meta);
@@ -60,7 +65,8 @@ export function DocumentEditor({
     if (!draft.title.trim()) return setError('제목을 입력해주세요.');
     if (!draft.type) return setError('자료 유형을 선택해주세요.');
     if (!item && storage === 'file' && !file) return setError('파일을 선택해주세요.');
-    if (storage === 'link' && !/^https?:\/\//.test(draft.url)) return setError('http로 시작하는 링크를 입력해주세요.');
+    if (storage === 'link' && !/^https?:\/\//.test(draft.url))
+      return setError('http로 시작하는 링크를 입력해주세요.');
     try {
       await save.mutateAsync(undefined);
       onClose();
@@ -105,7 +111,8 @@ export function DocumentEditor({
               emptyText="20MB 이하 · pdf·xlsx·docx·pptx·이미지"
               onChange={(event) => {
                 const next = event.target.files?.[0];
-                if (next && next.size > MAX_SIZE) return setError('20MB 이하 파일만 등록할 수 있습니다.');
+                if (next && next.size > MAX_SIZE)
+                  return setError('20MB 이하 파일만 등록할 수 있습니다.');
                 setError('');
                 setFile(next);
                 if (next && !draft.title) change({ title: next.name.replace(/\.[^.]+$/, '') });
@@ -137,7 +144,7 @@ export function DocumentEditor({
           showRequired
           value={draft.type}
           placeholder="유형 선택"
-          options={codeOptions(settings.data, 'documentType', draft.type)}
+          options={selectionOptions(settings.data, 'documentType', draft.type)}
           onValueChange={(type) => change({ type })}
         />
         <Select
@@ -148,9 +155,14 @@ export function DocumentEditor({
           value={draft.companyId || COMMON}
           options={[
             { value: COMMON, label: '공용 자료' },
-            ...(companies.data ?? []).map((company) => ({ value: company.id, label: company.name })),
+            ...(companies.data ?? []).map((company) => ({
+              value: company.id,
+              label: company.name,
+            })),
           ]}
-          onValueChange={(value) => change({ companyId: value === COMMON ? '' : value, caseId: '' })}
+          onValueChange={(value) =>
+            change({ companyId: value === COMMON ? '' : value, caseId: '' })
+          }
         />
         <Select
           label="안건"

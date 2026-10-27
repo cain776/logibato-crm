@@ -1,22 +1,14 @@
 import { createReadStream } from 'node:fs';
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { companyStatuses, shiftWeek, weekMonday, type DocumentRecord } from './domain.ts';
 import {
-  codeGroups,
-  companyStatuses,
-  shiftWeek,
-  weekMonday,
-  type CodeGroup,
-  type CodeItem,
-  type DocumentRecord,
-  type User,
-} from './domain.ts';
-import {
-  activeCodes,
   activities,
   cases,
   companies,
   documents,
+  readSettings,
+  selectionDefaults,
   settings,
   weeklyReports,
 } from './db.ts';
@@ -59,7 +51,9 @@ async function importReport(body: Body, user: string) {
   if (!rows.length) throw badRequest('가져올 행을 하나 이상 선택해주세요.');
   rows.forEach((row, index) => {
     if (!row.companyId && !row.newCompanyCategory)
-      throw badRequest(`${index + 1}번째 행(${row.name ?? ''})의 업체를 선택하거나 신규 등록을 지정해주세요.`);
+      throw badRequest(
+        `${index + 1}번째 행(${row.name ?? ''})의 업체를 선택하거나 신규 등록을 지정해주세요.`,
+      );
   });
 
   const created = await companies.transact((draft) => {
@@ -73,7 +67,9 @@ async function importReport(body: Body, user: string) {
       const key = normalizeName(name);
       const existing =
         byName.get(key) ??
-        draft.items.find((item) => [item.name, ...item.aliases].some((value) => normalizeName(value) === key))?.id;
+        draft.items.find((item) =>
+          [item.name, ...item.aliases].some((value) => normalizeName(value) === key),
+        )?.id;
       row.companyId =
         existing ??
         draft.insert(
@@ -161,7 +157,10 @@ function documentInput(body: Body) {
 }
 
 const safeFileName = (name: string) =>
-  path.basename(name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 180) || 'file';
+  path
+    .basename(name)
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
+    .slice(0, 180) || 'file';
 
 async function documentList() {
   const [items, allCompanies, allCases] = await Promise.all([
@@ -180,34 +179,6 @@ async function documentList() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-// ── 설정 ─────────────────────────────────────────────────
-
-function settingsInput(body: Body) {
-  if (!Array.isArray(body.users) || !body.users.length) throw badRequest('담당자를 한 명 이상 등록해주세요.');
-  const users: User[] = (body.users as Body[]).map((item, index) => ({
-    id: text(item.id, '담당자 ID', true, 20) ?? `US-${index + 1}`,
-    name: text(item.name, '담당자 이름', true, 50)!,
-    email: text(item.email, '이메일', false, 200),
-    active: item.active !== false,
-  }));
-  if (new Set(users.map((item) => item.id)).size !== users.length) throw badRequest('담당자 ID가 중복되었습니다.');
-  const source = (body.codes ?? {}) as Record<string, unknown>;
-  const codes = Object.fromEntries(
-    codeGroups.map((group) => {
-      const items = source[group];
-      if (!Array.isArray(items)) throw badRequest(`${group} 코드 형식이 올바르지 않습니다.`);
-      const values: CodeItem[] = (items as Body[]).map((item) => ({
-        label: text(item.label, '코드 이름', true, 50)!,
-        active: item.active !== false,
-      }));
-      if (new Set(values.map((item) => item.label)).size !== values.length)
-        throw badRequest('같은 그룹에 같은 코드 이름이 있습니다.');
-      return [group, values];
-    }),
-  ) as Record<CodeGroup, CodeItem[]>;
-  return { users, codes };
-}
-
 // ── 경로 ─────────────────────────────────────────────────
 
 export function registerExtraRoutes(router: Router) {
@@ -216,18 +187,17 @@ export function registerExtraRoutes(router: Router) {
       const body = await request.json<Body>();
       const rawText = text(body.rawText, '원문', true, 100_000)!;
       const week = body.week ? validWeek(body.week) : undefined;
-      const [allCompanies, allCases, allActivities, activityTypes] = await Promise.all([
+      const [allCompanies, allCases, allActivities] = await Promise.all([
         companies.all(),
         cases.all(),
         activities.all(),
-        activeCodes('activityType'),
       ]);
       return parseReport(rawText, {
         week,
         companies: allCompanies,
         cases: allCases,
         activities: allActivities,
-        activityTypes,
+        activityTypes: selectionDefaults.activityType,
       });
     })
     .post('/api/weekly/import', async (request: Request) =>
@@ -253,7 +223,11 @@ export function registerExtraRoutes(router: Router) {
     .put('/api/weekly/reports/:id/confirm', async (request: Request) => {
       const body = await request.json<Body>();
       return weeklyReports.transact((draft) =>
-        draft.update(request.params.id, { status: 'confirmed' }, text(body.updatedAt, '수정 기준', true)),
+        draft.update(
+          request.params.id,
+          { status: 'confirmed' },
+          text(body.updatedAt, '수정 기준', true),
+        ),
       );
     })
     .get('/api/documents', async () => ({ items: await documentList() }))
@@ -261,7 +235,13 @@ export function registerExtraRoutes(router: Router) {
       const input = documentInput(await request.json<Body>());
       if (!input.url) throw badRequest('링크를 입력해주세요.');
       return documents.transact((draft) =>
-        draft.insert({ ...input, storage: 'link' } as Omit<DocumentRecord, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>, request.user),
+        draft.insert(
+          { ...input, storage: 'link' } as Omit<
+            DocumentRecord,
+            'id' | 'createdAt' | 'updatedAt' | 'createdBy'
+          >,
+          request.user,
+        ),
       );
     })
     .post('/api/documents/file', async (request: Request) => {
@@ -331,15 +311,13 @@ export function registerExtraRoutes(router: Router) {
     .delete('/api/documents/:id', async (request: Request) => {
       const body = await request.json<Body>();
       const expectedUpdatedAt = text(body.updatedAt, '수정 기준', true)!;
-      const removed = await documents.transact((draft) => draft.remove(request.params.id, expectedUpdatedAt));
+      const removed = await documents.transact((draft) =>
+        draft.remove(request.params.id, expectedUpdatedAt),
+      );
       await rm(path.join(filesRoot, removed.id), { recursive: true, force: true });
       return removed;
     })
-    .get('/api/settings', () => settings.read())
-    .put('/api/settings', async (request: Request) => {
-      const body = await request.json<Body>();
-      return settings.replace(settingsInput(body), text(body.updatedAt, '수정 기준', false));
-    })
+    .get('/api/settings', readSettings)
     .get('/api/backups', async () => ({ items: await listBackups() }))
     .get('/api/export', async (_request, response) => {
       const [a, b, c, d, e, f] = await Promise.all([
@@ -351,7 +329,15 @@ export function registerExtraRoutes(router: Router) {
         settings.read(),
       ]);
       const body = JSON.stringify(
-        { exportedAt: new Date().toISOString(), companies: a, cases: b, activities: c, documents: d, weeklyReports: e, settings: f },
+        {
+          exportedAt: new Date().toISOString(),
+          companies: a,
+          cases: b,
+          activities: c,
+          documents: d,
+          weeklyReports: e,
+          settings: f,
+        },
         null,
         2,
       );

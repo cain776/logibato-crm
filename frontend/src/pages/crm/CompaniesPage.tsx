@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button, DataTable, FilterPanel, KeywordSearch, Select, Toast } from '../../design-system';
-import { codeOptions, options, ownerOptions, statusLabels } from '../../entities/crm/model';
+import { selectionOptions, options, ownerOptions, statusLabels } from '../../entities/crm/model';
 import { useCompanies, useCompanyDetail, useSave, useSettings } from '../../entities/crm/queries';
 import { matchesKeyword, useClientTable } from '../../entities/crm/table';
 import { CompanyDialog } from '../../features/companies/CompanyForm';
@@ -118,7 +118,7 @@ export function CompaniesPage({
           label="분류"
           width="standard"
           value={draft.category}
-          options={[allOption('전체 분류'), ...codeOptions(settings.data, 'category')]}
+          options={[allOption('전체 분류'), ...selectionOptions(settings.data, 'category')]}
           onValueChange={(category) => setDraft({ ...draft, category })}
         />
         <Select
@@ -133,7 +133,7 @@ export function CompaniesPage({
           width="large"
           desktopWidth="standard"
           value={draft.service}
-          options={[allOption('전체 사업'), ...codeOptions(settings.data, 'serviceType')]}
+          options={[allOption('전체 사업'), ...selectionOptions(settings.data, 'serviceType')]}
           onValueChange={(service) => setDraft({ ...draft, service })}
         />
         <Select

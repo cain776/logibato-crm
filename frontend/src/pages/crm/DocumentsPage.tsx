@@ -1,13 +1,6 @@
 import { useMemo, useState } from 'react';
-import {
-  Button,
-  DataTable,
-  FilterPanel,
-  KeywordSearch,
-  Select,
-  Toast,
-} from '../../design-system';
-import { codeOptions, type DocumentView } from '../../entities/crm/model';
+import { Button, DataTable, FilterPanel, KeywordSearch, Select, Toast } from '../../design-system';
+import { selectionOptions, type DocumentView } from '../../entities/crm/model';
 import { useCompanies, useDocuments, useSave, useSettings } from '../../entities/crm/queries';
 import { matchesKeyword, useClientTable } from '../../entities/crm/table';
 import { DocumentEditor } from '../../features/documents/DocumentEditor';
@@ -38,16 +31,28 @@ export function DocumentsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
           (!filters.type || row.type === filters.type) &&
           (!filters.company ||
             (filters.company === COMMON ? !row.companyId : row.companyId === filters.company)) &&
-          matchesKeyword(filters.keyword, [row.title, row.companyName, row.caseTitle, row.fileName, row.memo]),
+          matchesKeyword(filters.keyword, [
+            row.title,
+            row.companyName,
+            row.caseTitle,
+            row.fileName,
+            row.memo,
+          ]),
       ),
     [documents.data, filters],
   );
-  const { table, sorted, resetPage } = useClientTable(rows, columns, [{ id: 'createdAt', desc: true }], {
-    numbered: true,
-  });
+  const { table, sorted, resetPage } = useClientTable(
+    rows,
+    columns,
+    [{ id: 'createdAt', desc: true }],
+    {
+      numbered: true,
+    },
+  );
 
   function destroy(row: DocumentView) {
-    if (!window.confirm(`'${row.title}' 자료를 삭제할까요? 업로드한 파일도 함께 삭제됩니다.`)) return;
+    if (!window.confirm(`'${row.title}' 자료를 삭제할까요? 업로드한 파일도 함께 삭제됩니다.`))
+      return;
     remove.mutate(row, {
       onSuccess: () => setNotice('자료를 삭제했습니다.'),
       onError: (failure) => setNotice(errorMessage(failure)),
@@ -71,7 +76,10 @@ export function DocumentsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
           label="자료 유형"
           width="standard"
           value={draft.type}
-          options={[{ value: '', label: '전체 유형' }, ...codeOptions(settings.data, 'documentType')]}
+          options={[
+            { value: '', label: '전체 유형' },
+            ...selectionOptions(settings.data, 'documentType'),
+          ]}
           onValueChange={(type) => setDraft({ ...draft, type })}
         />
         <Select
@@ -83,7 +91,10 @@ export function DocumentsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
           options={[
             { value: '', label: '전체 업체' },
             { value: COMMON, label: '공용 자료만' },
-            ...(companies.data ?? []).map((company) => ({ value: company.id, label: company.name })),
+            ...(companies.data ?? []).map((company) => ({
+              value: company.id,
+              label: company.name,
+            })),
           ]}
           onValueChange={(company) => setDraft({ ...draft, company })}
         />
@@ -105,7 +116,14 @@ export function DocumentsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
         contextMenu={(row) => [
           ...documentMenu(row, (item) => setEditing({ item }), destroy),
           ...(row.companyId
-            ? [{ id: 'company', label: '업체 정보 열기', separatorBefore: true, onSelect: () => onOpenCompany(row.companyId!) }]
+            ? [
+                {
+                  id: 'company',
+                  label: '업체 정보 열기',
+                  separatorBefore: true,
+                  onSelect: () => onOpenCompany(row.companyId!),
+                },
+              ]
             : []),
         ]}
         emptyDescription="조건에 맞는 자료가 없습니다."

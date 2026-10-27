@@ -66,7 +66,14 @@ beforeEach(() => {
       new Response(
         JSON.stringify({
           users: [{ id: 'US-01', name: '담당자', active: true }],
-          codes: {},
+          options: {
+            category: [],
+            serviceType: [],
+            route: [],
+            activityType: [],
+            documentType: [],
+            source: [],
+          },
           updatedAt: company.updatedAt,
         }),
         { headers: { 'content-type': 'application/json' } },

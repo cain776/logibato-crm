@@ -80,7 +80,7 @@ const cases: CaseView[] = [
 const settings: Settings = {
   updatedAt: base.updatedAt,
   users: [{ id: 'US-1', name: '담당자', active: true }],
-  codes: {
+  options: {
     category: [],
     serviceType: [],
     route: [],

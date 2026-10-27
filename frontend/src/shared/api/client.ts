@@ -1,5 +1,54 @@
 import { useSyncExternalStore } from 'react';
 
+export type AuthUser = {
+  id: string;
+  username: string;
+  userId: string;
+  name: string;
+  role: 'admin' | 'member';
+  active: boolean;
+  updatedAt: string;
+  passwordSet?: boolean;
+  settingsUpdatedAt?: string;
+};
+export type Session = {
+  user: AuthUser | null;
+  csrfToken?: string;
+  setupRequired: boolean;
+  /** 화면 전환 안내임. 서버에 보내지 않음. */
+  notice?: string;
+};
+
+/** 인증 cookie는 브라우저가 관리하고 화면에는 사용자·CSRF 정보만 유지함. */
+let session: Session | undefined;
+// 이전 요청의 늦은 401이 새 로그인 상태를 지우지 않게 세션 변경을 구분함.
+let sessionGeneration = 0;
+const listeners = new Set<() => void>();
+const unauthorizedListeners = new Set<() => void>();
+export const getSession = () => session;
+export function setSession(next: Session | undefined) {
+  sessionGeneration += 1;
+  session = next;
+  listeners.forEach((listener) => listener());
+}
+export function useSession() {
+  return useSyncExternalStore((listener) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }, getSession);
+}
+export function onUnauthorized(listener: () => void) {
+  unauthorizedListeners.add(listener);
+  return () => {
+    unauthorizedListeners.delete(listener);
+  };
+}
+
+/** 기존 업무 폼의 기본 담당자는 로그인 계정에 연결된 담당자임. */
+export const getCurrentUserId = () => session?.user?.userId ?? '';
+
 /** CRM API(`/api`) 호출임. 실패는 ApiError로 던지며 조회 실패를 빈 목록으로 바꾸지 않음. */
 
 export class ApiError extends Error {
@@ -12,87 +61,84 @@ export class ApiError extends Error {
   }
 }
 
-const USER_KEY = 'logibato-crm-user';
-let currentUser = '';
-try {
-  currentUser = localStorage.getItem(USER_KEY) ?? '';
-} catch {
-  currentUser = '';
-}
-
-/** 작성자 기록용 담당자 ID임. 인증이 아니며 1단계는 화면에서 선택함. */
-export function getCurrentUserId(): string {
-  return currentUser;
-}
-
-const listeners = new Set<() => void>();
-
-export function setCurrentUserId(id: string) {
-  currentUser = id;
-  try {
-    localStorage.setItem(USER_KEY, id);
-  } catch {
-    // 저장소를 쓸 수 없으면 이번 화면에서만 유지함.
-  }
-  listeners.forEach((listener) => listener());
-}
-
-/** 작성자 변경을 화면에 반영함. */
-export function useCurrentUserId(): string {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => currentUser,
-  );
-}
-
-async function parse<T>(response: Response): Promise<T> {
+async function parse<T>(response: Response, path: string, requestGeneration: number): Promise<T> {
   const body = await response.json().catch(() => undefined);
-  if (!response.ok)
+  if (!response.ok) {
+    if (
+      response.status === 401 &&
+      path !== '/auth/login' &&
+      requestGeneration === sessionGeneration
+    ) {
+      unauthorizedListeners.forEach((listener) => listener());
+      setSession({
+        user: null,
+        setupRequired: session?.setupRequired ?? false,
+        notice: session?.notice,
+      });
+    }
     throw new ApiError(
       response.status,
       body?.code ?? 'HTTP',
       body?.message ?? `요청을 처리하지 못했습니다. (${response.status})`,
     );
+  }
   return body as T;
 }
 
+function csrfHeaders(method: string, path: string): Record<string, string> {
+  return !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase()) &&
+    path !== '/auth/login' &&
+    session?.csrfToken
+    ? { 'X-CSRF-Token': session.csrfToken }
+    : {};
+}
+
 export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const requestGeneration = sessionGeneration;
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
+      credentials: 'same-origin',
       headers: {
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
-        'x-crm-user': encodeURIComponent(currentUser),
+        ...csrfHeaders(method, path),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, 'NETWORK', 'CRM 서버에 연결하지 못했습니다. 서버 실행 상태를 확인해주세요.');
+    throw new ApiError(
+      0,
+      'NETWORK',
+      'CRM 서버에 연결하지 못했습니다. 서버 실행 상태를 확인해주세요.',
+    );
   }
-  return parse<T>(response);
+  return parse<T>(response, path, requestGeneration);
 }
 
 /** 파일 본문을 그대로 보내고 자료 정보는 query로 전달함. */
 export async function uploadFile<T>(path: string, file: File, meta: object): Promise<T> {
+  const requestGeneration = sessionGeneration;
   const query = encodeURIComponent(JSON.stringify({ ...meta, fileName: file.name }));
   let response: Response;
   try {
     response = await fetch(`/api${path}?meta=${query}`, {
       method: 'POST',
+      credentials: 'same-origin',
       headers: {
         'content-type': file.type || 'application/octet-stream',
-        'x-crm-user': encodeURIComponent(currentUser),
+        ...csrfHeaders('POST', path),
       },
       body: file,
     });
   } catch {
-    throw new ApiError(0, 'NETWORK', 'CRM 서버에 연결하지 못했습니다. 서버 실행 상태를 확인해주세요.');
+    throw new ApiError(
+      0,
+      'NETWORK',
+      'CRM 서버에 연결하지 못했습니다. 서버 실행 상태를 확인해주세요.',
+    );
   }
-  return parse<T>(response);
+  return parse<T>(response, path, requestGeneration);
 }
 
 export const errorMessage = (error: unknown) =>

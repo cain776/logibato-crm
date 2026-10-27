@@ -1,0 +1,52 @@
+.crm-auth-page {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow: auto;
+  padding: var(--lb-space-6);
+  background: var(--lb-color-bg-subtle);
+}
+.crm-auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-5);
+  width: min(100%, 400px);
+}
+.crm-auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lb-space-3);
+  color: var(--lb-color-text-muted);
+}
+.crm-auth-brand img {
+  width: 112px;
+  height: auto;
+}
+.crm-auth-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-2);
+}
+.crm-auth-heading h1 {
+  margin: 0;
+  font-size: var(--lb-font-size-display);
+  font-weight: var(--lb-font-weight-semibold);
+  line-height: var(--lb-line-height-tight);
+}
+.crm-auth-heading p {
+  margin: 0;
+  color: var(--lb-color-text-muted);
+}
+.crm-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-4);
+}
+.crm-auth-remember {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  color: var(--lb-color-text-secondary);
+  cursor: pointer;
+}

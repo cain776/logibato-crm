@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { MultiSelect, NumberInput, Select, TextInput } from '../../design-system';
 import {
-  codeOptions,
+  selectionOptions,
   openPipelineStages,
   outcomeLabels,
   ownerOptions,
@@ -142,7 +142,7 @@ export function PipelineFields({
   const closing = isClosing(draft.stage);
   const quarters = quarterOptions(today());
   if (draft.quarter && !quarters.includes(draft.quarter)) quarters.unshift(draft.quarter);
-  const serviceOptions = codeOptions(settings, 'serviceType');
+  const serviceOptions = selectionOptions(settings, 'serviceType');
   for (const value of draft.services)
     if (!serviceOptions.some((option) => option.value === value))
       serviceOptions.push({ value, label: value });

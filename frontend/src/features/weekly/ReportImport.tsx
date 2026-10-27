@@ -9,7 +9,7 @@ import {
   TextInput,
 } from '../../design-system';
 import {
-  codeOptions,
+  selectionOptions,
   sectionLabels,
   weekLabel,
   type ParseResult,
@@ -77,7 +77,9 @@ export function ReportImport({
   }
 
   const update = (index: number, patch: Partial<Row>) =>
-    setRows((previous) => previous.map((row) => (row.index === index ? { ...row, ...patch } : row)));
+    setRows((previous) =>
+      previous.map((row) => (row.index === index ? { ...row, ...patch } : row)),
+    );
 
   async function submit() {
     if (!result) return;
@@ -138,13 +140,16 @@ export function ReportImport({
             label="주간 보고 원문"
             showLabel={false}
             rows={result ? 4 : 14}
-            placeholder={'Dept.\nLast Week (1019-1023)  Key Updates / Issues\nThis Week (1026-1030)  Key Plans\nSales\n업체명: 내용\n…'}
+            placeholder={
+              'Dept.\nLast Week (1019-1023)  Key Updates / Issues\nThis Week (1026-1030)  Key Plans\nSales\n업체명: 내용\n…'
+            }
             value={rawText}
             onChange={(event) => setRawText(event.target.value)}
           />
           <p className="lb-help-text lb-help-text--plain">
-            한 줄에 &lsquo;업체명: 내용&rsquo; 형식입니다. 지난주 줄 뒤에 이번 주 줄이 이어지며, 같은 업체가
-            다시 나오거나 &lsquo;---&rsquo; 줄이 있으면 이번 주로 나눕니다. 주차는 머리글의 날짜를 우선 사용합니다.
+            한 줄에 &lsquo;업체명: 내용&rsquo; 형식입니다. 지난주 줄 뒤에 이번 주 줄이 이어지며,
+            같은 업체가 다시 나오거나 &lsquo;---&rsquo; 줄이 있으면 이번 주로 나눕니다. 주차는
+            머리글의 날짜를 우선 사용합니다.
           </p>
         </div>
       </Card>
@@ -153,7 +158,8 @@ export function ReportImport({
           <CardHeader title={`미리보기 · ${result.department} · ${weekLabel(targetWeek)}`}>
             <div className="crm-inline-actions">
               <span className="crm-muted">
-                {included}/{rows.length}행 선택 · 신규 업체 {rows.filter((row) => row.include && !row.companyId).length}행
+                {included}/{rows.length}행 선택 · 신규 업체{' '}
+                {rows.filter((row) => row.include && !row.companyId).length}행
               </span>
               <Button onClick={() => setResult(undefined)}>다시 입력</Button>
               <Button variant="primary" disabled={save.isPending} onClick={() => void submit()}>
@@ -192,7 +198,9 @@ export function ReportImport({
                           { value: 'lastWeek', label: sectionLabels.lastWeek },
                           { value: 'thisWeek', label: sectionLabels.thisWeek },
                         ]}
-                        onValueChange={(section) => update(row.index, { section: section as Section })}
+                        onValueChange={(section) =>
+                          update(row.index, { section: section as Section })
+                        }
                       />
                     </td>
                     <td>
@@ -220,8 +228,14 @@ export function ReportImport({
                           <Select
                             label={`${row.index + 1}행 신규 업체 분류`}
                             value={row.newCompanyCategory}
-                            options={codeOptions(settings.data, 'category', row.newCompanyCategory)}
-                            onValueChange={(newCompanyCategory) => update(row.index, { newCompanyCategory })}
+                            options={selectionOptions(
+                              settings.data,
+                              'category',
+                              row.newCompanyCategory,
+                            )}
+                            onValueChange={(newCompanyCategory) =>
+                              update(row.index, { newCompanyCategory })
+                            }
                           />
                         )}
                         <span className="crm-preview-badges">
@@ -237,8 +251,13 @@ export function ReportImport({
                           label={`${row.index + 1}행 안건`}
                           disabled={!row.companyId}
                           value={row.caseId ?? NO_CASE}
-                          options={[{ value: NO_CASE, label: '새 안건 만들기' }, ...caseOptions(row)]}
-                          onValueChange={(value) => update(row.index, { caseId: value === NO_CASE ? undefined : value })}
+                          options={[
+                            { value: NO_CASE, label: '새 안건 만들기' },
+                            ...caseOptions(row),
+                          ]}
+                          onValueChange={(value) =>
+                            update(row.index, { caseId: value === NO_CASE ? undefined : value })
+                          }
                         />
                         {row.closingHint && (
                           <StatusBadge tone="info">마감 표현 · 파이프라인에서 마감</StatusBadge>
@@ -249,7 +268,7 @@ export function ReportImport({
                       <Select
                         label={`${row.index + 1}행 유형`}
                         value={row.type}
-                        options={codeOptions(settings.data, 'activityType', row.type)}
+                        options={selectionOptions(settings.data, 'activityType', row.type)}
                         onValueChange={(type) => update(row.index, { type })}
                       />
                     </td>

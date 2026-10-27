@@ -1,0 +1,13 @@
+.crm-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+}
+.crm-account-active {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+}
+.crm-accounts-table {
+  max-width: 1000px;
+}

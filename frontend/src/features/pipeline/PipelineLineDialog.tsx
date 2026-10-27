@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, InlineMessage, Modal, Select, TextInput } from '../../design-system';
 import {
-  codeOptions,
+  selectionOptions,
   openPipelineStages,
   options,
   ownerOptions,
@@ -126,7 +126,7 @@ export function PipelineLineDialog({
             showRequired
             value={draft.business}
             placeholder="사업 선택"
-            options={codeOptions(settings, 'serviceType')}
+            options={selectionOptions(settings, 'serviceType')}
             onValueChange={(business) => change({ business })}
           />
           <Select
@@ -135,7 +135,7 @@ export function PipelineLineDialog({
             showRequired
             value={draft.service}
             placeholder="서비스 선택"
-            options={codeOptions(settings, 'route')}
+            options={selectionOptions(settings, 'route')}
             onValueChange={(service) => change({ service })}
           />
           <Select

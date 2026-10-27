@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Button, InlineMessage, Modal, MultiSelect, Select, TextInput } from '../../design-system';
 import {
-  codeOptions,
+  selectionOptions,
   options,
   ownerOptions,
   statusLabels,
@@ -148,7 +148,7 @@ export function CompanyBasicFields({
           showRequired={stacked}
           value={draft.category}
           placeholder="분류 선택"
-          options={codeOptions(settings, 'category', draft.category)}
+          options={selectionOptions(settings, 'category', draft.category)}
           onValueChange={(category) => onChange({ category })}
         />
       </FieldRow>
@@ -192,7 +192,7 @@ export function CompanyBasicFields({
           label="사업"
           showLabel={stacked}
           values={draft.services}
-          options={codeOptions(settings, 'serviceType')}
+          options={selectionOptions(settings, 'serviceType')}
           onChange={(services) => onChange({ services })}
           allLabel="선택 안 함"
         />
@@ -289,7 +289,7 @@ export function CompanySalesFields({
           placeholder="선택 안 함"
           options={[
             { value: '', label: '선택 안 함' },
-            ...codeOptions(settings, 'source', draft.source),
+            ...selectionOptions(settings, 'source', draft.source),
           ]}
           onValueChange={(source) => onChange({ source })}
         />

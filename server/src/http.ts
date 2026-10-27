@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { AuthUser } from './auth-accounts.ts';
 import { HttpError } from './store.ts';
 
 export type Request = {
@@ -7,12 +8,21 @@ export type Request = {
   params: Record<string, string>;
   query: URLSearchParams;
   user: string;
+  account?: AuthUser;
+  csrfToken?: string;
+  sessionId?: string;
   raw: IncomingMessage;
   json: <T>() => Promise<T>;
   bytes: (limit: number) => Promise<Buffer>;
 };
 type Handler = (request: Request, response: ServerResponse) => Promise<unknown> | unknown;
 type Route = { method: string; pattern: RegExp; keys: string[]; handler: Handler };
+type Authorize = (
+  request: IncomingMessage,
+  response: ServerResponse,
+  path: string,
+  method: string,
+) => Promise<Pick<Request, 'user' | 'account' | 'csrfToken' | 'sessionId'>>;
 
 const JSON_LIMIT = 2 * 1024 * 1024;
 
@@ -35,6 +45,11 @@ export function sendJson(response: ServerResponse, status: number, body: unknown
 /** `/api/companies/:id` 형태의 경로만 지원하는 작은 라우터임. */
 export class Router {
   private routes: Route[] = [];
+  private authorize?: Authorize;
+
+  constructor(authorize?: Authorize) {
+    this.authorize = authorize;
+  }
 
   add(method: string, path: string, handler: Handler) {
     const keys: string[] = [];
@@ -64,6 +79,9 @@ export class Router {
     const found = matched.find((entry) => entry.route.method === method);
     try {
       if (!found) throw new HttpError(405, 'METHOD_NOT_ALLOWED', '허용되지 않는 요청 방식입니다.');
+      const identity = this.authorize
+        ? await this.authorize(raw, response, url.pathname, method)
+        : { user: 'system' };
       const params = Object.fromEntries(
         found.route.keys.map((key, index) => [key, decodeURIComponent(found.match![index + 1])]),
       );
@@ -72,7 +90,7 @@ export class Router {
         path: url.pathname,
         params,
         query: url.searchParams,
-        user: decodeURIComponent(String(raw.headers['x-crm-user'] ?? '')) || 'system',
+        ...identity,
         raw,
         json: async <T>() => {
           const body = await readBody(raw, JSON_LIMIT);
@@ -103,7 +121,12 @@ export class Router {
 
 export const badRequest = (message: string) => new HttpError(400, 'VALIDATION', message);
 
-export function text(value: unknown, field: string, required = false, max = 2000): string | undefined {
+export function text(
+  value: unknown,
+  field: string,
+  required = false,
+  max = 2000,
+): string | undefined {
   if (value === undefined || value === null || value === '') {
     if (required) throw badRequest(`${field}을(를) 입력해주세요.`);
     return undefined;
@@ -146,6 +169,7 @@ export function list(value: unknown, field: string): string[] {
 export function amount(value: unknown, field: string): number | undefined {
   if (value === undefined || value === null || value === '') return undefined;
   const number = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(number) || number < 0) throw badRequest(`${field}은(는) 0 이상 숫자여야 합니다.`);
+  if (!Number.isFinite(number) || number < 0)
+    throw badRequest(`${field}은(는) 0 이상 숫자여야 합니다.`);
   return number;
 }

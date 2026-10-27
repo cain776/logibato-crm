@@ -10,11 +10,10 @@
 }
 .crm-tabbar > button {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--lb-space-0-5);
   min-width: 0;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--lb-color-text-muted);
@@ -23,9 +22,25 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* 아이콘과 글자를 한 덩어리(둥근 상자)로 두고, 현재 메뉴는 그 상자를 연한 초록으로 채움. 아이콘 선·글자는 초록, 도형 안은 옅게 채움. */
+.crm-tabbar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lb-space-0-5);
+  padding: var(--lb-space-1) var(--lb-space-3);
+  border-radius: var(--lb-radius-lg);
+  transition: background 160ms ease;
+}
 .crm-tabbar > button[aria-current='page'] {
   color: var(--lb-color-primary);
   font-weight: var(--lb-font-weight-semibold);
+}
+.crm-tabbar > button[aria-current='page'] .crm-tabbar-item {
+  background: var(--lb-color-primary-selected);
+}
+.crm-tabbar > button[aria-current='page'] svg {
+  fill: var(--lb-color-primary-border);
 }
 .crm-tabbar > button:focus-visible {
   outline: 2px solid var(--lb-color-primary);
@@ -42,4 +57,9 @@
   padding: 0 var(--lb-space-2);
   border-bottom: 1px solid var(--lb-color-border);
   background: var(--lb-color-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-tabbar-item {
+    transition: none;
+  }
 }

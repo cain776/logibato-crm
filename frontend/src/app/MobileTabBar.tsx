@@ -36,8 +36,10 @@ export function MobileTabBar({
             onNavigate(tab.id === 'settings' ? legacySettingsMenu(undefined, role) : tab.id)
           }
         >
-          <Icon name={tab.icon} size="lg" aria-hidden />
-          {tab.label}
+          <span className="crm-tabbar-item">
+            <Icon name={tab.icon} size="lg" aria-hidden />
+            {tab.label}
+          </span>
         </button>
       ))}
     </nav>

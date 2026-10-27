@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mergeNews, newsUrl, parseNewsItems } from '../src/news.ts';
+import {
+  capMonthly,
+  dropSimilar,
+  mergeNews,
+  newsUrl,
+  parseNewsItems,
+  readPeriod,
+  titleSimilarity,
+} from '../src/news.ts';
 
 const article = (title: string, publishedAt: string, link = `https://news.example.com/${encodeURIComponent(title)}`) => ({
   id: title,
@@ -11,8 +19,9 @@ const article = (title: string, publishedAt: string, link = `https://news.exampl
   link,
 });
 
-test('업체명을 따옴표로 묶어 관련도순 100건을 검색함', () => {
-  const url = new URL(newsUrl('콘스탄트'));
+test('업체명을 따옴표로 묶어 관련도순 100건씩 쪽을 넘겨 검색함', () => {
+  const url = new URL(newsUrl('콘스탄트', 201));
+  assert.equal(url.searchParams.get('start'), '201');
   assert.equal(url.searchParams.get('query'), '"콘스탄트"');
   assert.equal(url.searchParams.get('sort'), 'sim');
   assert.equal(url.searchParams.get('display'), '100');
@@ -59,30 +68,97 @@ test('items가 없는 응답은 기사 없음이 아니라 형식 오류로 거�
   assert.deepEqual(parseNewsItems({ items: [] }), []);
 });
 
-test('저장 기사와 합쳐 30일 지난 기사·같은 링크·같은 제목을 빼고 최신순 5건만 남김', () => {
-  const now = new Date('2026-10-27T00:00:00Z');
+test('저장 기사와 합쳐 같은 링크·같은 제목은 최신 1건만 남기고 기간이 지나도 지우지 않음', () => {
   const merged = mergeNews(
     [
-      article('이전 기사', '2026-10-10T00:00:00Z'),
-      article('지난달 기사', '2026-09-20T00:00:00Z'),
+      article('지난 분기 기사', '2026-07-10T00:00:00Z'),
       article('링크 같은 예전 제목', '2026-10-20T00:00:00Z', 'https://news.example.com/same'),
     ],
     [
       article('새 기사 1', '2026-10-26T00:00:00Z'),
       article('새 기사, 1!', '2026-10-25T00:00:00Z'),
       article('링크 같은 새 제목', '2026-10-24T12:00:00Z', 'https://news.example.com/same'),
-      article('새 기사 2', '2026-10-24T00:00:00Z'),
-      article('새 기사 3', '2026-10-23T00:00:00Z'),
-      article('새 기사 4', '2026-10-22T00:00:00Z'),
     ],
-    now,
   );
   assert.deepEqual(
     merged.map((item) => item.title),
-    ['새 기사 1', '링크 같은 새 제목', '새 기사 2', '새 기사 3', '새 기사 4'],
+    ['새 기사 1', '링크 같은 새 제목', '지난 분기 기사'],
+  );
+});
+
+test('삭제한 기사와 링크·제목이 같은 기사는 기한 없이 다시 넣지 않음', () => {
+  const merged = mergeNews(
+    [article('남는 기사', '2026-10-20T00:00:00Z')],
+    [
+      article('지운 기사', '2026-10-26T00:00:00Z'),
+      article('지운, 기사!', '2026-10-25T00:00:00Z', 'https://news.example.com/other'),
+      article('새 기사', '2026-10-24T00:00:00Z'),
+      article('오래전 지운 기사', '2026-07-03T00:00:00Z'),
+    ],
+    [article('지운 기사', '2026-10-26T00:00:00Z'), article('오래전 지운 기사', '2026-07-03T00:00:00Z')],
   );
   assert.deepEqual(
-    mergeNews([article('이전 기사', '2026-10-10T00:00:00Z')], [], now).map((item) => item.title),
-    ['이전 기사'],
+    merged.map((item) => item.title),
+    ['새 기사', '남는 기사'],
   );
+});
+
+test('제목 유사도는 공백·문장부호를 무시한 글자 두 개 묶음의 겹침 비율임', () => {
+  assert.equal(titleSimilarity('무신사, 오사카 진출', '무신사 오사카 진출!'), 1);
+  assert.ok(
+    titleSimilarity(
+      "아성다이소, 6000억원 투자 '양주허브센터' 착공…2029년 완공",
+      '아성다이소, 6000억원 투자해 양주허브센터 착공… 2029년 완공 목표',
+    ) >= 0.6,
+  );
+  assert.ok(titleSimilarity('메이크샵 AI 쇼핑몰 무료 출시', '무신사 오사카 팝업스토어 개점') < 0.6);
+});
+
+test('제목이 60% 이상 같은 기사는 업체와 관계없이 최신 1건만 남김', () => {
+  const groups = dropSimilar([
+    {
+      id: 'A',
+      articles: [
+        article('뉴스상사 인천 물류센터 신규 개소 채용 확대', '2026-08-05T00:00:00Z'),
+        article('매출 증가', '2026-08-03T00:00:00Z'),
+      ],
+    },
+    {
+      id: 'B',
+      articles: [
+        article('뉴스상사, 인천 물류센터 신규 개소…채용 나서', '2026-08-06T00:00:00Z'),
+        article('전혀 다른 소식', '2026-08-01T00:00:00Z'),
+      ],
+    },
+  ]);
+  assert.deepEqual(
+    groups.map((group) => group.articles.map((item) => item.title)),
+    [['매출 증가'], ['뉴스상사, 인천 물류센터 신규 개소…채용 나서', '전혀 다른 소식']],
+  );
+});
+
+test('업체 기사는 한국 기준 달마다 최신 5건만 남김', () => {
+  const august = [1, 2, 3, 4, 5, 6].map((day) =>
+    article(`8월 기사 ${day}`, `2026-08-0${day}T03:00:00Z`),
+  );
+  // 2026-07-31T16:00Z는 한국 시각 8월 1일 01시라 8월로 셈.
+  const edge = article('경계 기사', '2026-07-31T16:00:00Z');
+  const july = article('7월 기사', '2026-07-20T00:00:00Z');
+  assert.deepEqual(
+    capMonthly([...august, edge, july]).map((item) => item.title),
+    ['8월 기사 6', '8월 기사 5', '8월 기사 4', '8월 기사 3', '8월 기사 2', '7월 기사'],
+  );
+});
+
+test('수집 기간은 없으면 최근 30일이고 순서·오늘 이후·1년 초과는 거절함', () => {
+  const now = new Date('2026-10-27T03:00:00Z');
+  assert.deepEqual(readPeriod({}, now), { from: '2026-09-28', to: '2026-10-27' });
+  assert.deepEqual(readPeriod({ from: '2026-07-01', to: '2026-09-30' }, now), {
+    from: '2026-07-01',
+    to: '2026-09-30',
+  });
+  assert.throws(() => readPeriod({ from: '2026-09-30', to: '2026-07-01' }, now), { status: 400 });
+  assert.throws(() => readPeriod({ from: '2026-10-01', to: '2026-10-28' }, now), { status: 400 });
+  assert.throws(() => readPeriod({ from: '2025-01-01', to: '2026-10-27' }, now), { status: 400 });
+  assert.throws(() => readPeriod({ from: '2026-10-01' }, now), { status: 400 });
 });

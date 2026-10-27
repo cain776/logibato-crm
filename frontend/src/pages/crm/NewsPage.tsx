@@ -3,15 +3,17 @@ import { Button, DataTable, FilterPanel, LoadingPopup, Select, Toast } from '../
 import type { NewsArticle, NewsCollectResult } from '../../entities/crm/model';
 import { useCompanies, useNews, useSave } from '../../entities/crm/queries';
 import { useClientTable } from '../../entities/crm/table';
+import { NewsCollectDialog, type NewsPeriod } from '../../features/news/NewsCollectDialog';
 import { api, errorMessage } from '../../shared/api/client';
 import { koreanDate, koreanDateTime } from '../../shared/lib/files';
-import { newsColumns } from './record-columns';
+import { newsColumns, newsMenu, openArticle } from './record-columns';
 import { ListToolbar, SidePanel, SidePanelState } from './SidePanel';
 import './crm.css';
 
 /**
  * 업체 뉴스(기획 5.9)임. 한 줄이 기사 한 건이며 행을 누르면 오른쪽에 요약·원문 링크를 보여줌.
  * 뉴스 수집은 종료 업체를 뺀 전체 업체를 서버가 한 번에 수집함. 선택 기사는 URL(article)에 둠.
+ * 업체와 관계없는 기사는 지울 수 있으며, 지운 기사는 서버가 제외 목록에 남겨 다시 수집해도 넣지 않음.
  */
 export function NewsPage({
   articleId,
@@ -25,7 +27,16 @@ export function NewsPage({
   const [draft, setDraft] = useState('');
   const [companyId, setCompanyId] = useState('');
   const [notice, setNotice] = useState('');
-  const collect = useSave(() => api<NewsCollectResult>('POST', '/news/collect'));
+  const [choosing, setChoosing] = useState(false);
+  const collect = useSave((period: NewsPeriod) =>
+    api<NewsCollectResult>('POST', '/news/collect', period),
+  );
+  const remove = useSave((row: NewsArticle) =>
+    api(
+      'DELETE',
+      `/news/${encodeURIComponent(row.companyId)}/articles/${encodeURIComponent(row.id)}`,
+    ),
+  );
 
   const companyOptions = useMemo(
     () => [
@@ -50,15 +61,35 @@ export function NewsPage({
   );
   const selected = news.data?.items.find((item) => item.id === articleId);
 
-  function run() {
-    collect.mutate(undefined, {
+  /** 기간 팝업을 닫고 수집함. 처리 중에는 화면을 덮는 팝업을 띄움. */
+  function run(period: NewsPeriod) {
+    setChoosing(false);
+    collect.mutate(period, {
       onSuccess: (result) =>
         setNotice(
-          `${result.collected}/${result.companies}곳을 수집해 기사 ${result.articles}건을 저장했습니다.` +
+          `${result.from}~${result.to} 기간으로 ${result.collected}/${result.companies}곳을 수집해 새 기사 ${result.added}건을 더했습니다.` +
+            (result.removed ? ` 비슷한 제목 등 ${result.removed}건은 정리했습니다.` : '') +
             (result.failed.length
               ? ` 실패: ${result.failed.map((item) => item.name).join(', ')}`
               : ''),
         ),
+      onError: (failure) => setNotice(errorMessage(failure)),
+    });
+  }
+
+  /** 기사 한 건을 지움. 보고 있던 기사를 지우면 오른쪽 카드를 비움. */
+  function destroy(row: NewsArticle) {
+    if (
+      !window.confirm(
+        `'${row.title}' 기사를 삭제할까요? 삭제한 기사는 다시 수집해도 목록에 넣지 않습니다.`,
+      )
+    )
+      return;
+    remove.mutate(row, {
+      onSuccess: () => {
+        if (row.id === articleId) onSelect(undefined);
+        setNotice('기사를 삭제했습니다.');
+      },
       onError: (failure) => setNotice(errorMessage(failure)),
     });
   }
@@ -94,6 +125,7 @@ export function NewsPage({
           activateOnClick
           onRowActivate={(row) => row.id !== articleId && onSelect(row.id)}
           isHighlightedRow={(row) => row.id === articleId}
+          contextMenu={(row) => newsMenu(row, destroy)}
           loading={news.isPending}
           error={news.isError ? errorMessage(news.error) : undefined}
           onRetry={() => void news.refetch()}
@@ -109,7 +141,11 @@ export function NewsPage({
                   최근 수집 {koreanDateTime(news.data.collectedAt)}
                 </span>
               )}
-              <Button variant="primary" disabled={collect.isPending} onClick={run}>
+              <Button
+                variant="primary"
+                disabled={collect.isPending}
+                onClick={() => setChoosing(true)}
+              >
                 {collect.isPending ? '수집 중' : '뉴스 수집'}
               </Button>
             </ListToolbar>
@@ -120,26 +156,33 @@ export function NewsPage({
           article={selected}
           pending={news.isPending}
           failed={news.isError}
+          deleting={remove.isPending}
+          onDelete={destroy}
         />
       </div>
-      {/* 전체 업체 수집은 10초 안팎 걸리므로 화면을 덮어 처리 중임을 알림. */}
+      {choosing && <NewsCollectDialog onClose={() => setChoosing(false)} onSubmit={run} />}
+      {/* 전체 업체 수집은 10초~2분 걸리므로 화면을 덮어 처리 중임을 알림. */}
       {collect.isPending && <LoadingPopup message="뉴스를 수집하고 있습니다." />}
       {notice && <Toast message={notice} onClose={() => setNotice('')} />}
     </div>
   );
 }
 
-/** 고른 기사의 상세 카드임. 제목줄의 자세히 보기와 본문의 원문 링크는 같은 원문을 새 탭으로 엶. */
+/** 고른 기사의 상세 카드임. 제목줄의 삭제는 확인 뒤 지우고, 자세히 보기와 본문의 원문 링크는 같은 원문을 새 탭으로 엶. */
 function ArticlePanel({
   articleId,
   article,
   pending,
   failed,
+  deleting,
+  onDelete,
 }: {
   articleId?: string;
   article?: NewsArticle;
   pending: boolean;
   failed: boolean;
+  deleting: boolean;
+  onDelete: (article: NewsArticle) => void;
 }) {
   const label = '기사 상세';
   if (!articleId)
@@ -168,12 +211,14 @@ function ArticlePanel({
       title={article.companyName}
       heading={article.title}
       actions={
-        <Button
-          variant="primary"
-          onClick={() => window.open(article.link, '_blank', 'noopener,noreferrer')}
-        >
-          자세히 보기
-        </Button>
+        <>
+          <Button variant="danger" disabled={deleting} onClick={() => onDelete(article)}>
+            삭제
+          </Button>
+          <Button variant="primary" onClick={() => openArticle(article)}>
+            자세히 보기
+          </Button>
+        </>
       }
     >
       <div className="crm-news-detail">

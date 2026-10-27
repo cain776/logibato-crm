@@ -17,10 +17,14 @@ export type NewsArticle = {
   link: string;
 };
 
-/** 업체별 수집 뉴스임. id는 업체 ID이며 기사는 최근 30일·최신순 최대 5건임. */
+/** 삭제한 기사임. 지난 기간도 다시 수집할 수 있어 기한 없이 남기며, 같은 링크·같은 제목은 다시 넣지 않음. */
+export type ExcludedArticle = Pick<NewsArticle, 'title' | 'link' | 'publishedAt'>;
+
+/** 업체별 수집 뉴스임. id는 업체 ID이며 기사는 지우기 전까지 쌓고 한국 기준 달마다 최신 5건만 남김. excluded는 삭제한 기사임. */
 export type CompanyNews = Base & {
   collectedAt: string;
   articles: NewsArticle[];
+  excluded?: ExcludedArticle[];
 };
 
 export type Contact = {

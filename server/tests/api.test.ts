@@ -20,25 +20,31 @@ const newsPort = port + 100;
 let newsServer: Server;
 let failAllNews = false;
 const newsQueries: string[] = [];
-const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toUTCString();
+// 기간 수집을 날짜와 무관하게 확인하도록 2026년 8월 고정 기사를 돌려줌. 첫 쪽(start=1)만 결과가 있음.
 function newsItems(query: string) {
-  if (query !== '"뉴스상사"') return [];
-  const items: [string, string, number][] = [
-    ['<b>뉴스상사</b> 물류 확장 발표', 'https://www.hankyung.com/1', 1],
-    ['뉴스상사 물류 확장 발표', 'https://www.mk.co.kr/2', 2],
-    ['신규 센터 개소 &amp; 채용', 'https://biz.chosun.com/3', 3],
-    ['해외 진출', 'https://www.yna.co.kr/4', 4],
-    ['매출 증가', 'https://www.mt.co.kr/5', 5],
-    ['투자 유치', 'https://www.edaily.co.kr/6', 6],
-    ['대표 인터뷰', 'https://www.sedaily.com/7', 7],
-    ['오래된 기사', 'https://www.hani.co.kr/8', 40],
-  ];
-  return items.map(([title, link, days]) => ({
+  const items: Record<string, [string, string, string][]> = {
+    '"뉴스상사"': [
+      ['해외 진출', 'https://www.yna.co.kr/4', '2026-08-08T03:00:00Z'],
+      ['<b>뉴스상사</b> 물류 확장 발표', 'https://www.hankyung.com/1', '2026-08-07T03:00:00Z'],
+      ['뉴스상사 물류 확장 발표', 'https://www.mk.co.kr/2', '2026-08-06T03:00:00Z'],
+      ['뉴스상사, 인천 물류센터 신규 개소…채용 확대', 'https://biz.chosun.com/3', '2026-08-05T03:00:00Z'],
+      ['뉴스상사 인천 물류센터 신규 개소 채용 나서', 'https://www.news1.kr/9', '2026-08-04T03:00:00Z'],
+      ['매출 증가', 'https://www.mt.co.kr/5', '2026-08-03T03:00:00Z'],
+      ['투자 유치', 'https://www.edaily.co.kr/6', '2026-08-02T03:00:00Z'],
+      ['대표 인터뷰', 'https://www.sedaily.com/7', '2026-08-01T03:00:00Z'],
+      ['기간 밖 기사', 'https://www.hani.co.kr/8', '2026-07-15T03:00:00Z'],
+    ],
+    // 다른 업체의 같은 소식(제목 60% 이상 같음)이지만 더 늦게 나온 기사라 지워져야 함.
+    '"비슷뉴스상사"': [
+      ['뉴스상사 물류 확장 발표 소식', 'https://www.etnews.com/10', '2026-08-07T01:00:00Z'],
+    ],
+  };
+  return (items[query] ?? []).map(([title, link, publishedAt]) => ({
     title,
     originallink: link,
     link: `https://n.news.naver.com${new URL(link).pathname}`,
     description: `${title} 요약`,
-    pubDate: daysAgo(days),
+    pubDate: new Date(publishedAt).toUTCString(),
   }));
 }
 
@@ -57,13 +63,15 @@ async function call<T = any>(
 
 before(async () => {
   newsServer = createServer((request, response) => {
-    const query = new URL(request.url ?? '/', 'http://localhost').searchParams.get('query') ?? '';
+    const params = new URL(request.url ?? '/', 'http://localhost').searchParams;
+    const query = params.get('query') ?? '';
     newsQueries.push(query);
     if (request.headers['x-ncp-apigw-api-key-id'] !== 'test-key-id')
       return void response.writeHead(401).end();
     if (failAllNews || query === '"실패뉴스상사"') return void response.writeHead(500).end();
     response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-    response.end(JSON.stringify({ total: 8, items: newsItems(query) }));
+    const items = params.get('start') === '1' ? newsItems(query) : [];
+    response.end(JSON.stringify({ total: items.length, items }));
   });
   await new Promise<void>((resolve) => newsServer.listen(newsPort, '127.0.0.1', resolve));
   dataDir = await mkdtemp(path.join(tmpdir(), 'crm-api-'));
@@ -853,42 +861,67 @@ test('연결 자료가 있는 안건은 삭제하지 않고 안건과 자료를 
   );
 });
 
-test('업체 뉴스는 종료 업체를 뺀 전체를 수집해 최근 30일·중복 제외 5건을 저장하고 실패 업체를 알림', async () => {
+test('업체 뉴스는 기간을 정해 종료 업체를 뺀 전체를 수집하고 유사 제목·달별 5건·삭제 기사를 정리함', async () => {
   const create = (name: string, status = 'active') =>
     call('POST', '/api/companies', { name, category: '화주', status, ownerId: 'US-01' });
   const company = await create('뉴스상사');
+  const similar = await create('비슷뉴스상사');
   await create('실패뉴스상사');
   await create('종료뉴스상사', 'closed');
   newsQueries.length = 0;
+  const august = { from: '2026-08-01', to: '2026-08-31' };
 
-  const collected = await call('POST', '/api/news/collect');
+  assert.equal((await call('POST', '/api/news/collect', { from: '2026-08-31', to: '2026-08-01' })).status, 400);
+  const collected = await call('POST', '/api/news/collect', august);
   assert.equal(collected.status, 201);
+  assert.equal(collected.body.from, '2026-08-01');
   assert.deepEqual(collected.body.failed.map((item: any) => item.name), ['실패뉴스상사']);
   assert.equal(collected.body.collected, collected.body.companies - 1);
   assert.equal(newsQueries.includes('"종료뉴스상사"'), false);
 
+  // 같은 제목·60% 이상 같은 제목은 최신 1건, 기간 밖 제외, 8월은 최신 5건까지임.
   const listed = (await call('GET', '/api/news')).body;
+  const titlesOf = (items: any[], id: string) =>
+    items.filter((item: any) => item.companyId === id).map((item: any) => item.title);
+  assert.deepEqual(titlesOf(listed.items, company.body.id), [
+    '해외 진출',
+    '뉴스상사 물류 확장 발표',
+    '뉴스상사, 인천 물류센터 신규 개소…채용 확대',
+    '매출 증가',
+    '투자 유치',
+  ]);
+  assert.deepEqual(titlesOf(listed.items, similar.body.id), []);
   const own = listed.items.filter((item: any) => item.companyId === company.body.id);
-  assert.deepEqual(
-    own.map((item: any) => [item.title, item.source, item.companyName]),
-    [
-      ['뉴스상사 물류 확장 발표', 'hankyung.com', '뉴스상사'],
-      ['신규 센터 개소 & 채용', 'biz.chosun.com', '뉴스상사'],
-      ['해외 진출', 'yna.co.kr', '뉴스상사'],
-      ['매출 증가', 'mt.co.kr', '뉴스상사'],
-      ['투자 유치', 'edaily.co.kr', '뉴스상사'],
-    ],
-  );
-  assert.equal(own[0].summary, '뉴스상사 물류 확장 발표 요약');
-  assert.equal(own[0].link, 'https://www.hankyung.com/1');
+  assert.equal(own[1].source, 'hankyung.com');
+  assert.equal(own[1].summary, '뉴스상사 물류 확장 발표 요약');
   assert.ok(listed.collectedAt);
 
-  // 전체 실패는 502이며 저장된 기사·수집 일시는 그대로 둠.
+  // 기간 없는 수집은 최근 30일이며, 지난 8월 기사는 지우지 않고 그대로 둠.
+  assert.equal((await call('POST', '/api/news/collect')).status, 201);
+  const titles = async () => titlesOf((await call('GET', '/api/news')).body.items, company.body.id);
+  assert.deepEqual(await titles(), titlesOf(listed.items, company.body.id));
+
+  // 전체 실패는 502이며 저장된 기사는 그대로 둠.
   failAllNews = true;
-  const failed = await call('POST', '/api/news/collect');
+  const failed = await call('POST', '/api/news/collect', august);
   failAllNews = false;
   assert.equal(failed.status, 502);
-  assert.equal((await call('GET', '/api/news')).body.collectedAt, listed.collectedAt);
+  assert.equal((await titles()).length, 5);
+
+  // 기사 한 건을 지우면 목록에서 빠지고 다시 수집해도 돌아오지 않음. 없는 기사는 404임.
+  const route = `/api/news/${company.body.id}/articles/${own[3].id}`;
+  const removed = await call('DELETE', route);
+  assert.equal(removed.status, 200);
+  assert.equal(removed.body.title, '매출 증가');
+  assert.equal((await call('DELETE', route)).status, 404);
+  assert.equal((await call('POST', '/api/news/collect', august)).status, 201);
+  assert.deepEqual(await titles(), [
+    '해외 진출',
+    '뉴스상사 물류 확장 발표',
+    '뉴스상사, 인천 물류센터 신규 개소…채용 확대',
+    '투자 유치',
+    '대표 인터뷰',
+  ]);
 
   // 업체를 지우면 그 업체의 뉴스도 지움.
   const current = (await call('GET', `/api/companies/${company.body.id}`)).body.company;

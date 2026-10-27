@@ -175,6 +175,22 @@ export function newsColumns() {
   ];
 }
 
+/** 기사 원문을 새 탭으로 엶. */
+export function openArticle(row: NewsArticle) {
+  window.open(row.link, '_blank', 'noopener,noreferrer');
+}
+
+/** 업체 뉴스 행의 오른쪽 클릭 메뉴임. 삭제는 호출부가 확인 창을 띄운 뒤 처리함. */
+export function newsMenu(
+  row: NewsArticle,
+  onDelete: (row: NewsArticle) => void,
+): ContextMenuItem[] {
+  return [
+    { id: 'open', label: '원문 열기', onSelect: () => openArticle(row) },
+    { id: 'delete', label: '삭제', tone: 'danger', onSelect: () => onDelete(row) },
+  ];
+}
+
 /** 파일은 서버에서 내려받고 링크는 새 창으로 엶. */
 export function openDocument(row: DocumentView) {
   if (row.storage === 'link' && row.url) window.open(row.url, '_blank', 'noopener');

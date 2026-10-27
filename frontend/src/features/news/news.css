@@ -1,0 +1,18 @@
+/* ── 업체 뉴스 수집 기간 팝업 ─────────────────────────── */
+/* 글자: 안내 문구 body(13). */
+.crm-news-collect {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+}
+.crm-news-collect-guide {
+  margin: 0;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-body);
+}
+.crm-news-collect-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-2);
+}

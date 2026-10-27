@@ -98,10 +98,14 @@ export type NewsArticle = {
   publishedAt: string;
   link: string;
 };
+/** 뉴스 수집 결과임. added는 새로 넣은 기사, removed는 유사 제목·달별 5건 정리로 빠진 기존 기사 수임. */
 export type NewsCollectResult = {
+  from: string;
+  to: string;
   companies: number;
   collected: number;
-  articles: number;
+  added: number;
+  removed: number;
   failed: { name: string; message: string }[];
 };
 

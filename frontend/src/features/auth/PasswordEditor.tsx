@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Card, CardHeader, InlineMessage, TextInput } from '../../design-system';
 import { api, errorMessage, getSession, setSession, useSession } from '../../shared/api/client';
+import { useMobile } from '../../shared/lib/media';
 import './auth.css';
 
 export function PasswordEditor({ onNotice }: { onNotice: (message: string) => void }) {
@@ -10,6 +11,9 @@ export function PasswordEditor({ onNotice }: { onNotice: (message: string) => vo
   const [confirm, setConfirm] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  // 휴대폰은 공통 입력칸이 항목명을 숨기므로 칸 안에 회색 안내 문구로 보여줌.
+  const mobile = useMobile();
+  const hint = (text: string) => (mobile ? text : undefined);
   const user = session?.user;
   if (!user) return null;
 
@@ -68,6 +72,7 @@ export function PasswordEditor({ onNotice }: { onNotice: (message: string) => vo
             label="현재 비밀번호"
             type="password"
             showLabel
+            placeholder={hint('현재 비밀번호')}
             required
             autoComplete="current-password"
             maxLength={256}
@@ -79,6 +84,7 @@ export function PasswordEditor({ onNotice }: { onNotice: (message: string) => vo
             label="새 비밀번호"
             type="password"
             showLabel
+            placeholder={hint('새 비밀번호')}
             required
             autoComplete="new-password"
             maxLength={256}
@@ -90,6 +96,7 @@ export function PasswordEditor({ onNotice }: { onNotice: (message: string) => vo
             label="새 비밀번호 확인"
             type="password"
             showLabel
+            placeholder={hint('새 비밀번호 확인')}
             required
             autoComplete="new-password"
             maxLength={256}

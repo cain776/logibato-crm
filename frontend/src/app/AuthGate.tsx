@@ -1,6 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, InlineMessage, LoadingPopup } from '../design-system';
+import { SessionExpiredDialog } from '../features/auth/SessionExpiredDialog';
 import { LoginPage } from '../pages/auth/LoginPage';
 import {
   api,
@@ -11,7 +20,7 @@ import {
   type Session,
 } from '../shared/api/client';
 
-/** 로그인 확인이 끝나기 전 업무 화면을 마운트하지 않음. */
+/** 로그인 확인이 끝나기 전 업무 화면을 마운트하지 않음. 로그인이 끊기면(expired) 화면을 둔 채 다시 로그인 창을 띄움. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const client = useQueryClient();
   const session = useSession();
@@ -75,5 +84,26 @@ export function AuthGate({ children }: { children: ReactNode }) {
         }}
       />
     );
-  return children;
+  // 로그인이 끊기면 업무 화면을 그대로 두고 다시 로그인 창을 띄움. 다른 계정으로 로그인하면 계정 키가 바뀌어 화면을 새로 시작함.
+  return (
+    <>
+      <Fragment key={session.user.id}>{children}</Fragment>
+      {session.expired && (
+        <SessionExpiredDialog
+          user={session.user}
+          onAuthenticated={(next) => {
+            setSession(next);
+            void client.invalidateQueries({ queryKey: ['crm'] });
+          }}
+          onGiveUp={() =>
+            setSession({
+              user: null,
+              setupRequired: session.setupRequired,
+              notice: '로그인이 끊겨 로그인 화면으로 돌아왔습니다.',
+            })
+          }
+        />
+      )}
+    </>
+  );
 }

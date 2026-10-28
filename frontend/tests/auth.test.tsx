@@ -150,26 +150,86 @@ test('세션 조회 실패를 로그아웃으로 바꾸지 않고 재시도할 �
   expect(await screen.findByText('보호된 CRM 자료')).toBeInTheDocument();
 });
 
-test('업무 API가 401이면 이전 업무 캐시를 지우고 로그인 화면으로 전환함', async () => {
+test('업무 API가 401이면 화면을 그대로 두고 다시 로그인 창을 띄우며, 같은 계정으로 로그인하면 멈춘 요청을 다시 보냄', async () => {
   const user = userEvent.setup();
-  fetchMock.mockImplementation(async (path) =>
-    path === '/api/auth/session'
-      ? json(signedIn)
-      : json({ code: 'UNAUTHORIZED', message: '로그인이 필요합니다.' }, 401),
-  );
+  let loggedIn = false;
+  fetchMock.mockImplementation(async (path) => {
+    if (path === '/api/auth/session') return json(signedIn);
+    if (path === '/api/auth/login') {
+      loggedIn = true;
+      return json({ ...signedIn, csrfToken: 'csrf-relogin-token' });
+    }
+    return loggedIn
+      ? json({ ok: true })
+      : json({ code: 'UNAUTHENTICATED', message: '로그인이 필요합니다.' }, 401);
+  });
+  let saved: unknown;
   const client = show(
     <AuthGate>
-      <button onClick={() => void api('GET', '/companies').catch(() => undefined)}>
-        보호된 업무 조회
+      <button
+        onClick={() =>
+          void api('PUT', '/companies/CO-1', { memo: '입력 중' }).then((value) => {
+            saved = value;
+          })
+        }
+      >
+        보호된 업무 저장
       </button>
     </AuthGate>,
   );
 
+  await screen.findByRole('button', { name: '보호된 업무 저장' });
+  client.setQueryData(['crm', 'companies'], { items: [{ id: 'CO-PRIVATE' }] });
+  await user.click(screen.getByRole('button', { name: '보호된 업무 저장' }));
+
+  // 업무 화면과 자료는 그대로 두고 다시 로그인 창을 띄움. 아이디는 끊긴 계정으로 채움.
+  expect(await screen.findByRole('dialog', { name: '다시 로그인' })).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: '보호된 업무 저장', hidden: true }),
+  ).toBeInTheDocument();
+  expect(client.getQueryData(['crm', 'companies'])).toEqual({ items: [{ id: 'CO-PRIVATE' }] });
+  expect(screen.getByRole('textbox', { name: '아이디' })).toHaveValue('tester');
+
+  await user.type(screen.getByLabelText('비밀번호'), 'correct-password-123!');
+  await user.click(screen.getByRole('button', { name: /^로그인$/ }));
+
+  await waitFor(() => expect(saved).toEqual({ ok: true }));
+  expect(screen.queryByRole('dialog', { name: '다시 로그인' })).not.toBeInTheDocument();
+  const retried = fetchMock.mock.calls.filter(([path]) => path === '/api/companies/CO-1');
+  expect(retried).toHaveLength(2);
+  expect(new Headers(retried[1][1]?.headers).get('x-csrf-token')).toBe('csrf-relogin-token');
+});
+
+test('다시 로그인 창에서 로그인 화면으로 가면 기다리던 요청은 실패하고 업무 캐시를 지움', async () => {
+  const user = userEvent.setup();
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  fetchMock.mockImplementation(async (path) =>
+    path === '/api/auth/session'
+      ? json(signedIn)
+      : json({ code: 'UNAUTHENTICATED', message: '로그인이 필요합니다.' }, 401),
+  );
+  let failure: unknown;
+  const client = show(
+    <AuthGate>
+      <button
+        onClick={() =>
+          void api('GET', '/companies').catch((error: unknown) => {
+            failure = error;
+          })
+        }
+      >
+        보호된 업무 조회
+      </button>
+    </AuthGate>,
+  );
   await screen.findByRole('button', { name: '보호된 업무 조회' });
   client.setQueryData(['crm', 'companies'], { items: [{ id: 'CO-PRIVATE' }] });
   await user.click(screen.getByRole('button', { name: '보호된 업무 조회' }));
+  await screen.findByRole('dialog', { name: '다시 로그인' });
+  await user.click(screen.getByRole('button', { name: '로그인 화면으로' }));
 
-  expect(await screen.findByRole('textbox', { name: '아이디' })).toBeInTheDocument();
+  await waitFor(() => expect(failure).toMatchObject({ status: 401 }));
+  expect(await screen.findByRole('heading', { name: '로지바토 CRM' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: '보호된 업무 조회' })).not.toBeInTheDocument();
   expect(client.getQueryData(['crm', 'companies'])).toBeUndefined();
 });

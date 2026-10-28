@@ -38,23 +38,6 @@
   margin: 0;
   color: var(--lb-color-text-muted);
 }
-.crm-auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lb-space-4);
-}
-.crm-auth-remember-row {
-  display: flex;
-  align-items: center;
-  gap: var(--lb-space-1-5);
-}
-.crm-auth-remember {
-  display: flex;
-  align-items: center;
-  gap: var(--lb-space-2);
-  color: var(--lb-color-text-secondary);
-  cursor: pointer;
-}
 
 /* 휴대폰 로그인: 입력·버튼 44px, 카드 안쪽 20px·16px, 저장 체크는 44px 줄에 18px 상자임. */
 @media (max-width: 600px) {
@@ -63,13 +46,5 @@
   }
   .crm-auth-page .crm-card-body {
     padding: var(--lb-space-5) var(--lb-space-4);
-  }
-  .crm-auth-remember {
-    min-height: var(--lb-control-height);
-  }
-  .crm-auth-remember input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
   }
 }

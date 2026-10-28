@@ -17,6 +17,11 @@ export type Session = {
   setupRequired: boolean;
   /** 화면 전환 안내임. 서버에 보내지 않음. */
   notice?: string;
+  /**
+   * 로그인이 끊김(401)임. 업무 화면은 그대로 두고 다시 로그인 창을 띄우며, 그동안의 요청은 기다렸다가
+   * 같은 계정으로 다시 로그인하면 다시 보냄.
+   */
+  expired?: boolean;
 };
 
 /** 인증 cookie는 브라우저가 관리하고 화면에는 사용자·CSRF 정보만 유지함. */
@@ -26,10 +31,22 @@ let sessionGeneration = 0;
 const listeners = new Set<() => void>();
 const unauthorizedListeners = new Set<() => void>();
 export const getSession = () => session;
+// 로그인이 끊긴 동안 다시 로그인을 기다리는 요청들임. 같은 계정으로 다시 로그인하면 true로 풀림.
+const loginWaiters: ((sameUser: boolean) => void)[] = [];
 export function setSession(next: Session | undefined) {
   sessionGeneration += 1;
+  const previous = session;
   session = next;
+  if (previous?.expired && !next?.expired) {
+    const sameUser = !!next?.user && next.user.id === previous.user?.id;
+    loginWaiters.splice(0).forEach((resolve) => resolve(sameUser));
+  }
   listeners.forEach((listener) => listener());
+}
+const waitForLogin = () => new Promise<boolean>((resolve) => loginWaiters.push(resolve));
+/** 로그인이 끊겼다고 표시함(사용자 정보는 둬서 업무 화면이 그대로 남게 함). */
+function expireSession() {
+  if (session?.user && !session.expired) setSession({ ...session, expired: true });
 }
 export function useSession() {
   return useSyncExternalStore((listener) => {
@@ -105,7 +122,9 @@ async function refreshCsrf(): Promise<boolean> {
     setSession({ ...session, user: next.user, csrfToken: next.csrfToken, setupRequired: false });
     return true;
   }
-  if (next) {
+  // 다른 탭에서 로그아웃만 했으면 이 탭도 다시 로그인을 기다림. 다른 계정으로 바뀌었으면 로그인 화면으로 보냄.
+  if (next && !next.user) expireSession();
+  else if (next) {
     unauthorizedListeners.forEach((listener) => listener());
     setSession({ user: null, setupRequired: next.setupRequired ?? false });
   }
@@ -116,7 +135,7 @@ export async function api<T>(
   method: string,
   path: string,
   body?: unknown,
-  retryCsrf = true,
+  retry = true,
 ): Promise<T> {
   const requestGeneration = sessionGeneration;
   let response: Response;
@@ -137,12 +156,21 @@ export async function api<T>(
       'CRM 서버에 연결하지 못했습니다. 서버 실행 상태를 확인해주세요.',
     );
   }
-  if (response.status === 403 && retryCsrf && csrfHeaders(method, path)['X-CSRF-Token']) {
+  if (response.status === 403 && retry && csrfHeaders(method, path)['X-CSRF-Token']) {
     const code = (await response
       .clone()
       .json()
       .catch(() => undefined)) as { code?: string } | undefined;
-    if (code?.code === 'CSRF' && (await refreshCsrf())) return api<T>(method, path, body, false);
+    if (code?.code === 'CSRF') {
+      if (await refreshCsrf()) return api<T>(method, path, body, false);
+      if (session?.expired && (await waitForLogin())) return api<T>(method, path, body, false);
+    }
+  }
+  // 로그인이 끊기면(401) 화면을 내리지 않고 다시 로그인을 기다렸다가, 같은 계정이면 이 요청을 다시 보냄.
+  if (response.status === 401 && retry && !path.startsWith('/auth/')) {
+    if (requestGeneration === sessionGeneration) expireSession();
+    // 새 로그인 뒤 도착한 예전 세션의 늦은 401은 기다리지 않고 그대로 실패시킴(새 로그인을 건드리지 않음).
+    if (session?.expired && (await waitForLogin())) return api<T>(method, path, body, false);
   }
   return parse<T>(response, path, requestGeneration);
 }

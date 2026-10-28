@@ -27,8 +27,16 @@ function newsItems(query: string) {
       ['해외 진출', 'https://www.yna.co.kr/4', '2026-08-08T03:00:00Z'],
       ['<b>뉴스상사</b> 물류 확장 발표', 'https://www.hankyung.com/1', '2026-08-07T03:00:00Z'],
       ['뉴스상사 물류 확장 발표', 'https://www.mk.co.kr/2', '2026-08-06T03:00:00Z'],
-      ['뉴스상사, 인천 물류센터 신규 개소…채용 확대', 'https://biz.chosun.com/3', '2026-08-05T03:00:00Z'],
-      ['뉴스상사 인천 물류센터 신규 개소 채용 나서', 'https://www.news1.kr/9', '2026-08-04T03:00:00Z'],
+      [
+        '뉴스상사, 인천 물류센터 신규 개소…채용 확대',
+        'https://biz.chosun.com/3',
+        '2026-08-05T03:00:00Z',
+      ],
+      [
+        '뉴스상사 인천 물류센터 신규 개소 채용 나서',
+        'https://www.news1.kr/9',
+        '2026-08-04T03:00:00Z',
+      ],
       ['매출 증가', 'https://www.mt.co.kr/5', '2026-08-03T03:00:00Z'],
       ['투자 유치', 'https://www.edaily.co.kr/6', '2026-08-02T03:00:00Z'],
       ['대표 인터뷰', 'https://www.sedaily.com/7', '2026-08-01T03:00:00Z'],
@@ -953,11 +961,17 @@ test('업체 뉴스는 기간을 정해 종료 업체를 뺀 전체를 수집하
   newsQueries.length = 0;
   const august = { from: '2026-08-01', to: '2026-08-31' };
 
-  assert.equal((await call('POST', '/api/news/collect', { from: '2026-08-31', to: '2026-08-01' })).status, 400);
+  assert.equal(
+    (await call('POST', '/api/news/collect', { from: '2026-08-31', to: '2026-08-01' })).status,
+    400,
+  );
   const collected = await call('POST', '/api/news/collect', august);
   assert.equal(collected.status, 201);
   assert.equal(collected.body.from, '2026-08-01');
-  assert.deepEqual(collected.body.failed.map((item: any) => item.name), ['실패뉴스상사']);
+  assert.deepEqual(
+    collected.body.failed.map((item: any) => item.name),
+    ['실패뉴스상사'],
+  );
   assert.equal(collected.body.collected, collected.body.companies - 1);
   assert.equal(newsQueries.includes('"종료뉴스상사"'), false);
 
@@ -1013,7 +1027,10 @@ test('업체 뉴스는 기간을 정해 종료 업체를 뺀 전체를 수집하
     200,
   );
   const after = (await call('GET', '/api/news')).body.items;
-  assert.equal(after.some((item: any) => item.companyId === company.body.id), false);
+  assert.equal(
+    after.some((item: any) => item.companyId === company.body.id),
+    false,
+  );
 });
 
 test('주소를 우편번호·기본주소·상세주소로 나눠 저장함', async () => {
@@ -1243,9 +1260,14 @@ test('견적은 버전을 쌓고, 계약을 처음 넣으면 기본 인계 항�
     updatedAt: checked.body.updatedAt,
   });
   assert.equal(refused.status, 409);
-  assert.equal((await call('DELETE', `/api/companies/${company.body.id}`, {
-    updatedAt: company.body.updatedAt,
-  })).status, 409);
+  assert.equal(
+    (
+      await call('DELETE', `/api/companies/${company.body.id}`, {
+        updatedAt: company.body.updatedAt,
+      })
+    ).status,
+    409,
+  );
   const draft = await call('POST', '/api/quotes', { ...header });
   assert.equal(
     (await call('DELETE', `/api/quotes/${draft.body.id}`, { updatedAt: draft.body.updatedAt }))
@@ -1271,7 +1293,10 @@ test('분기 수주 건수 목표는 처음 저장하면 만들고 이후 수정
   assert.equal(updated.body.wonCount, 15);
   const list = await call('GET', '/api/targets');
   assert.deepEqual(
-    list.body.items.map((item: { quarter: string; wonCount: number }) => [item.quarter, item.wonCount]),
+    list.body.items.map((item: { quarter: string; wonCount: number }) => [
+      item.quarter,
+      item.wonCount,
+    ]),
     [['2026-Q4', 15]],
   );
 });
@@ -1293,7 +1318,10 @@ test('활동 수정에서 시작일·종료일(해결일)을 보내지 않으면
     })
   ).body;
   const { startedAt: _s, resolvedAt: _r, ...rest } = created;
-  const edited = await call('PUT', `/api/cases/${created.id}`, { ...rest, title: '계약 검토 완료' });
+  const edited = await call('PUT', `/api/cases/${created.id}`, {
+    ...rest,
+    title: '계약 검토 완료',
+  });
   assert.equal(edited.status, 200);
   assert.deepEqual(
     [edited.body.title, edited.body.startedAt, edited.body.resolvedAt],
@@ -1306,4 +1334,48 @@ test('활동 수정에서 시작일·종료일(해결일)을 보내지 않으면
     updatedAt: edited.body.updatedAt,
   });
   assert.equal(early.status, 400);
+});
+
+test('주간 보고 가져오기는 모든 행을 먼저 검사해 실패하면 새 업체·활동을 남기지 않음', async () => {
+  const company = await call('POST', '/api/companies', {
+    name: '가져오기검사상사',
+    category: '화주',
+    ownerId: 'US-01',
+  });
+  const other = await call('POST', '/api/companies', {
+    name: '다른검사상사',
+    category: '화주',
+    ownerId: 'US-01',
+  });
+  const otherCase = (
+    await call('POST', '/api/cases', {
+      companyId: other.body.id,
+      title: '남의 활동',
+      ownerId: 'US-01',
+    })
+  ).body;
+  const before = (await call('GET', '/api/cases')).body.items.length;
+  const send = (rows: object[]) =>
+    call('POST', '/api/weekly/import', { thisWeek: '2026-W44', rawText: 'x', rows });
+  const fresh = {
+    section: 'thisWeek',
+    name: '새로운검사상사',
+    summary: '첫 미팅',
+    newCompanyCategory: '화주',
+  };
+  const empty = await send([
+    fresh,
+    { section: 'thisWeek', name: '가져오기검사상사', summary: ' ', companyId: company.body.id },
+  ]);
+  assert.equal(empty.status, 400);
+  assert.match(empty.body.message, /2번째 행/);
+  const wrongCase = await send([
+    fresh,
+    { summary: '회신', companyId: company.body.id, caseId: otherCase.id },
+  ]);
+  assert.equal(wrongCase.status, 400);
+  assert.equal((await send([{ ...fresh, newCompanyCategory: 3 }])).status, 400);
+  const names = (await call('GET', '/api/companies')).body.items.map((item: any) => item.name);
+  assert.equal(names.includes('새로운검사상사'), false);
+  assert.equal((await call('GET', '/api/cases')).body.items.length, before);
 });

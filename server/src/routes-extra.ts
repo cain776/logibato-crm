@@ -36,21 +36,45 @@ type ImportRow = {
   caseId?: string;
 };
 
-/** 미리보기에서 확정한 행을 저장함. 새 업체 → 안건 → 보고서 → 보고 줄 순서임. */
+/**
+ * 가져올 행을 저장 전에 모두 검사함. 저장은 여러 파일에 나눠 하므로, 중간에 실패해 새 업체·빈 활동만 남지 않게
+ * 내용·유형·업체·연결 활동(같은 업체의 활동인지)을 여기서 먼저 확인함.
+ */
+async function importRows(value: unknown) {
+  if (!Array.isArray(value)) throw badRequest('가져올 행이 없습니다.');
+  const picked = (value as ImportRow[]).filter((row) => row?.include !== false);
+  if (!picked.length) throw badRequest('가져올 행을 하나 이상 선택해주세요.');
+  const allCases = await cases.all();
+  return picked.map((row, index) => {
+    const label = `${index + 1}번째 행(${typeof row.name === 'string' ? row.name : ''})`;
+    const companyId = text(row.companyId, `${label}의 업체`, false, 50);
+    const newCompanyCategory = companyId
+      ? undefined
+      : text(row.newCompanyCategory, `${label}의 신규 업체 분류`, false, 50);
+    if (!companyId && !newCompanyCategory)
+      throw badRequest(`${label}의 업체를 선택하거나 신규 등록을 지정해주세요.`);
+    const caseId = text(row.caseId, `${label}의 활동`, false, 50);
+    if (caseId && allCases.find((item) => item.id === caseId)?.companyId !== companyId)
+      throw badRequest(`${label}에서 선택한 활동이 업체에 속하지 않습니다.`);
+    return {
+      section: (row.section === 'lastWeek' ? 'lastWeek' : 'thisWeek') as Section,
+      name: text(row.name, `${label}의 업체명`, !companyId, 100),
+      summary: text(row.summary, `${label}의 내용`, true, 2000)!,
+      type: text(row.type, `${label}의 유형`, false, 50) ?? '메모',
+      companyId,
+      newCompanyCategory,
+      caseId,
+    };
+  });
+}
+
+/** 미리보기에서 확정한 행을 저장함. 모든 행을 먼저 검사한 뒤 새 업체 → 활동 → 보고서 → 보고 줄 순서로 저장함. */
 async function importReport(body: Body, user: string) {
   const thisWeek = validWeek(body.thisWeek, '이번 주차');
   const lastWeek = shiftWeek(thisWeek, -1);
   const rawText = text(body.rawText, '원문', true, 100_000)!;
   const department = text(body.department, '부서', false, 50) ?? 'Sales';
-  if (!Array.isArray(body.rows)) throw badRequest('가져올 행이 없습니다.');
-  const rows = (body.rows as ImportRow[]).filter((row) => row.include !== false);
-  if (!rows.length) throw badRequest('가져올 행을 하나 이상 선택해주세요.');
-  rows.forEach((row, index) => {
-    if (!row.companyId && !row.newCompanyCategory)
-      throw badRequest(
-        `${index + 1}번째 행(${row.name ?? ''})의 업체를 선택하거나 신규 등록을 지정해주세요.`,
-      );
-  });
+  const rows = await importRows(body.rows);
 
   const created = await companies.transact((draft) => {
     const byName = new Map<string, string>();
@@ -59,7 +83,7 @@ async function importReport(body: Body, user: string) {
         draft.find(row.companyId);
         continue;
       }
-      const name = text(row.name, '업체명', true, 100)!;
+      const name = row.name!;
       const key = normalizeName(name);
       const existing =
         byName.get(key) ??
@@ -101,7 +125,7 @@ async function importReport(body: Body, user: string) {
         draft.insert(
           {
             companyId: row.companyId!,
-            title: names.get(row.companyId!) ?? row.name ?? '새 안건',
+            title: names.get(row.companyId!) ?? row.name ?? '새 활동',
             status: 'open',
             // 시작일은 이 보고에서 처음 나온 주(지난주 줄이면 지난주 월요일)임.
             startedAt: weekMonday(row.section === 'lastWeek' ? lastWeek : thisWeek),
@@ -115,20 +139,17 @@ async function importReport(body: Body, user: string) {
   const report = await weeklyReports.transact((draft) =>
     draft.insert({ week: thisWeek, department, rawText, activityIds: [], status: 'draft' }, user),
   );
-  const inputs: ActivityInput[] = rows.map((row) => {
-    const section = row.section === 'lastWeek' ? 'lastWeek' : 'thisWeek';
-    return {
-      ...activityInput({
-        companyId: row.companyId,
-        caseId: row.caseId,
-        occurredAt: weekMonday(section === 'lastWeek' ? lastWeek : thisWeek),
-        type: row.type || '메모',
-        summary: row.summary,
-      }),
-      section,
-      sourceReportId: report.id,
-    };
-  });
+  const inputs: ActivityInput[] = rows.map((row) => ({
+    ...activityInput({
+      companyId: row.companyId,
+      caseId: row.caseId,
+      occurredAt: weekMonday(row.section === 'lastWeek' ? lastWeek : thisWeek),
+      type: row.type,
+      summary: row.summary,
+    }),
+    section: row.section,
+    sourceReportId: report.id,
+  }));
   const saved = await recordActivities(inputs, user);
   await weeklyReports.transact((draft) =>
     draft.update(report.id, { activityIds: saved.map((item) => item.id) }),

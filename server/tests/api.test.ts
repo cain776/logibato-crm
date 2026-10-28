@@ -1115,6 +1115,35 @@ test('잘못된 입력은 400과 문구를 돌려줌', async () => {
   });
   assert.equal(response.status, 400);
   assert.equal(response.body.code, 'VALIDATION');
+  // 형식만 맞고 달력에 없는 날짜는 거절함.
+  const company = (
+    await call('POST', '/api/companies', {
+      name: '입력검사상사',
+      category: '화주',
+      ownerId: 'US-01',
+    })
+  ).body;
+  const base = { companyId: company.id, title: '검사', ownerId: 'US-01' };
+  for (const startedAt of ['2026-02-30', '2026-13-01', '2026-00-10'])
+    assert.equal((await call('POST', '/api/cases', { ...base, startedAt })).status, 400);
+  assert.equal(
+    (await call('POST', '/api/cases', { ...base, startedAt: '2028-02-29' })).status,
+    201,
+  );
+  // 금액·확률은 숫자나 숫자 글자만 받음. 참·거짓은 거절하고 공백은 빈 값으로 봄.
+  const line = (probability: unknown, updatedAt: string) =>
+    call('POST', `/api/companies/${company.id}/pipelines`, {
+      business: 'Express',
+      service: 'KR-JP',
+      probability,
+      updatedAt,
+    });
+  assert.equal((await line(true, company.updatedAt)).status, 400);
+  const blank = await line(' ', company.updatedAt);
+  assert.deepEqual([blank.status, blank.body.probability], [201, undefined]);
+  // 깨진 %인코딩 주소는 서버 오류가 아니라 400임.
+  const broken = await call('GET', '/api/companies/%E0%A4%A');
+  assert.deepEqual([broken.status, broken.body.code], [400, 'BAD_PATH']);
   // 진행 내용 화면을 없애며 점검 기록 경로도 지웠음.
   assert.equal((await call('GET', '/api/activities')).status, 404);
 });

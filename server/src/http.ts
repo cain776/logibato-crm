@@ -42,6 +42,15 @@ export function sendJson(response: ServerResponse, status: number, body: unknown
   response.end(JSON.stringify(body));
 }
 
+/** 경로 조각의 %인코딩을 풂. 깨진 인코딩은 서버 오류(500)가 아니라 잘못된 요청(400)으로 거절함. */
+function decodePart(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    throw new HttpError(400, 'BAD_PATH', '요청 주소 형식이 올바르지 않습니다.');
+  }
+}
+
 /** `/api/companies/:id` 형태의 경로만 지원하는 작은 라우터임. */
 export class Router {
   private routes: Route[] = [];
@@ -83,7 +92,7 @@ export class Router {
         ? await this.authorize(raw, response, url.pathname, method)
         : { user: 'system' };
       const params = Object.fromEntries(
-        found.route.keys.map((key, index) => [key, decodeURIComponent(found.match![index + 1])]),
+        found.route.keys.map((key, index) => [key, decodePart(found.match![index + 1])]),
       );
       const request: Request = {
         method,
@@ -138,10 +147,15 @@ export function text(
   return trimmed || undefined;
 }
 
+/** YYYY-MM-DD 형식이면서 달력에 있는 날짜만 받음(2026-02-30·2026-13-01은 거절). */
 export function date(value: unknown, field: string, required = false): string | undefined {
   const result = text(value, field, required, 10);
-  if (result && !/^\d{4}-\d{2}-\d{2}$/.test(result))
+  if (!result) return result;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(result))
     throw badRequest(`${field}은(는) YYYY-MM-DD 형식이어야 합니다.`);
+  const parsed = new Date(`${result}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== result)
+    throw badRequest(`${field}은(는) 없는 날짜입니다.`);
   return result;
 }
 
@@ -166,9 +180,13 @@ export function list(value: unknown, field: string): string[] {
   return [...new Set(value.map((item: string) => item.trim()).filter(Boolean))];
 }
 
+/** 숫자나 숫자 글자만 받음. 참·거짓·공백 같은 값을 1·0으로 바꿔 받지 않음. */
 export function amount(value: unknown, field: string): number | undefined {
-  if (value === undefined || value === null || value === '') return undefined;
-  const number = typeof value === 'number' ? value : Number(value);
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'string' && !value.trim()) return undefined;
+  if (typeof value !== 'number' && typeof value !== 'string')
+    throw badRequest(`${field}은(는) 0 이상 숫자여야 합니다.`);
+  const number = typeof value === 'number' ? value : Number(value.trim());
   if (!Number.isFinite(number) || number < 0)
     throw badRequest(`${field}은(는) 0 이상 숫자여야 합니다.`);
   return number;

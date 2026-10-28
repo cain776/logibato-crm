@@ -251,6 +251,11 @@
   .crm-report-table [data-wide] {
     display: none;
   }
+  /* 담당자 이름이 두 줄로 꺾이지 않게 첫 열을 넓힘. */
+  .crm-report-table:not(.crm-report-table--forecast) th:first-child {
+    width: 32%;
+    white-space: nowrap;
+  }
   .crm-report-stage {
     grid-template-columns: 112px minmax(0, 1fr) 28px;
   }

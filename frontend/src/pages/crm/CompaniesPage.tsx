@@ -56,6 +56,12 @@ export function CompaniesPage({
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState('');
   const [panelDirty, setPanelDirty] = useState(false);
+  // 설정(분류·사업·담당자)을 못 불러오면 선택지가 빈 칸이 되므로 목록과 함께 오류로 보이고 등록을 막음.
+  const listFailure = companies.error ?? settings.error ?? undefined;
+  const openCreate = () =>
+    settings.data
+      ? setCreating(true)
+      : setNotice('설정 정보를 불러오지 못해 등록할 수 없습니다. 다시 시도해주세요.');
   const remove = useSave((company: { id: string; updatedAt: string }) =>
     api('DELETE', `/companies/${encodeURIComponent(company.id)}`, { updatedAt: company.updatedAt }),
   );
@@ -147,8 +153,11 @@ export function CompaniesPage({
           filterOptions={filterOptions}
           settings={settings.data}
           loading={companies.isPending}
-          error={companies.isError ? errorMessage(companies.error) : undefined}
-          onRetry={() => void companies.refetch()}
+          error={listFailure ? errorMessage(listFailure) : undefined}
+          onRetry={() => {
+            void companies.refetch();
+            void settings.refetch();
+          }}
           selectedId={selectedId}
           onToggle={(id) => {
             if (
@@ -158,7 +167,7 @@ export function CompaniesPage({
               return;
             onSelect(id === selectedId ? undefined : id);
           }}
-          onCreate={() => setCreating(true)}
+          onCreate={openCreate}
           onOpenPipeline={(id) => {
             if (
               panelDirty &&
@@ -236,12 +245,15 @@ export function CompaniesPage({
           onRowActivate={(row) => choose(row.id)}
           isHighlightedRow={(row) => row.id === selectedId}
           loading={companies.isPending}
-          error={companies.isError ? errorMessage(companies.error) : undefined}
-          onRetry={() => void companies.refetch()}
+          error={listFailure ? errorMessage(listFailure) : undefined}
+          onRetry={() => {
+            void companies.refetch();
+            void settings.refetch();
+          }}
           emptyDescription="조건에 맞는 업체가 없습니다."
           toolbar={
             <ListToolbar title="조회 결과" count={sorted.length}>
-              <Button variant="primary" onClick={() => setCreating(true)}>
+              <Button variant="primary" onClick={openCreate}>
                 업체 등록
               </Button>
               <Button

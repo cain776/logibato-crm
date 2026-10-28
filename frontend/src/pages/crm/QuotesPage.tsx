@@ -131,8 +131,23 @@ export function QuotesPage({ onOpenLine }: { onOpenLine: OpenLine }) {
     setDirty(false);
     setSelectedId(id);
   }
+  // 견적 등록은 저장 뒤 새 견적으로 옮기므로, 수정 중이면 먼저 확인함.
+  function startCreate() {
+    if (dirty && !window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 견적을 등록할까요?'))
+      return;
+    setDirty(false);
+    setCreating(true);
+  }
+  // 수정 중에 새 버전을 더하면 열린 칸이 이전 버전 값이 되므로 먼저 저장·취소하게 함.
+  function startVersion(row: QuoteView) {
+    if (dirty) return setNotice('수정 중인 견적이 있습니다. 먼저 저장하거나 취소해주세요.');
+    setVersioning(row);
+  }
   const openLine = (row: QuoteView) => onOpenLine(row.companyId, row.business, row.service ?? '');
-  const summary = `유효기간 7일 내 만료 ${expiring}건 · 갱신 60일 내 ${renewing}건`;
+  // 조회 전·실패 때는 '0건'으로 보이지 않게 요약을 비움.
+  const summary = quotes.data
+    ? `유효기간 7일 내 만료 ${expiring}건 · 갱신 60일 내 ${renewing}건`
+    : '';
   const failure = quotes.error ?? companies.error ?? undefined;
 
   const detail = (row: QuoteView, inline: boolean) => (
@@ -144,7 +159,7 @@ export function QuotesPage({ onOpenLine }: { onOpenLine: OpenLine }) {
       onNotice={setNotice}
       onDirtyChange={setDirty}
       onOpenLine={() => openLine(row)}
-      onNewVersion={() => setVersioning(row)}
+      onNewVersion={() => startVersion(row)}
       onDeleted={() => setSelectedId(undefined)}
     />
   );
@@ -190,18 +205,18 @@ export function QuotesPage({ onOpenLine }: { onOpenLine: OpenLine }) {
           </div>
           <div className="crm-m-toolbar crm-m-toolbar--spaced">
             <strong>
-              견적 <span>{rows.length.toLocaleString('ko-KR')}건</span>
+              견적 <span>{quotes.data ? `${rows.length.toLocaleString('ko-KR')}건` : '-'}</span>
             </strong>
             <Button
               variant="primary"
               className="crm-m-register"
               disabled={!companies.data}
-              onClick={() => setCreating(true)}
+              onClick={startCreate}
             >
               견적 등록
             </Button>
           </div>
-          <p className="crm-m-note crm-quote-m-summary">{summary}</p>
+          {summary && <p className="crm-m-note crm-quote-m-summary">{summary}</p>}
           <div className="crm-m-list">
             {quotes.isPending ? (
               <EmptyState title="견적을 불러오고 있습니다." />
@@ -337,14 +352,10 @@ export function QuotesPage({ onOpenLine }: { onOpenLine: OpenLine }) {
           toolbar={
             <ListToolbar title="견적" count={sorted.length}>
               <span className="crm-muted">{summary}</span>
-              <Button
-                variant="primary"
-                disabled={!companies.data}
-                onClick={() => setCreating(true)}
-              >
+              <Button variant="primary" disabled={!companies.data} onClick={startCreate}>
                 견적 등록
               </Button>
-              <Button disabled={!selected} onClick={() => selected && setVersioning(selected)}>
+              <Button disabled={!selected} onClick={() => selected && startVersion(selected)}>
                 새 버전
               </Button>
               <Button

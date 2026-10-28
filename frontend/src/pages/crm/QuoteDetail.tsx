@@ -77,6 +77,8 @@ export function QuoteDetail({
   const [tab, setTab] = useState<Tab>('info');
   const [editing, setEditing] = useState<Editing>();
   const [base, setBase] = useState<Editing>();
+  // 수정을 시작한 때의 updatedAt임. 그사이 다시 조회돼도 이 값으로 저장해 다른 사람의 변경(새 버전 포함)을 409로 막음.
+  const [editedFrom, setEditedFrom] = useState('');
   const [error, setError] = useState('');
   const [newItem, setNewItem] = useState('');
   const save = useSave((payload: object) =>
@@ -99,6 +101,7 @@ export function QuoteDetail({
   const line = [quote.companyName, quote.business, quote.service].filter(Boolean).join(' · ');
   const begin = (next: Editing) => {
     setError('');
+    setEditedFrom(quote.updatedAt);
     setBase(next);
     setEditing(next);
   };
@@ -126,7 +129,7 @@ export function QuoteDetail({
         ...(editing.kind === 'info'
           ? { version: versionPayload(editing.version) }
           : { contract: contractPayload(editing.contract) }),
-        updatedAt: quote.updatedAt,
+        updatedAt: editedFrom,
       });
       setEditing(undefined);
       onNotice(editing.kind === 'info' ? '견적을 저장했습니다.' : '계약 정보를 저장했습니다.');
@@ -144,8 +147,8 @@ export function QuoteDetail({
     }
   }
 
-  function updateHandover(next: QuoteHandoverItem[]) {
-    saveHandover.mutate(next, { onError: (failure) => onNotice(errorMessage(failure)) });
+  function updateHandover(next: QuoteHandoverItem[], onSuccess?: () => void) {
+    saveHandover.mutate(next, { onSuccess, onError: (failure) => onNotice(errorMessage(failure)) });
   }
 
   function destroy() {
@@ -342,8 +345,8 @@ export function QuoteDetail({
             onSubmit={(event) => {
               event.preventDefault();
               if (!newItem.trim()) return;
-              updateHandover([...quote.handover, { label: newItem.trim() }]);
-              setNewItem('');
+              // 저장에 성공한 뒤에 입력 칸을 비움. 실패하면 적은 항목명을 남김.
+              updateHandover([...quote.handover, { label: newItem.trim() }], () => setNewItem(''));
             }}
           >
             <TextInput

@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Button, EmptyState, Icon, InlineMessage, StatusBadge, Tabs } from '../../design-system';
 import {
   businessTone,
-  daysSince,
   ownerName,
   pipelineStageLabel,
   pipelineStageTone,
@@ -10,7 +9,7 @@ import {
   type CaseView,
   type Settings,
 } from '../../entities/crm/model';
-import type { PipelineView } from '../../entities/crm/pipelines';
+import { STALE_DAYS, staleDays, type PipelineView } from '../../entities/crm/pipelines';
 import { PipelineFields } from '../../features/pipeline/PipelineFields';
 import { Expand } from '../../shared/expand/Expand';
 import { useDirtyGuard } from '../../shared/lib/dirty-guard';
@@ -65,7 +64,7 @@ export function PipelineMobileCard({
   children?: ReactNode;
 }) {
   const active = row.stage !== 'closed';
-  const stale = active && (daysSince(row.lastUpdatedAt, now) ?? 0) > 14;
+  const stale = active && staleDays(row, now) >= STALE_DAYS;
   const overdue = active && !!row.nextActionAt && row.nextActionAt < now;
   const due = row.nextActionAt ? `종료일 ${row.nextActionAt}${overdue ? ' 지남' : ''}` : '';
   const next = row.nextAction ? `다음 할 일 ${row.nextAction} · ${due || '종료일 -'}` : due;
@@ -297,7 +296,7 @@ export function PipelineMobileEdit({
                 settings={settings}
               />
             )}
-            {draft?.stage === 'won' && (
+            {draft?.stage === 'won' && !edit.wasWon && (
               <p className="crm-m-note">
                 수주(Won)로 저장하면 업체가 운영 중(고객)으로 바뀌고 기본 목록(진행 중)에서
                 빠집니다. 진행 중 활동이 남아 있으면 계속 보입니다.

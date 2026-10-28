@@ -1,5 +1,4 @@
 import {
-  daysSince,
   openPipelineStages,
   options,
   ownerOptions,
@@ -9,7 +8,7 @@ import {
   type CompanyView,
   type Settings,
 } from '../../entities/crm/model';
-import type { PipelineView } from '../../entities/crm/pipelines';
+import { staleDays, type PipelineView } from '../../entities/crm/pipelines';
 import { matchesKeyword } from '../../entities/crm/table';
 
 // 파이프라인 웹 표와 모바일 카드 목록이 함께 쓰는 검색 조건·기본 순서임.
@@ -106,8 +105,7 @@ export function filterPipelines(
         (!filters.owner || row.ownerId === filters.owner) &&
         (!filters.from || (!!row.lastUpdatedAt && row.lastUpdatedAt >= filters.from)) &&
         (!filters.to || (!!row.lastUpdatedAt && row.lastUpdatedAt <= filters.to)) &&
-        (!unchecked ||
-          (row.stage !== 'closed' && (daysSince(row.lastUpdatedAt, now) ?? 9999) >= unchecked)),
+        (!unchecked || (row.stage !== 'closed' && staleDays(row, now) >= unchecked)),
     )
     .sort((a, b) => pipelineOrder(a, b, (id) => userName(settings, id)));
 }

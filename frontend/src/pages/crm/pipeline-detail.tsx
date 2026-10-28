@@ -118,8 +118,9 @@ export function usePipelineEdit(
       });
       setEditing(undefined);
       setFormError('');
+      // 이미 수주인 줄을 고칠 때는 서버가 업체 상태를 바꾸지 않으므로 운영 중 안내를 하지 않음.
       onNotice(
-        editing.draft.stage === 'won'
+        editing.draft.stage === 'won' && toPipelineDraft(editing.base).stage !== 'won'
           ? '수주(Won)로 마감했습니다. 업체가 운영 중(고객)으로 바뀌었습니다.'
           : '파이프라인 정보를 저장했습니다.',
       );
@@ -130,7 +131,18 @@ export function usePipelineEdit(
     }
   }
 
-  return { editing, dirty, formError, saving: save.isPending, change, start, cancel, submit };
+  const wasWon = !!editing && toPipelineDraft(editing.base).stage === 'won';
+  return {
+    editing,
+    dirty,
+    wasWon,
+    formError,
+    saving: save.isPending,
+    change,
+    start,
+    cancel,
+    submit,
+  };
 }
 
 /** 기본 정보 탭의 읽기 전용 항목임. */

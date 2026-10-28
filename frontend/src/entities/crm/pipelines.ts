@@ -1,4 +1,4 @@
-import type { CaseView, CompanyView } from './model';
+import { daysSince, type CaseView, type CompanyView } from './model';
 
 /** id는 실제 업체 ID이며 rowId만 업체·사업 조합임. */
 export type PipelineView = CompanyView & {
@@ -30,6 +30,16 @@ const emptyPipeline = Object.fromEntries(
     'nextActionAt',
   ].map((key) => [key, undefined]),
 );
+
+/** 활동을 붙일 수 있는 사업임. 파이프라인 줄이 있는 사업만이며, 줄이 지워진 사업에 붙은 활동은 어느 줄에도 보이지 않음. */
+export const lineBusinesses = (company?: Pick<CompanyView, 'businessPipelines'>) => [
+  ...new Set((company?.businessPipelines ?? []).map((line) => line.business).filter(Boolean)),
+];
+
+/** 장기 미접촉 기준(기획 11.3)임. 진행 중 줄의 마지막 활동(없으면 Creation Date)부터 지난 날 수. 날짜가 모두 없으면 0일로 봄. */
+export const STALE_DAYS = 14;
+export const staleDays = (row: Pick<PipelineView, 'lastUpdatedAt' | 'openedAt'>, now: string) =>
+  daysSince(row.lastUpdatedAt ?? row.openedAt, now) ?? 0;
 
 export const pipelineRowId = (companyId: string, business: string, service = '') =>
   JSON.stringify(service ? [companyId, business, service] : [companyId, business]);

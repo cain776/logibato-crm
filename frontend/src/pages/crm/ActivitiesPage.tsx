@@ -6,6 +6,7 @@ import {
   ownerOptions,
   selectionOptions,
 } from '../../entities/crm/model';
+import { lineBusinesses } from '../../entities/crm/pipelines';
 import { useCases, useCompanies, useSettings } from '../../entities/crm/queries';
 import { matchesKeyword, useClientTable } from '../../entities/crm/table';
 import { CaseDialog } from '../../features/cases/CaseDialog';
@@ -227,7 +228,7 @@ function ActivityLog({
             <CaseForm
               key={selected.id}
               companyId={selected.companyId}
-              businesses={company.services}
+              businesses={lineBusinesses(company)}
               owners={company.businessPipelines}
               item={selected}
               onDone={() => {

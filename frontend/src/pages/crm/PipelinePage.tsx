@@ -11,6 +11,7 @@ import {
 import { sheetColumns, sheetRow } from '../../entities/crm/pipeline-sheet';
 import {
   caseLine,
+  lineBusinesses,
   pipelineRowId,
   pipelineRows,
   type PipelineView,
@@ -171,6 +172,18 @@ export function PipelinePage({
     setFilters(next);
   }
 
+  // 등록 창은 업체·설정을 불러온 뒤에만 엶(실패를 '업체 없음'으로 보이지 않게 함). 저장하면 새 줄로 옮기므로 수정 중이면 먼저 확인함.
+  function openRegister() {
+    if (!companies.data || !settings.data)
+      return setNotice('업체·설정 정보를 불러오지 못해 등록할 수 없습니다. 다시 시도해주세요.');
+    if (
+      panelDirty &&
+      !window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 새 줄을 등록할까요?')
+    )
+      return;
+    setRegistering(true);
+  }
+
   function deleteLine(row: PipelineView) {
     const label = [row.name, row.business, row.service].filter(Boolean).join(' · ');
     if (
@@ -197,6 +210,7 @@ export function PipelinePage({
           initialCompanyId={selectedId}
           onClose={() => setRegistering(false)}
           onSaved={(company, business, service) => {
+            setPanelDirty(false);
             onSelect(company.id, undefined, business, service);
             setNotice('파이프라인에 등록했습니다.');
           }}
@@ -220,7 +234,7 @@ export function PipelinePage({
           error={companies.isError ? errorMessage(companies.error) : undefined}
           onRetry={() => void companies.refetch()}
           selected={selected}
-          businesses={selectedCompany?.services ?? []}
+          businesses={lineBusinesses(selectedCompany)}
           cases={selectedCases}
           casesLoading={!!selectedId && cases.isPending}
           casesError={selectedId && cases.isError ? errorMessage(cases.error) : undefined}
@@ -239,7 +253,7 @@ export function PipelinePage({
           }}
           onSelectCase={selectCase}
           onOpenCompany={openCompany}
-          onRegister={() => setRegistering(true)}
+          onRegister={openRegister}
           onDelete={deleteLine}
           deleting={removeLine.isPending}
           onNotice={setNotice}
@@ -349,7 +363,7 @@ export function PipelinePage({
           emptyDescription="조건에 맞는 업체가 없습니다."
           toolbar={
             <ListToolbar title="조회 결과" count={sorted.length}>
-              <Button variant="primary" onClick={() => setRegistering(true)}>
+              <Button variant="primary" onClick={openRegister}>
                 등록
               </Button>
               <Button
@@ -370,7 +384,7 @@ export function PipelinePage({
           company={selected}
           business={selected?.business}
           service={selected?.service}
-          businesses={selectedCompany?.services ?? []}
+          businesses={lineBusinesses(selectedCompany)}
           cases={selectedCases}
           caseId={caseId}
           tab={panelTab}

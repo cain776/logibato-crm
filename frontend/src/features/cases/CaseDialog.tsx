@@ -8,6 +8,7 @@ import {
   TextInput,
 } from '../../design-system';
 import type { CaseView, CompanyView } from '../../entities/crm/model';
+import { lineBusinesses } from '../../entities/crm/pipelines';
 import { useSettings } from '../../entities/crm/queries';
 import { errorMessage } from '../../shared/api/client';
 import { TextArea } from '../../shared/form/TextArea';
@@ -170,7 +171,7 @@ export function CaseDialog({
           </InlineMessage>
         ) : companyId && (item || company) ? (
           <CaseForm
-            businesses={company?.services ?? []}
+            businesses={lineBusinesses(company)}
             initialOwnerId={company?.ownerId}
             owners={company?.businessPipelines}
             key={companyId}

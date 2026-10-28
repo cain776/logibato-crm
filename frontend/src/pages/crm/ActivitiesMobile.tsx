@@ -167,6 +167,7 @@ function LogMobile({ onNotice }: { onNotice: (message: string) => void }) {
         <CaseDialog
           companies={companies.data ?? []}
           item={dialog.item}
+          viewFirst
           onClose={() => setDialog(undefined)}
           onNotice={onNotice}
         />

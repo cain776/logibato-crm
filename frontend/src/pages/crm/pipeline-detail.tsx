@@ -286,6 +286,7 @@ export function PipelineCaseList({
                       businesses={businesses}
                       owners={company.businessPipelines}
                       item={item}
+                      viewFirst
                       onDone={onCloseCase}
                       onNotice={onNotice}
                       onDirtyChange={onDirtyChange}

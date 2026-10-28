@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button, InlineMessage, SegmentedControl, Select, TextInput } from '../../design-system';
 import {
   caseStatusLabels,
@@ -64,6 +64,8 @@ const toDraft = (
  * 제목 · 유형 · 상태 · 담당자 · 시작일 · 종료일 · 내용과, 별도 구역의 다음 할 일 하나(할 일 · 다음 연락일 · 완료)를 가짐.
  * 수정 기준(base)은 칸을 연 순간의 활동임. 그사이 목록이 다시 조회돼도 이 updatedAt으로 저장·삭제하므로
  * 다른 사람이 먼저 바꿨으면 409로 거절됨. 저장하지 않은 변경은 onDirtyChange로 알림.
+ * viewFirst면 있는 활동을 잠긴 칸(보기)으로 열고, 아래 '수정'을 눌러야 그 자리에서 입력할 수 있음.
+ * 이때 수정 기준은 '수정'을 누른 순간의 활동이며, 저장·취소하면 다시 보기로 돌아감(웹 활동·일정 카드·파이프라인 활동 탭).
  */
 export function CaseForm({
   companyId,
@@ -73,6 +75,7 @@ export function CaseForm({
   initialOwnerId,
   owners = [],
   item,
+  viewFirst = false,
   onDone,
   onNotice,
   onDirtyChange,
@@ -86,12 +89,16 @@ export function CaseForm({
   /** 업체의 사업별(서비스별) 줄. 담당자 기본값과 서비스 선택지로 씀. */
   owners?: readonly { business: string; service?: string; ownerId?: string }[];
   item?: Case;
+  /** 있는 활동을 보기(잠긴 칸)로 열고 '수정'으로 입력을 시작함. */
+  viewFirst?: boolean;
+  /** 삭제했을 때(viewFirst가 아니면 저장·취소 때도) 부름. */
   onDone: () => void;
   onNotice: (message: string) => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const settings = useSettings();
-  const [base] = useState(item);
+  const [base, setBase] = useState(item);
+  const [locked, setLocked] = useState(viewFirst && !!item);
   const [baseBusiness] = useState(
     () => initialBusiness ?? (businesses.length === 1 ? businesses[0] : ''),
   );
@@ -120,10 +127,19 @@ export function CaseForm({
   const change = (patch: Partial<typeof draft>) =>
     setDraft((previous) => ({ ...previous, ...patch }));
   useDirtyGuard(dirty, onDirtyChange);
+  // 보기 상태에서는 다시 조회된 최신 값을 보여주고, 그 값을 다음 수정의 기준으로 둠.
+  useEffect(() => {
+    if (!locked || !item) return;
+    setBase(item);
+    setDraft(toDraft(item, baseBusiness, baseOwner, baseService));
+  }, [locked, item, baseBusiness, baseOwner, baseService]);
 
   function cancel() {
     if (dirty && !window.confirm('저장하지 않은 변경을 버릴까요?')) return;
-    onDone();
+    if (!viewFirst || !base) return onDone();
+    setDraft(toDraft(base, baseBusiness, baseOwner, baseService));
+    setError('');
+    setLocked(true);
   }
 
   async function submit() {
@@ -155,7 +171,8 @@ export function CaseForm({
       });
       onNotice(base ? '활동을 저장했습니다.' : '활동을 등록했습니다.');
       onDirtyChange(false);
-      onDone();
+      if (viewFirst && base) setLocked(true);
+      else onDone();
     } catch (failure) {
       setError(errorMessage(failure));
     }
@@ -187,49 +204,32 @@ export function CaseForm({
       : []),
   ];
   return (
-    <div className="crm-case-form">
-      {/* 사업 · (서비스) · 제목을 한 줄에 3:7로 둠. 서비스별 줄이 있는 사업이면 서비스 칸이 사이에 들어감. */}
-      <div
-        className="crm-profile-fields crm-profile-fields--three-columns crm-case-row crm-case-row--title"
-        data-service={serviceChoices.length > 0 || undefined}
-      >
-        <Field label="사업">
-          <Select
-            label="사업"
-            value={draft.business}
-            options={[
-              { value: '', label: '-' },
-              ...[...new Set([...businesses, draft.business].filter(Boolean))].map((value) => ({
-                value,
-                label: value,
-              })),
-            ]}
-            onValueChange={(business) => {
-              const service = servicesOf(business)[0] ?? '';
-              const ownerId = owners.find(
-                (profile) => profile.business === business && (profile.service ?? '') === service,
-              )?.ownerId;
-              change({
-                business,
-                service,
-                ...(ownerOptions(settings.data).some((owner) => owner.value === ownerId)
-                  ? { ownerId: ownerId! }
-                  : {}),
-              });
-            }}
-          />
-        </Field>
-        {serviceChoices.length > 0 && (
-          <Field label="서비스">
+    <div className="crm-case-form" data-locked={locked || undefined}>
+      {/* 보기 상태에서는 칸 묶음을 통째로 잠금(fieldset disabled). 배치는 입력 상태와 같음. */}
+      <fieldset className="crm-case-fieldset" disabled={locked}>
+        {/* 사업 · (서비스) · 제목을 한 줄에 3:7로 둠. 서비스별 줄이 있는 사업이면 서비스 칸이 사이에 들어감. */}
+        <div
+          className="crm-profile-fields crm-profile-fields--three-columns crm-case-row crm-case-row--title"
+          data-service={serviceChoices.length > 0 || undefined}
+        >
+          <Field label="사업">
             <Select
-              label="서비스"
-              value={draft.service}
-              options={serviceChoices.map((value) => ({ value, label: value }))}
-              onValueChange={(service) => {
+              label="사업"
+              value={draft.business}
+              options={[
+                { value: '', label: '-' },
+                ...[...new Set([...businesses, draft.business].filter(Boolean))].map((value) => ({
+                  value,
+                  label: value,
+                })),
+              ]}
+              onValueChange={(business) => {
+                const service = servicesOf(business)[0] ?? '';
                 const ownerId = owners.find(
-                  (profile) => profile.business === draft.business && profile.service === service,
+                  (profile) => profile.business === business && (profile.service ?? '') === service,
                 )?.ownerId;
                 change({
+                  business,
                   service,
                   ...(ownerOptions(settings.data).some((owner) => owner.value === ownerId)
                     ? { ownerId: ownerId! }
@@ -238,135 +238,170 @@ export function CaseForm({
               }}
             />
           </Field>
-        )}
-        <Field label="제목" required>
-          <TextInput
-            label="제목"
-            placeholder="예: 견적 회신 확인, 시스템 연동 이슈"
-            value={draft.title}
-            onChange={(event) => change({ title: event.target.value })}
-          />
-        </Field>
-      </div>
-      <div className="crm-profile-fields crm-profile-fields--three-columns crm-case-row">
-        <Field label="유형">
-          <Select
-            label="유형"
-            value={draft.type}
-            placeholder="-"
-            options={typeOptions}
-            onValueChange={(type) => change({ type })}
-          />
-        </Field>
-        <Field label="상태">
-          <SegmentedControl
-            label="상태"
-            value={draft.status}
-            options={options(caseStatusLabels)}
-            onValueChange={(status) => change({ status: status as CaseStatus })}
-          />
-        </Field>
-      </div>
-      {/* 시작일 · 종료일 · 담당자를 한 줄에 둠. */}
-      <div className="crm-profile-fields crm-profile-fields--three-columns crm-case-row">
-        <Field label="시작일">
-          <TextInput
-            label="시작일"
-            type="date"
-            value={draft.startedAt}
-            onChange={(event) => change({ startedAt: event.target.value })}
-          />
-        </Field>
-        <Field label="종료일">
-          <TextInput
-            label="종료일"
-            type="date"
-            min={draft.startedAt || undefined}
-            value={draft.nextActionAt}
-            onChange={(event) => change({ nextActionAt: event.target.value })}
-          />
-        </Field>
-        <Field label="담당자">
-          <Select
-            label="담당자"
-            value={
-              ownerOptions(settings.data).some((user) => user.value === draft.ownerId)
-                ? draft.ownerId
-                : ''
-            }
-            placeholder="-"
-            options={ownerOptions(settings.data)}
-            onValueChange={(ownerId) => change({ ownerId })}
-          />
-        </Field>
-      </div>
-      <div className="crm-profile-fields crm-profile-fields--three-columns crm-case-row">
-        <Field label="내용" wide>
-          <TextArea
-            label="내용"
-            showLabel={false}
-            rows={4}
-            placeholder="통화·미팅에서 오간 내용, 고객 반응, 합의 사항"
-            value={draft.content}
-            onChange={(event) => change({ content: event.target.value })}
-          />
-        </Field>
-      </div>
-      {/* Next contact: 다음 할 일은 활동마다 하나이며 별도 구역에 둠(기획 11.1). 끝내면 완료를 체크함. */}
-      <section className="crm-case-next" aria-label="Next contact">
-        <h4>Next contact</h4>
-        <div className="crm-profile-fields crm-profile-fields--three-columns">
-          <Field label="Next action" span2>
+          {serviceChoices.length > 0 && (
+            <Field label="서비스">
+              <Select
+                label="서비스"
+                value={draft.service}
+                options={serviceChoices.map((value) => ({ value, label: value }))}
+                onValueChange={(service) => {
+                  const ownerId = owners.find(
+                    (profile) => profile.business === draft.business && profile.service === service,
+                  )?.ownerId;
+                  change({
+                    service,
+                    ...(ownerOptions(settings.data).some((owner) => owner.value === ownerId)
+                      ? { ownerId: ownerId! }
+                      : {}),
+                  });
+                }}
+              />
+            </Field>
+          )}
+          <Field label="제목" required>
             <TextInput
-              label="Next action"
-              placeholder="e.g. 견적 회신 확인 전화"
-              value={draft.nextAction}
-              onChange={(event) =>
-                change({
-                  nextAction: event.target.value,
-                  ...(event.target.value ? {} : { nextActionDone: false }),
-                })
-              }
-            />
-          </Field>
-          <Field label="Next contact date">
-            <TextInput
-              label="Next contact date"
-              type="date"
-              value={draft.nextContactAt}
-              onChange={(event) => change({ nextContactAt: event.target.value })}
+              label="제목"
+              placeholder="예: 견적 회신 확인, 시스템 연동 이슈"
+              value={draft.title}
+              onChange={(event) => change({ title: event.target.value })}
             />
           </Field>
         </div>
-        <label className="crm-case-next-done">
-          <input
-            type="checkbox"
-            checked={draft.nextActionDone}
-            disabled={!draft.nextAction}
-            onChange={(event) => change({ nextActionDone: event.target.checked })}
-          />
-          Done
-        </label>
-      </section>
+        <div className="crm-profile-fields crm-profile-fields--three-columns crm-case-row">
+          <Field label="유형">
+            <Select
+              label="유형"
+              value={draft.type}
+              placeholder="-"
+              options={typeOptions}
+              onValueChange={(type) => change({ type })}
+            />
+          </Field>
+          <Field label="상태">
+            <SegmentedControl
+              label="상태"
+              value={draft.status}
+              options={options(caseStatusLabels)}
+              onValueChange={(status) => change({ status: status as CaseStatus })}
+            />
+          </Field>
+        </div>
+        {/* 시작일 · 종료일 · 담당자를 한 줄에 둠. */}
+        <div className="crm-profile-fields crm-profile-fields--three-columns crm-case-row">
+          <Field label="시작일">
+            <TextInput
+              label="시작일"
+              type="date"
+              value={draft.startedAt}
+              onChange={(event) => change({ startedAt: event.target.value })}
+            />
+          </Field>
+          <Field label="종료일">
+            <TextInput
+              label="종료일"
+              type="date"
+              min={draft.startedAt || undefined}
+              value={draft.nextActionAt}
+              onChange={(event) => change({ nextActionAt: event.target.value })}
+            />
+          </Field>
+          <Field label="담당자">
+            <Select
+              label="담당자"
+              value={
+                ownerOptions(settings.data).some((user) => user.value === draft.ownerId)
+                  ? draft.ownerId
+                  : ''
+              }
+              placeholder="-"
+              options={ownerOptions(settings.data)}
+              onValueChange={(ownerId) => change({ ownerId })}
+            />
+          </Field>
+        </div>
+        <div className="crm-profile-fields crm-profile-fields--three-columns crm-case-row">
+          <Field label="내용" wide>
+            <TextArea
+              label="내용"
+              showLabel={false}
+              rows={4}
+              placeholder="통화·미팅에서 오간 내용, 고객 반응, 합의 사항"
+              value={draft.content}
+              onChange={(event) => change({ content: event.target.value })}
+            />
+          </Field>
+        </div>
+        {/* Next contact: 다음 할 일은 활동마다 하나이며 별도 구역에 둠(기획 11.1). 끝내면 완료를 체크함. */}
+        <section className="crm-case-next" aria-label="Next contact">
+          <h4>Next contact</h4>
+          <div className="crm-profile-fields crm-profile-fields--three-columns">
+            <Field label="Next action" span2>
+              <TextInput
+                label="Next action"
+                placeholder="e.g. 견적 회신 확인 전화"
+                value={draft.nextAction}
+                onChange={(event) =>
+                  change({
+                    nextAction: event.target.value,
+                    ...(event.target.value ? {} : { nextActionDone: false }),
+                  })
+                }
+              />
+            </Field>
+            <Field label="Next contact date">
+              <TextInput
+                label="Next contact date"
+                type="date"
+                value={draft.nextContactAt}
+                onChange={(event) => change({ nextContactAt: event.target.value })}
+              />
+            </Field>
+          </div>
+          <label className="crm-case-next-done">
+            <input
+              type="checkbox"
+              checked={draft.nextActionDone}
+              disabled={!draft.nextAction}
+              onChange={(event) => change({ nextActionDone: event.target.checked })}
+            />
+            Done
+          </label>
+        </section>
+      </fieldset>
       {error && <InlineMessage>{error}</InlineMessage>}
-      <div className="crm-case-form-actions">
-        {base && (
-          <Button variant="danger" disabled={busy} onClick={() => void destroy()}>
-            삭제
+      {locked ? (
+        <div className="crm-case-form-actions">
+          <span className="crm-case-form-spacer" />
+          <Button
+            variant="primary"
+            onClick={() => {
+              setError('');
+              setLocked(false);
+            }}
+          >
+            수정
           </Button>
-        )}
-        <span className="crm-case-form-spacer" />
-        <Button onClick={cancel} disabled={busy}>
-          취소
-        </Button>
-        <Button
-          variant="primary"
-          disabled={busy || (!!base && !dirty)}
-          onClick={() => void submit()}
-        >
-          {save.isPending ? '저장 중' : '저장'}
-        </Button>
-      </div>
+        </div>
+      ) : (
+        <div className="crm-case-form-actions">
+          {base && (
+            <Button variant="danger" disabled={busy} onClick={() => void destroy()}>
+              삭제
+            </Button>
+          )}
+          <span className="crm-case-form-spacer" />
+          <Button onClick={cancel} disabled={busy}>
+            취소
+          </Button>
+          <Button
+            variant="primary"
+            disabled={busy || (!!base && !dirty)}
+            onClick={() => void submit()}
+          >
+            {save.isPending ? '저장 중' : '저장'}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

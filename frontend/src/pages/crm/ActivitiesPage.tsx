@@ -231,6 +231,7 @@ function ActivityLog({
               businesses={lineBusinesses(company)}
               owners={company.businessPipelines}
               item={selected}
+              viewFirst
               onDone={() => {
                 setDirty(false);
                 setSelectedId(undefined);

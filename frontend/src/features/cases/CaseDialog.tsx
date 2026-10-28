@@ -18,6 +18,7 @@ import { CaseForm } from './CaseForm';
 export function CaseDialog({
   companies,
   item,
+  viewFirst = false,
   initialCompanyId,
   existingCases,
   onLoadExisting,
@@ -26,6 +27,8 @@ export function CaseDialog({
 }: {
   companies: readonly CompanyView[];
   item?: CaseView;
+  /** 있는 활동을 보기(잠긴 칸)로 열고 '수정'으로 입력을 시작함. */
+  viewFirst?: boolean;
   initialCompanyId?: string;
   existingCases?: readonly CaseView[];
   onLoadExisting?: (item: CaseView) => void;
@@ -177,6 +180,7 @@ export function CaseDialog({
             key={companyId}
             companyId={companyId}
             item={item}
+            viewFirst={viewFirst}
             onDone={onClose}
             onNotice={onNotice}
             onDirtyChange={setDirty}

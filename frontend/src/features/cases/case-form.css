@@ -7,6 +7,10 @@
   border: 1px solid var(--lb-color-border);
   border-radius: var(--lb-radius);
 }
+/* 보기·수정 칸 묶음임. 자리를 차지하지 않아 칸들이 폼의 세로 간격을 그대로 씀. */
+.crm-case-fieldset {
+  display: contents;
+}
 .crm-case-form-actions {
   display: flex;
   align-items: center;

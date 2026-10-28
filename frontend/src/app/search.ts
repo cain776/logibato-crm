@@ -6,7 +6,6 @@ export const menus = [
   { id: 'activities', title: '활동·일정', group: 'sales' },
   { id: 'weekly', title: '업체 점검', group: 'sales' },
   { id: 'news', title: '업체 뉴스', group: 'sales' },
-  { id: 'documents', title: '자료실', group: 'sales' },
   { id: 'companies', title: '업체 정보', group: 'master' },
   { id: 'accounts', title: '계정관리', group: 'settings' },
   { id: 'profile', title: '내 계정', group: 'settings' },

@@ -140,7 +140,6 @@ test('익명 API·첨부·백업 접근을 차단하고 임의 작성자 헤더�
     '/api/auth/accounts',
     '/api/export',
     '/api/backups',
-    '/api/documents/DC-unknown/file',
   ])
     assert.equal(
       (await call('GET', route, undefined, undefined, { 'x-crm-user': 'US-01' })).status,

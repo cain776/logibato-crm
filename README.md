@@ -42,7 +42,7 @@ node server/src/seed.ts --force                         # 초기 자료로 덮�
 
 ## 구조
 
-페이지가 있는 CRM 전체 목록(파이프라인·안건 점검·업체 정보·자료실)의 기본 조회는 페이지당 200건임. 페이지당 행 수 선택으로 조정할 수 있음.
+페이지가 있는 CRM 전체 목록(파이프라인·활동 기록·활동 점검·업체 정보)의 기본 조회는 페이지당 200건임. 페이지당 행 수 선택으로 조정할 수 있음.
 
 파이프라인 진행 상황은 각 사업·서비스에 연결된 안건의 시작일(`startedAt`)이 가장 최근인 내용을 표시함. 같은 시작일이면 수정일로 비교함. 연결 안건이 없는 줄에는 업체 전체 진행 상황을 대신 표시하지 않음.
 
@@ -52,9 +52,9 @@ node server/src/seed.ts --force                         # 초기 자료로 덮�
 Logibato-crm/
 ├─ frontend/            React 19 + TypeScript + Vite. 관리자 공통 UI(design-system) 복사본 사용
 │  └─ src/
-│     ├─ app/           라우터·AppShell·헤더 탭 (/crm/pipeline·weekly·documents·companies·settings)
-│     ├─ pages/crm/     파이프라인·업체 정보(목록·상세 분할)·업체 점검·자료실·설정
-│     ├─ features/      companies·cases·pipeline·weekly·documents·accounts·auth 입력 팝업·편집
+│     ├─ app/           라우터·AppShell·헤더 탭 (/crm/dashboard·pipeline·activities·weekly·news·companies·설정)
+│     ├─ pages/crm/     대시보드·파이프라인·활동·일정·업체 점검·업체 뉴스·업체 정보(목록·상세 분할)·설정
+│     ├─ features/      companies·cases·pipeline·weekly·news·accounts·auth 입력 팝업·편집
 │     ├─ entities/crm/  자료 형태·표시 문구·조회 훅·목록 정렬
 │     ├─ design-system/ 공통 UI (수정 금지)
 │     └─ shared/        API 호출·파일 내려받기·여러 줄 입력
@@ -75,7 +75,7 @@ Logibato-crm/
 
 ## 자료 저장
 
-- `data/{companies,cases,activities,documents,weekly-reports}.json`과 `data/settings.json`임. 파일 하나가 컬렉션 하나임.
+- `data/{companies,cases,activities,weekly-reports,company-news}.json`과 `data/settings.json`임. 파일 하나가 컬렉션 하나임.
 - 로그인 계정은 `data/auth-accounts.json`에 별도로 저장함. `data/` 전체가 Git 제외 대상임.
 - 영업 관리 > 업체 뉴스의 기사는 `data/company-news.json`에 업체별로 저장함. 표 툴바의 뉴스 수집에서 조회기간(기본 최근 30일, 최대 1년)을 정할 때만 종료 업체를 뺀 전체 업체를 NAVER API HUB 뉴스 검색(관련도순)으로 찾음. 기사는 지우기 전까지 쌓으며, 업체와 관계없이 제목이 60% 이상 같은 기사는 최신 1건만 남기고 업체마다 달별 최신 5건만 남김. 업체와 관계없는 기사는 화면에서 지울 수 있으며 지운 기사는 업체별 제외 목록에 남겨 다시 수집해도 넣지 않음. 다시 수집할 수 있는 값이라 업무 JSON 내보내기에는 넣지 않음.
 - 네이버 API 키는 Git 제외 파일 `.local/naver-news.env`에 `CRM_NAVER_API_KEY_ID`·`CRM_NAVER_API_KEY`로 둠(같은 이름의 환경 변수가 있으면 그 값이 앞섬). 수집할 때마다 읽으므로 키를 재발급하면 파일만 바꾸면 됨. 키는 네이버 클라우드 플랫폼 콘솔 > NAVER API HUB > Application의 인증 정보에서 확인함.

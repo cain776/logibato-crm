@@ -48,7 +48,7 @@ const settings: Settings = {
     serviceType: ['Express', 'Fulfillment'],
     route: [],
     activityType: [],
-    documentType: [],
+
     source: [],
   },
 };
@@ -72,7 +72,7 @@ function showPage(page: ReactNode, cases = [item]) {
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
   client.setQueryData(['crm', 'companies'], { items: [company] });
-  client.setQueryData(['crm', 'company', company.id], { company, cases, documents: [] });
+  client.setQueryData(['crm', 'company', company.id], { company, cases });
   client.setQueryData(['crm', 'cases'], { items: cases });
   client.setQueryData(['crm', 'settings'], settings);
   render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);

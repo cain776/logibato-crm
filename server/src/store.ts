@@ -215,4 +215,3 @@ export async function listBackups() {
   );
 }
 
-export const filesRoot = path.join(dataRoot, 'files');

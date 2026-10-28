@@ -68,14 +68,12 @@ export function CompaniesPage({
     onSelect(id);
   }
 
-  // 종료한 업체는 상태로 관리함. 안건·자료가 없는(잘못 등록한) 업체만 지우며 최종 판정은 서버가 함.
+  // 종료한 업체는 상태로 관리함. 활동이 없는(잘못 등록한) 업체만 지우며 최종 판정은 서버가 함.
   function destroy() {
     if (!selected.data) return;
-    const { company, cases, documents } = selected.data;
-    if (cases.length || documents.length)
-      return setNotice(
-        '활동·자료가 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
-      );
+    const { company, cases } = selected.data;
+    if (cases.length)
+      return setNotice('활동이 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.');
     if (!window.confirm(`'${company.name}' 업체를 삭제할까요? 삭제한 업체는 되돌릴 수 없습니다.`))
       return;
     remove.mutate(company, {

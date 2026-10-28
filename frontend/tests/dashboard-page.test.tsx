@@ -80,7 +80,7 @@ const settings: Settings = {
     serviceType: [],
     route: [],
     activityType: [],
-    documentType: [],
+
     source: [],
   },
 };

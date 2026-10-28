@@ -23,7 +23,7 @@ test('업체 분류는 읽기 전용 선택값과 기존 값을 함께 표시하
       serviceType: ['Express'],
       route: ['KR-JP'],
       activityType: ['미팅'],
-      documentType: ['견적서'],
+
       source: ['소개'],
     },
   };

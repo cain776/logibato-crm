@@ -136,11 +136,7 @@ export function CrmApp() {
         {logoutError && <InlineMessage>{logoutError}</InlineMessage>}
         <Outlet />
         {mobile && (
-          <MobileTabBar
-            active={active?.id ?? 'pipeline'}
-            role={user.role}
-            onNavigate={(menu) => go(menu)}
-          />
+          <MobileTabBar active={active?.id ?? 'dashboard'} onNavigate={(menu) => go(menu)} />
         )}
       </div>
     </AppShell>

@@ -35,13 +35,6 @@ export function downloadBlob(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function formatBytes(size?: number): string {
-  if (!size) return '';
-  if (size < 1024) return `${size}B`;
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)}KB`;
-  return `${(size / 1024 / 1024).toFixed(1)}MB`;
-}
-
 /** 표시 순서의 제목·값을 XLSX로 내려받음. 값은 모두 문자열로 보존함. */
 export async function downloadExcel(
   name: string,

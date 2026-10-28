@@ -11,18 +11,16 @@ import {
   probabilityTone,
   businessTone,
   statusLabels,
-  userName,
   type CaseView,
   type CompanyView,
-  type DocumentView,
   type NewsArticle,
   type Settings,
 } from '../../entities/crm/model';
 import { column } from '../../entities/crm/table';
 import { pipelineForCase } from '../../entities/crm/pipelines';
-import { formatBytes, koreanDate } from '../../shared/lib/files';
+import { koreanDate } from '../../shared/lib/files';
 
-// 목록 화면(파이프라인·주간 점검·업체 정보·자료실)의 컬럼 정의임.
+// 목록 화면(파이프라인·활동·업체 점검·업체 정보·업체 뉴스)의 컬럼 정의임.
 
 /** 활동·일정 › 활동 기록 표 컬럼임(기획 11.3). 지난 다음 연락일(끝내지 않은 할 일)은 danger임. */
 export function activityColumns(settings: Settings | undefined, now: string) {
@@ -231,61 +229,6 @@ export function newsMenu(
 ): ContextMenuItem[] {
   return [
     { id: 'open', label: '원문 열기', onSelect: () => openArticle(row) },
-    { id: 'delete', label: '삭제', tone: 'danger', onSelect: () => onDelete(row) },
-  ];
-}
-
-/** 파일은 서버에서 내려받고 링크는 새 창으로 엶. */
-export function openDocument(row: DocumentView) {
-  if (row.storage === 'link' && row.url) window.open(row.url, '_blank', 'noopener');
-  else window.open(`/api/documents/${encodeURIComponent(row.id)}/file`, '_blank');
-}
-
-export function documentColumns(settings: Settings | undefined, withCompany: boolean) {
-  return [
-    column<DocumentView>(
-      'open',
-      '열기',
-      72,
-      (row) => (row.storage === 'link' ? '링크' : '내려받기'),
-      {
-        onActivate: openDocument,
-        actionDisplay: 'text',
-        sortable: false,
-        contentAlign: 'center',
-      },
-    ),
-    column<DocumentView>('title', '제목', 220, (row) => row.title, { grow: 1 }),
-    column<DocumentView>('type', '유형', 100, (row) => row.type),
-    ...(withCompany
-      ? [column<DocumentView>('companyName', '업체', 140, (row) => row.companyName || '공용 자료')]
-      : []),
-    column<DocumentView>('caseTitle', '활동', 170, (row) => row.caseTitle ?? ''),
-    column<DocumentView>('version', '버전', 70, (row) => row.version ?? ''),
-    column<DocumentView>('sentAt', '전달일', 100, (row) => row.sentAt ?? ''),
-    column<DocumentView>('sentTo', '전달 대상', 120, (row) => row.sentTo ?? ''),
-    column<DocumentView>('file', '파일·링크', 200, (row) =>
-      row.storage === 'link'
-        ? (row.url ?? '')
-        : `${row.fileName ?? ''} ${formatBytes(row.size)}`.trim(),
-    ),
-    column<DocumentView>('author', '등록자', 84, (row) => userName(settings, row.createdBy)),
-    column<DocumentView>('createdAt', '등록일', 100, (row) => row.createdAt.slice(0, 10)),
-  ];
-}
-
-export function documentMenu(
-  row: DocumentView,
-  onEdit: (row: DocumentView) => void,
-  onDelete: (row: DocumentView) => void,
-): ContextMenuItem[] {
-  return [
-    {
-      id: 'open',
-      label: row.storage === 'link' ? '링크 열기' : '내려받기',
-      onSelect: () => openDocument(row),
-    },
-    { id: 'edit', label: '정보 수정', onSelect: () => onEdit(row) },
     { id: 'delete', label: '삭제', tone: 'danger', onSelect: () => onDelete(row) },
   ];
 }

@@ -9,7 +9,6 @@ const collectionLabels: Record<string, string> = {
   companies: '업체',
   cases: '활동',
   activities: '진행 업데이트',
-  documents: '자료',
   'weekly-reports': '주간 보고',
   settings: '설정',
   'auth-accounts': '로그인 계정',

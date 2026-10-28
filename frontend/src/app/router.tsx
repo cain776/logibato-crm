@@ -3,7 +3,6 @@ import { EmptyState, ErrorBoundary } from '../design-system';
 import { ActivitiesPage } from '../pages/crm/ActivitiesPage';
 import { DashboardPage } from '../pages/crm/DashboardPage';
 import { CompaniesPage } from '../pages/crm/CompaniesPage';
-import { DocumentsPage } from '../pages/crm/DocumentsPage';
 import { NewsPage } from '../pages/crm/NewsPage';
 import { PipelinePage } from '../pages/crm/PipelinePage';
 import { SettingsPage } from '../pages/crm/SettingsPage';
@@ -131,7 +130,6 @@ function CrmRoute() {
         onOpenCase={(company, caseId) => openPipeline(company, caseId)}
       />
     );
-  if (menuId === 'documents') return <DocumentsPage onOpenCompany={openCompany} />;
   if (menuId === 'settings' || menuId === 'codes')
     return (
       <Navigate

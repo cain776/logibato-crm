@@ -169,22 +169,6 @@ export type Activity = Base & {
   sourceReportId?: string;
 };
 
-export type DocumentRecord = Base & {
-  companyId?: string;
-  caseId?: string;
-  title: string;
-  type: string;
-  version?: string;
-  storage: 'file' | 'link';
-  fileName?: string;
-  size?: number;
-  mimeType?: string;
-  url?: string;
-  sentAt?: string;
-  sentTo?: string;
-  memo?: string;
-};
-
 export type WeeklyReport = Base & {
   week: string;
   department: string;
@@ -193,8 +177,7 @@ export type WeeklyReport = Base & {
   status: 'draft' | 'confirmed';
 };
 
-export type SelectionGroup =
-  'category' | 'serviceType' | 'route' | 'activityType' | 'documentType' | 'source';
+export type SelectionGroup = 'category' | 'serviceType' | 'route' | 'activityType' | 'source';
 export type User = { id: string; name: string; email?: string; active: boolean };
 export type Settings = {
   updatedAt: string;

@@ -236,7 +236,6 @@ test('이전 코드 설정을 백업 후 제거하고 담당자와 업무의 서
   assert.deepEqual(Object.keys(settings.options).sort(), [
     'activityType',
     'category',
-    'documentType',
     'route',
     'serviceType',
     'source',
@@ -905,39 +904,6 @@ test('주간 보고 줄이 연결된 안건은 삭제하지 않고 안건과 보
     (row: any) => row.id === imported.body.reportId,
   );
   assert.equal(report.activityCount, 1);
-});
-
-test('연결 자료가 있는 안건은 삭제하지 않고 안건과 자료를 보존함', async () => {
-  const company = await call('POST', '/api/companies', {
-    name: '자료안건삭제상사',
-    category: '화주',
-    ownerId: 'US-01',
-  });
-  const item = (
-    await call('POST', '/api/cases', {
-      companyId: company.body.id,
-      title: '해상 견적',
-      ownerId: 'US-01',
-    })
-  ).body;
-  const document = await call('POST', '/api/documents', {
-    companyId: company.body.id,
-    caseId: item.id,
-    title: '견적서',
-    type: '견적서',
-    url: 'https://example.com/quote.pdf',
-  });
-  assert.equal(document.status, 201);
-  const refused = await call('DELETE', `/api/cases/${item.id}`, { updatedAt: item.updatedAt });
-  assert.equal(refused.status, 409);
-  assert.equal(refused.body.code, 'IN_USE');
-  const saved = (await call('GET', '/api/cases')).body.items.find((row: any) => row.id === item.id);
-  assert.equal(saved.updatedAt, item.updatedAt);
-  assert.ok(
-    (await call('GET', '/api/documents')).body.items.some(
-      (row: any) => row.id === document.body.id,
-    ),
-  );
 });
 
 test('업체 뉴스는 기간을 정해 종료 업체를 뺀 전체를 수집하고 유사 제목·달별 5건·삭제 기사를 정리함', async () => {

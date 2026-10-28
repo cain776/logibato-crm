@@ -1,25 +1,19 @@
-import { createReadStream } from 'node:fs';
-import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { companyStatuses, shiftWeek, weekMonday, type DocumentRecord } from './domain.ts';
+import { companyStatuses, shiftWeek, weekMonday } from './domain.ts';
 import {
   activities,
   cases,
   companies,
-  documents,
   readSettings,
   selectionDefaults,
   settings,
   weeklyReports,
 } from './db.ts';
-import { badRequest, date, text, type Request, type Router } from './http.ts';
+import { badRequest, text, type Request, type Router } from './http.ts';
 import { generateReport, normalizeName, parseReport, type Section } from './report.ts';
 import { activityInput, recordActivities, type ActivityInput } from './routes-core.ts';
-import { HttpError, filesRoot, listBackups } from './store.ts';
+import { listBackups } from './store.ts';
 
 type Body = Record<string, unknown>;
-const FILE_LIMIT = 20 * 1024 * 1024;
-const fileTypes = /\.(pdf|xlsx|xls|csv|docx|doc|pptx|ppt|png|jpe?g|txt|zip)$/i;
 
 function validWeek(value: unknown, field = '주차'): string {
   const week = text(value, field, true, 8)!;
@@ -140,45 +134,6 @@ async function importReport(body: Body, user: string) {
   return { reportId: report.id, activityCount: saved.length, companyCount: created };
 }
 
-// ── 자료 ─────────────────────────────────────────────────
-
-function documentInput(body: Body) {
-  return {
-    companyId: text(body.companyId, '업체', false, 50),
-    caseId: text(body.caseId, '안건', false, 50),
-    title: text(body.title, '제목', true, 200)!,
-    type: text(body.type, '자료 유형', true, 50)!,
-    version: text(body.version, '버전', false, 50),
-    url: text(body.url, '링크', false, 1000),
-    sentAt: date(body.sentAt, '전달일'),
-    sentTo: text(body.sentTo, '전달 대상', false, 200),
-    memo: text(body.memo, '메모', false, 2000),
-  };
-}
-
-const safeFileName = (name: string) =>
-  path
-    .basename(name)
-    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
-    .slice(0, 180) || 'file';
-
-async function documentList() {
-  const [items, allCompanies, allCases] = await Promise.all([
-    documents.all(),
-    companies.all(),
-    cases.all(),
-  ]);
-  const names = new Map(allCompanies.map((item) => [item.id, item.name]));
-  const titles = new Map(allCases.map((item) => [item.id, item.title]));
-  return items
-    .map((item) => ({
-      ...item,
-      companyName: item.companyId ? (names.get(item.companyId) ?? '') : '',
-      caseTitle: item.caseId ? (titles.get(item.caseId) ?? '') : '',
-    }))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-}
-
 // ── 경로 ─────────────────────────────────────────────────
 
 export function registerExtraRoutes(router: Router) {
@@ -230,101 +185,13 @@ export function registerExtraRoutes(router: Router) {
         ),
       );
     })
-    .get('/api/documents', async () => ({ items: await documentList() }))
-    .post('/api/documents', async (request: Request) => {
-      const input = documentInput(await request.json<Body>());
-      if (!input.url) throw badRequest('링크를 입력해주세요.');
-      return documents.transact((draft) =>
-        draft.insert(
-          { ...input, storage: 'link' } as Omit<
-            DocumentRecord,
-            'id' | 'createdAt' | 'updatedAt' | 'createdBy'
-          >,
-          request.user,
-        ),
-      );
-    })
-    .post('/api/documents/file', async (request: Request) => {
-      let meta: Body;
-      try {
-        meta = JSON.parse(request.query.get('meta') ?? '{}') as Body;
-      } catch {
-        throw badRequest('자료 정보 형식이 올바르지 않습니다.');
-      }
-      const fileName = safeFileName(text(meta.fileName, '파일 이름', true, 255)!);
-      if (!fileTypes.test(fileName)) throw badRequest('허용하지 않는 파일 형식입니다.');
-      const input = documentInput(meta);
-      const bytes = await request.bytes(FILE_LIMIT);
-      if (!bytes.length) throw badRequest('빈 파일은 등록할 수 없습니다.');
-      const record = await documents.transact((draft) =>
-        draft.insert(
-          {
-            ...input,
-            url: undefined,
-            storage: 'file',
-            fileName,
-            size: bytes.length,
-            mimeType: String(request.raw.headers['content-type'] ?? 'application/octet-stream'),
-          },
-          request.user,
-        ),
-      );
-      try {
-        await mkdir(path.join(filesRoot, record.id), { recursive: true });
-        await writeFile(path.join(filesRoot, record.id, fileName), bytes);
-      } catch (error) {
-        await documents.transact((draft) => draft.remove(record.id));
-        throw error;
-      }
-      return record;
-    })
-    .put('/api/documents/:id', async (request: Request) => {
-      const body = await request.json<Body>();
-      const input = documentInput(body);
-      return documents.transact((draft) => {
-        const current = draft.find(request.params.id);
-        if (current.storage === 'link' && !input.url) throw badRequest('링크를 입력해주세요.');
-        return draft.update(
-          request.params.id,
-          { ...input, url: current.storage === 'link' ? input.url : undefined },
-          text(body.updatedAt, '수정 기준', true),
-        );
-      });
-    })
-    .get('/api/documents/:id/file', async ({ params }, response) => {
-      const record = await documents.get(params.id);
-      if (record.storage !== 'file' || !record.fileName)
-        throw new HttpError(404, 'NOT_FOUND', '내려받을 파일이 없습니다.');
-      const file = path.join(filesRoot, record.id, record.fileName);
-      const info = await stat(file).catch(() => {
-        throw new HttpError(404, 'NOT_FOUND', '저장된 파일을 찾을 수 없습니다.');
-      });
-      response.writeHead(200, {
-        'content-type': record.mimeType || 'application/octet-stream',
-        'content-length': info.size,
-        'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(record.fileName)}`,
-      });
-      await new Promise<void>((resolve, reject) =>
-        createReadStream(file).on('error', reject).on('end', resolve).pipe(response),
-      );
-    })
-    .delete('/api/documents/:id', async (request: Request) => {
-      const body = await request.json<Body>();
-      const expectedUpdatedAt = text(body.updatedAt, '수정 기준', true)!;
-      const removed = await documents.transact((draft) =>
-        draft.remove(request.params.id, expectedUpdatedAt),
-      );
-      await rm(path.join(filesRoot, removed.id), { recursive: true, force: true });
-      return removed;
-    })
     .get('/api/settings', readSettings)
     .get('/api/backups', async () => ({ items: await listBackups() }))
     .get('/api/export', async (_request, response) => {
-      const [a, b, c, d, e, f] = await Promise.all([
+      const [a, b, c, e, f] = await Promise.all([
         companies.all(),
         cases.all(),
         activities.all(),
-        documents.all(),
         weeklyReports.all(),
         settings.read(),
       ]);
@@ -334,7 +201,6 @@ export function registerExtraRoutes(router: Router) {
           companies: a,
           cases: b,
           activities: c,
-          documents: d,
           weeklyReports: e,
           settings: f,
         },

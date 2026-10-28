@@ -3,7 +3,6 @@ import { api, ApiError } from '../../shared/api/client';
 import type {
   CaseView,
   CompanyView,
-  DocumentView,
   GeneratedReport,
   NewsArticle,
   Settings,
@@ -24,7 +23,6 @@ export const useCompanies = () =>
 export type CompanyDetail = {
   company: CompanyView;
   cases: CaseView[];
-  documents: DocumentView[];
 };
 export const useCompanyDetail = (id: string | undefined) =>
   useQuery({
@@ -44,13 +42,6 @@ export const useCases = () =>
   useQuery({
     queryKey: key('cases'),
     queryFn: () => api<Items<CaseView>>('GET', '/cases'),
-    select: (data) => data.items,
-  });
-
-export const useDocuments = () =>
-  useQuery({
-    queryKey: key('documents'),
-    queryFn: () => api<Items<DocumentView>>('GET', '/documents'),
     select: (data) => data.items,
   });
 

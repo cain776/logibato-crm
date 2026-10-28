@@ -3,7 +3,6 @@ import {
   type Case,
   type Company,
   type CompanyNews,
-  type DocumentRecord,
   type SelectionGroup,
   type Settings,
   type SettingsView,
@@ -14,7 +13,6 @@ import { Collection, JsonDocument } from './store.ts';
 export const companies = new Collection<Company>('companies', 'CO');
 export const cases = new Collection<Case>('cases', 'CS');
 export const activities = new Collection<Activity>('activities', 'AC');
-export const documents = new Collection<DocumentRecord>('documents', 'DC');
 export const weeklyReports = new Collection<WeeklyReport>('weekly-reports', 'WR');
 export const companyNews = new Collection<CompanyNews>('company-news', 'NW');
 
@@ -24,7 +22,6 @@ export const selectionDefaults: Record<SelectionGroup, string[]> = {
   serviceType: ['Express', 'Fulfillment', 'Freight Forwarding', 'B2B', 'ETC'],
   route: ['KR-JP', 'KR-WW', 'UPS', 'FEDEX', 'Resell'],
   activityType: ['미팅', '통화', '메일', '견적', '제안', '계약', '입고', 'CS', '내부 검토', '메모'],
-  documentType: ['회사소개서', '견적서', '제안서', '계약서', 'SOP', '요율표', '회의록', '기타'],
   source: ['소개', '인바운드', '아웃바운드', '전시회', '플랫폼', '기존 거래'],
 };
 

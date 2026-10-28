@@ -73,7 +73,7 @@ const staffSettings = {
     serviceType: [],
     route: [],
     activityType: [],
-    documentType: [],
+
     source: [],
   },
   users: [

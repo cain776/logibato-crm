@@ -116,30 +116,5 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   return parse<T>(response, path, requestGeneration);
 }
 
-/** 파일 본문을 그대로 보내고 자료 정보는 query로 전달함. */
-export async function uploadFile<T>(path: string, file: File, meta: object): Promise<T> {
-  const requestGeneration = sessionGeneration;
-  const query = encodeURIComponent(JSON.stringify({ ...meta, fileName: file.name }));
-  let response: Response;
-  try {
-    response = await fetch(`/api${path}?meta=${query}`, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {
-        'content-type': file.type || 'application/octet-stream',
-        ...csrfHeaders('POST', path),
-      },
-      body: file,
-    });
-  } catch {
-    throw new ApiError(
-      0,
-      'NETWORK',
-      'CRM 서버에 연결하지 못했습니다. 서버 실행 상태를 확인해주세요.',
-    );
-  }
-  return parse<T>(response, path, requestGeneration);
-}
-
 export const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : '알 수 없는 오류가 발생했습니다.';

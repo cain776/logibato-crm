@@ -17,7 +17,7 @@ import {
   type Contact,
   type Pipeline,
 } from './domain.ts';
-import { activities, cases, companies, documents } from './db.ts';
+import { activities, cases, companies } from './db.ts';
 import { amount, badRequest, date, list, oneOf, text, type Request, type Router } from './http.ts';
 import { removeCompanyNews } from './news.ts';
 import { normalizeName } from './report.ts';
@@ -284,17 +284,9 @@ export function registerCoreRoutes(router: Router) {
       return { items: companyViews(items, allCases) };
     })
     .get('/api/companies/:id', async ({ params }) => {
-      const [company, allCases, allDocuments] = await Promise.all([
-        companies.get(params.id),
-        cases.all(),
-        documents.all(),
-      ]);
+      const [company, allCases] = await Promise.all([companies.get(params.id), cases.all()]);
       const own = allCases.filter((item) => item.companyId === company.id);
-      return {
-        company: companyViews([company], own)[0],
-        cases: own,
-        documents: allDocuments.filter((item) => item.companyId === company.id),
-      };
+      return { company: companyViews([company], own)[0], cases: own };
     })
     .post('/api/companies', async (request: Request) => {
       const input = companyInput(await request.json<Body>());
@@ -348,20 +340,16 @@ export function registerCoreRoutes(router: Router) {
         );
       });
     })
-    // 종료한 업체는 상태로 구분함. 안건·자료가 없는(잘못 등록한) 업체만 지움. 먼저 변경된 업체는 409로 거절함.
+    // 종료한 업체는 상태로 구분함. 활동이 없는(잘못 등록한) 업체만 지움. 먼저 변경된 업체는 409로 거절함.
     .delete('/api/companies/:id', async (request: Request) => {
       const body = await request.json<Body>();
       const expectedUpdatedAt = text(body.updatedAt, '수정 기준', true)!;
-      const [allCases, allActivities, allDocuments] = await Promise.all([
-        cases.all(),
-        activities.all(),
-        documents.all(),
-      ]);
-      if ([...allCases, ...allActivities, ...allDocuments].some((item) => item.companyId === request.params.id))
+      const [allCases, allActivities] = await Promise.all([cases.all(), activities.all()]);
+      if ([...allCases, ...allActivities].some((item) => item.companyId === request.params.id))
         throw new HttpError(
           409,
           'IN_USE',
-          '안건·자료가 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
+          '활동이 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
         );
       const removed = await companies.transact((draft) =>
         draft.remove(request.params.id, expectedUpdatedAt),
@@ -388,18 +376,18 @@ export function registerCoreRoutes(router: Router) {
         return draft.update(current.id, input, expectedUpdatedAt);
       });
     })
-    // 주간 보고 줄·자료가 연결되지 않은(잘못 등록한) 안건만 지움. 먼저 변경된 안건은 다시 확인해야 함.
+    // 주간 보고 줄이 연결되지 않은(잘못 등록한) 활동만 지움. 먼저 변경된 활동은 다시 확인해야 함.
     .delete('/api/cases/:id', async (request: Request) => {
       const body = await request.json<Body>();
       const expectedUpdatedAt = text(body.updatedAt, '수정 기준', true)!;
       return cases.transact(async (draft) => {
         const current = draft.find(request.params.id, expectedUpdatedAt);
-        const [allActivities, allDocuments] = await Promise.all([activities.all(), documents.all()]);
-        if ([...allActivities, ...allDocuments].some((item) => item.caseId === current.id))
+        const allActivities = await activities.all();
+        if (allActivities.some((item) => item.caseId === current.id))
           throw new HttpError(
             409,
             'IN_USE',
-            '주간 보고에서 가져온 기록이나 자료가 연결된 활동은 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
+            '주간 보고에서 가져온 기록이 연결된 활동은 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
           );
         return draft.remove(current.id);
       });

@@ -71,7 +71,7 @@ beforeEach(() => {
             serviceType: [],
             route: [],
             activityType: [],
-            documentType: [],
+
             source: [],
           },
           updatedAt: company.updatedAt,

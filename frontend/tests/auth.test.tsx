@@ -6,7 +6,7 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { AuthGate } from '../src/app/AuthGate';
 import { PasswordEditor } from '../src/features/auth/PasswordEditor';
 import { LoginPage } from '../src/pages/auth/LoginPage';
-import { api, getSession, setSession, uploadFile, type Session } from '../src/shared/api/client';
+import { api, getSession, setSession, type Session } from '../src/shared/api/client';
 
 const signedIn: Session = {
   user: {
@@ -267,14 +267,9 @@ test('비밀번호 길이의 최소·최대는 UTF-16 코드 단위가 아닌 Un
   expect(getSession()?.user).toBeNull();
 });
 
-test.each([
-  ['api', false],
-  ['api', true],
-  ['upload', false],
-  ['upload', true],
-] as const)(
-  '%s (동일 계정=%s): 이전 세션의 지연된 401은 새 로그인과 새 업무 캐시를 지우지 않음',
-  async (kind, sameUser) => {
+test.each([false, true] as const)(
+  '동일 계정=%s: 이전 세션의 지연된 401은 새 로그인과 새 업무 캐시를 지우지 않음',
+  async (sameUser) => {
     let finish!: (response: Response) => void;
     const delayedResponse = new Promise<Response>((resolve) => {
       finish = resolve;
@@ -289,14 +284,7 @@ test.each([
     );
     await screen.findByText('인증된 업무 화면');
 
-    const request =
-      kind === 'api'
-        ? api('GET', '/companies')
-        : uploadFile(
-            '/documents',
-            new File(['pending report'], 'report.txt', { type: 'text/plain' }),
-            { companyId: 'CO-OLD' },
-          );
+    const request = api('GET', '/companies');
     const outcome = request.catch((error: unknown) => error);
     client.setQueryData(['crm', 'companies'], { items: [{ id: 'CO-OLD' }] });
     const nextSession: Session = {

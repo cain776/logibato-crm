@@ -1209,3 +1209,25 @@ test('견적은 버전을 쌓고, 계약을 처음 넣으면 기본 인계 항�
     200,
   );
 });
+
+test('분기 수주 건수 목표는 처음 저장하면 만들고 이후 수정은 수정 기준이 같아야 함', async () => {
+  assert.equal((await call('PUT', '/api/targets/2026-Q5', { wonCount: 3 })).status, 400);
+  assert.equal((await call('PUT', '/api/targets/2026-Q4', { wonCount: 1.5 })).status, 400);
+  const created = await call('PUT', '/api/targets/2026-Q4', { wonCount: 12 });
+  assert.equal(created.status, 200);
+  assert.equal(created.body.quarter, '2026-Q4');
+  assert.equal(created.body.wonCount, 12);
+  // 이미 있는 분기를 기준 없이 고치면 다른 사람의 먼저 저장을 덮지 않게 409로 막음.
+  assert.equal((await call('PUT', '/api/targets/2026-Q4', { wonCount: 9 })).status, 409);
+  const updated = await call('PUT', '/api/targets/2026-Q4', {
+    wonCount: 15,
+    updatedAt: created.body.updatedAt,
+  });
+  assert.equal(updated.body.id, created.body.id);
+  assert.equal(updated.body.wonCount, 15);
+  const list = await call('GET', '/api/targets');
+  assert.deepEqual(
+    list.body.items.map((item: { quarter: string; wonCount: number }) => [item.quarter, item.wonCount]),
+    [['2026-Q4', 15]],
+  );
+});

@@ -6,6 +6,7 @@ import { CompaniesPage } from '../pages/crm/CompaniesPage';
 import { NewsPage } from '../pages/crm/NewsPage';
 import { PipelinePage } from '../pages/crm/PipelinePage';
 import { QuotesPage } from '../pages/crm/QuotesPage';
+import { ReportsPage } from '../pages/crm/ReportsPage';
 import { SettingsPage } from '../pages/crm/SettingsPage';
 import { WeeklyPage } from '../pages/crm/WeeklyPage';
 import { CrmApp } from './CrmApp';
@@ -117,6 +118,14 @@ function CrmRoute() {
   if (menuId === 'quotes')
     return (
       <QuotesPage
+        onOpenLine={(company, business, service) =>
+          openPipeline(company, undefined, false, business, service || undefined)
+        }
+      />
+    );
+  if (menuId === 'reports')
+    return (
+      <ReportsPage
         onOpenLine={(company, business, service) =>
           openPipeline(company, undefined, false, business, service || undefined)
         }

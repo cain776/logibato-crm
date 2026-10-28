@@ -6,6 +6,7 @@ import {
   type CompanyNews,
   type SelectionGroup,
   type Settings,
+  type Target,
   type SettingsView,
   type WeeklyReport,
 } from './domain.ts';
@@ -16,6 +17,7 @@ export const cases = new Collection<Case>('cases', 'CS');
 export const activities = new Collection<Activity>('activities', 'AC');
 export const weeklyReports = new Collection<WeeklyReport>('weekly-reports', 'WR');
 export const quotes = new Collection<Quote>('quotes', 'QT');
+export const targets = new Collection<Target>('targets', 'TG');
 export const companyNews = new Collection<CompanyNews>('company-news', 'NW');
 
 /** 업무 입력의 기본 선택값임. 별도 편집·사용 중지 기능은 두지 않음. */

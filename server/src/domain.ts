@@ -212,6 +212,13 @@ export type Quote = Base & {
   handover: QuoteHandoverItem[];
 };
 
+/** 분기 수주 건수 목표(기획 13.2)임. 분기 하나에 한 건만 둠. */
+export type Target = Base & {
+  /** 분기 `2026-Q4`. */
+  quarter: string;
+  wonCount: number;
+};
+
 export type WeeklyReport = Base & {
   week: string;
   department: string;

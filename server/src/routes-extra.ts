@@ -7,12 +7,13 @@ import {
   readSettings,
   selectionDefaults,
   settings,
+  targets,
   weeklyReports,
 } from './db.ts';
 import { badRequest, text, type Request, type Router } from './http.ts';
 import { generateReport, normalizeName, parseReport, type Section } from './report.ts';
 import { activityInput, recordActivities, type ActivityInput } from './routes-core.ts';
-import { listBackups } from './store.ts';
+import { HttpError, listBackups } from './store.ts';
 
 type Body = Record<string, unknown>;
 
@@ -186,16 +187,45 @@ export function registerExtraRoutes(router: Router) {
         ),
       );
     })
+    // 분기 수주 건수 목표(기획 13.2). 처음 저장은 만들고, 이후 수정은 수정 기준이 같아야 함.
+    .get('/api/targets', async () => ({ items: await targets.all() }))
+    .put('/api/targets/:quarter', async (request: Request) => {
+      const quarter = request.params.quarter;
+      if (!/^\d{4}-Q[1-4]$/.test(quarter))
+        throw badRequest('분기 형식이 올바르지 않습니다. 예: 2026-Q4');
+      const body = await request.json<Body>();
+      const wonCount = body.wonCount;
+      if (
+        typeof wonCount !== 'number' ||
+        !Number.isInteger(wonCount) ||
+        wonCount < 0 ||
+        wonCount > 9999
+      )
+        throw badRequest('수주 건수 목표는 0 이상 9999 이하의 정수로 입력해주세요.');
+      const expectedUpdatedAt = text(body.updatedAt, '수정 기준', false);
+      return targets.transact((draft) => {
+        const current = draft.items.find((item) => item.quarter === quarter);
+        if (current) return draft.update(current.id, { wonCount }, expectedUpdatedAt ?? '-');
+        if (expectedUpdatedAt)
+          throw new HttpError(
+            409,
+            'CONFLICT',
+            '다른 사용자가 먼저 변경했습니다. 최신 내용을 다시 확인해주세요.',
+          );
+        return draft.insert({ quarter, wonCount }, request.user);
+      });
+    })
     .get('/api/settings', readSettings)
     .get('/api/backups', async () => ({ items: await listBackups() }))
     .get('/api/export', async (_request, response) => {
-      const [a, b, c, e, f, g] = await Promise.all([
+      const [a, b, c, e, f, g, h] = await Promise.all([
         companies.all(),
         cases.all(),
         activities.all(),
         weeklyReports.all(),
         settings.read(),
         quotes.all(),
+        targets.all(),
       ]);
       const body = JSON.stringify(
         {
@@ -204,6 +234,7 @@ export function registerExtraRoutes(router: Router) {
           cases: b,
           activities: c,
           quotes: g,
+          targets: h,
           weeklyReports: e,
           settings: f,
         },

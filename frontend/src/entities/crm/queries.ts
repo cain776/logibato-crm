@@ -9,6 +9,7 @@ import type {
   WeeklyReportSummary,
 } from './model';
 import type { QuoteView } from './quotes';
+import type { Target } from './reports';
 
 // 모든 CRM 조회는 ['crm', ...] 키를 씀. 저장 후 전체를 다시 조회해 목록·상세·파생 값을 맞춤.
 const key = (...parts: unknown[]) => ['crm', ...parts];
@@ -43,6 +44,14 @@ export const useCases = () =>
   useQuery({
     queryKey: key('cases'),
     queryFn: () => api<Items<CaseView>>('GET', '/cases'),
+    select: (data) => data.items,
+  });
+
+/** 분기 수주 건수 목표(기획 13.2)임. */
+export const useTargets = () =>
+  useQuery({
+    queryKey: key('targets'),
+    queryFn: () => api<Items<Target>>('GET', '/targets'),
     select: (data) => data.items,
   });
 

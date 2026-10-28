@@ -274,10 +274,12 @@
   padding: var(--lb-space-3) var(--lb-space-4);
   overflow-wrap: anywhere;
 }
-/* 안건 목록은 카드 폭을 꽉 채우고 줄 여백을 카드 머리와 같은 16px로 둠. */
+/* 활동 목록(타임라인)은 카드 폭을 꽉 채우고 줄 여백을 카드 머리와 같은 16px로 둠. 맨 위에 다음 연락 요약이 있으면 그 아래에서 시작함. */
 .crm-m-detail-body > .crm-case-list {
-  margin: calc(var(--lb-space-3) * -1) calc(var(--lb-space-4) * -1) 0;
-  border-top: 0;
+  margin: 0 calc(var(--lb-space-4) * -1);
+}
+.crm-m-detail-body > .crm-case-list:first-child {
+  margin-top: calc(var(--lb-space-3) * -1);
 }
 .crm-m-detail .crm-case-list > li > button {
   min-height: var(--lb-control-height);

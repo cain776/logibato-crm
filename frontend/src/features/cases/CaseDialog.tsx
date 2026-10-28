@@ -74,7 +74,7 @@ export function CaseDialog({
   }
 
   return (
-    <Modal title={item ? '안건 수정' : '안건 등록'} size="lg" onClose={requestClose}>
+    <Modal title={item ? '활동 수정' : '활동 등록'} size="lg" onClose={requestClose}>
       <div className="crm-profile-fields">
         {canLoadExisting && (
           <SegmentedControl
@@ -82,8 +82,8 @@ export function CaseDialog({
             showLabel
             value={mode}
             options={[
-              { value: 'new', label: '새 안건 등록' },
-              { value: 'existing', label: '기존 안건 불러오기' },
+              { value: 'new', label: '새 활동 등록' },
+              { value: 'existing', label: '기존 활동 불러오기' },
             ]}
             onValueChange={changeMode}
           />
@@ -117,11 +117,11 @@ export function CaseDialog({
         ) : loadingExisting ? (
           <>
             <Select
-              label="기존 안건"
+              label="기존 활동"
               showLabel
               searchable
               value={selectedExisting?.id ?? ''}
-              placeholder="불러올 안건 선택"
+              placeholder="불러올 활동 선택"
               options={matchingCases.map((entry) => ({
                 value: entry.id,
                 label: `${entry.companyName || companies.find((value) => value.id === entry.companyId)?.name || entry.companyId} · ${entry.business ? `${entry.business} · ` : ''}${entry.title}`,
@@ -132,13 +132,13 @@ export function CaseDialog({
             {!matchingCases.length && (
               <InlineMessage>
                 {companyId
-                  ? '선택한 업체에 불러올 미해결 안건이 없습니다.'
-                  : '불러올 미해결 안건이 없습니다.'}
+                  ? '선택한 업체에 불러올 진행 중 활동이 없습니다.'
+                  : '불러올 진행 중 활동이 없습니다.'}
               </InlineMessage>
             )}
             {selectedExisting && (
               <>
-                <TextInput label="안건명" showLabel readOnly value={selectedExisting.title} />
+                <TextInput label="제목" showLabel readOnly value={selectedExisting.title} />
                 <TextInput
                   label="사업"
                   showLabel
@@ -181,7 +181,7 @@ export function CaseDialog({
             onDirtyChange={setDirty}
           />
         ) : (
-          <p className="lb-help-text lb-help-text--plain">안건을 등록할 업체를 선택해주세요.</p>
+          <p className="lb-help-text lb-help-text--plain">활동을 등록할 업체를 선택해주세요.</p>
         )}
       </div>
     </Modal>

@@ -57,8 +57,8 @@ export function ReportGenerate({
           )}
           {data && !data.rows.length && (
             <EmptyState
-              title="이 주차에 주간 점검 대상 안건의 업데이트가 없습니다."
-              description="안건 점검에서 ‘주간 점검 표시’ 버튼으로 대상을 고르고 업데이트하거나 주간 보고를 가져오면 보고서가 만들어집니다."
+              title="이 주차에 주간 점검 대상 활동의 업데이트가 없습니다."
+              description="활동 점검에서 ‘주간 점검 표시’ 버튼으로 대상을 고르고 업데이트하거나 주간 보고를 가져오면 보고서가 만들어집니다."
             />
           )}
           {data && data.rows.length > 0 && (

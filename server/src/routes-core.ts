@@ -128,23 +128,28 @@ function applyPipelineClosing(input: ReturnType<typeof pipelineInput>) {
 }
 
 /**
- * 안건 입력임(v0.6). 안건은 이슈 하나이며 해결하면 해결일을 남기고 다시 열면 지움.
+ * 활동 입력임(v0.12, 예전 안건). 종료하면 종료일(해결일)을 남기고 다시 열면 지움.
  * 시작일은 비우면 오늘(처음 등록한 날)로 두고, 종료일은 시작일보다 빠를 수 없음.
+ * 다음 할 일은 하나이며 완료 여부(nextActionDone)는 할 일이 있을 때만 둠.
  */
 function caseInput(body: Body): Omit<Case, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'> {
   const status = oneOf(body.status ?? 'open', caseStatuses, '상태', true)!;
   const startedAt = date(body.startedAt, '시작일') ?? today();
   const nextActionAt = date(body.nextActionAt, '종료일');
   if (nextActionAt && nextActionAt < startedAt) throw badRequest('종료일은 시작일보다 빠를 수 없습니다.');
+  const nextAction = text(body.nextAction, '다음 할 일', false, 500);
   return {
     business: text(body.business, '사업', false, 50),
     service: text(body.service, '서비스', false, 100),
     companyId: text(body.companyId, '업체', true, 50)!,
-    title: text(body.title, '안건명', true, 200)!,
+    title: text(body.title, '제목', true, 200)!,
     content: text(body.content, '내용', false, 5000),
+    type: text(body.type, '유형', false, 20),
     status,
     ownerId: text(body.ownerId, '담당자', true, 50)!,
-    nextAction: text(body.nextAction, '다음 할 일', false, 500),
+    nextAction,
+    nextContactAt: date(body.nextContactAt, '다음 연락일'),
+    nextActionDone: (!!nextAction && body.nextActionDone === true) || undefined,
     startedAt,
     nextActionAt,
     resolvedAt: status === 'resolved' ? (date(body.resolvedAt, '해결일') ?? today()) : undefined,
@@ -374,9 +379,14 @@ export function registerCoreRoutes(router: Router) {
       const body = await request.json<Body>();
       const input = caseInput(body);
       await assertCompany(input.companyId);
-      return cases.transact((draft) =>
-        draft.update(request.params.id, input, text(body.updatedAt, '수정 기준', true)),
-      );
+      const expectedUpdatedAt = text(body.updatedAt, '수정 기준', true)!;
+      return cases.transact((draft) => {
+        const current = draft.find(request.params.id, expectedUpdatedAt);
+        // 할 일이나 다음 연락일이 바뀌면 새 할 일로 보고 완료를 풂.
+        if (current.nextAction !== input.nextAction || current.nextContactAt !== input.nextContactAt)
+          input.nextActionDone = undefined;
+        return draft.update(current.id, input, expectedUpdatedAt);
+      });
     })
     // 주간 보고 줄·자료가 연결되지 않은(잘못 등록한) 안건만 지움. 먼저 변경된 안건은 다시 확인해야 함.
     .delete('/api/cases/:id', async (request: Request) => {
@@ -389,12 +399,26 @@ export function registerCoreRoutes(router: Router) {
           throw new HttpError(
             409,
             'IN_USE',
-            '주간 보고에서 가져온 기록이나 자료가 연결된 안건은 삭제할 수 없습니다. 상태를 해결로 바꿔 관리해주세요.',
+            '주간 보고에서 가져온 기록이나 자료가 연결된 활동은 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
           );
         return draft.remove(current.id);
       });
     })
-    // 주간 점검 대상만 켜고 끔. 다른 값을 함께 보내지 않아도 되며 먼저 바뀐 안건은 409로 거절함.
+    // 다음 할 일 완료만 켜고 끔(대시보드 후속 연락 체크). 할 일이 없으면 400, 먼저 바뀐 활동은 409로 거절함.
+    .put('/api/cases/:id/next-action', async (request: Request) => {
+      const body = await request.json<Body>();
+      const expectedUpdatedAt = text(body.updatedAt, '수정 기준', true)!;
+      return cases.transact((draft) => {
+        const current = draft.find(request.params.id, expectedUpdatedAt);
+        if (!current.nextAction) throw badRequest('다음 할 일이 없는 활동입니다.');
+        return draft.update(
+          current.id,
+          { nextActionDone: body.done === true || undefined },
+          expectedUpdatedAt,
+        );
+      });
+    })
+    // 주간 점검 대상만 켜고 끔. 다른 값을 함께 보내지 않아도 되며 먼저 바뀐 활동은 409로 거절함.
     .put('/api/cases/:id/weekly-check', async (request: Request) => {
       const body = await request.json<Body>();
       return cases.transact((draft) =>

@@ -706,6 +706,72 @@ test('주간 점검 대상은 updatedAt과 함께 켜고 끔', async () => {
   assert.equal(off.body.weeklyCheck, undefined);
 });
 
+test('활동은 유형·다음 연락일을 저장하고, 할 일 완료는 따로 켜며 할 일이 바뀌면 풂', async () => {
+  const company = await call('POST', '/api/companies', {
+    name: '활동상사',
+    category: '화주',
+    ownerId: 'US-01',
+  });
+  const base = { companyId: company.body.id, title: '견적 회신', ownerId: 'US-01' };
+  const created = (
+    await call('POST', '/api/cases', {
+      ...base,
+      type: '통화',
+      nextAction: '회신 전화',
+      nextContactAt: '2026-11-03',
+      nextActionDone: true,
+    })
+  ).body;
+  assert.equal(created.type, '통화');
+  assert.equal(created.nextContactAt, '2026-11-03');
+  assert.equal(created.nextActionDone, true);
+
+  const noAction = (await call('POST', '/api/cases', { ...base, nextActionDone: true })).body;
+  assert.equal(noAction.nextActionDone, undefined);
+  const refused = await call('PUT', `/api/cases/${noAction.id}/next-action`, {
+    done: true,
+    updatedAt: noAction.updatedAt,
+  });
+  assert.equal(refused.status, 400);
+
+  const off = await call('PUT', `/api/cases/${created.id}/next-action`, {
+    done: false,
+    updatedAt: created.updatedAt,
+  });
+  assert.equal(off.body.nextActionDone, undefined);
+  const stale = await call('PUT', `/api/cases/${created.id}/next-action`, {
+    done: true,
+    updatedAt: created.updatedAt,
+  });
+  assert.equal(stale.status, 409);
+  const on = await call('PUT', `/api/cases/${created.id}/next-action`, {
+    done: true,
+    updatedAt: off.body.updatedAt,
+  });
+  assert.equal(on.body.nextActionDone, true);
+
+  // 같은 할 일·날짜로 저장하면 완료를 유지하고, 날짜가 바뀌면 새 할 일로 보고 풂.
+  const kept = await call('PUT', `/api/cases/${created.id}`, {
+    ...base,
+    type: '통화',
+    nextAction: '회신 전화',
+    nextContactAt: '2026-11-03',
+    nextActionDone: true,
+    updatedAt: on.body.updatedAt,
+  });
+  assert.equal(kept.body.nextActionDone, true);
+  const moved = await call('PUT', `/api/cases/${created.id}`, {
+    ...base,
+    type: '통화',
+    nextAction: '회신 전화',
+    nextContactAt: '2026-11-05',
+    nextActionDone: true,
+    updatedAt: kept.body.updatedAt,
+  });
+  assert.equal(moved.body.nextContactAt, '2026-11-05');
+  assert.equal(moved.body.nextActionDone, undefined);
+});
+
 test('연결된 안건·점검 기록·자료가 없는 업체만 삭제함', async () => {
   const unused = await call('POST', '/api/companies', {
     name: '삭제상사',
@@ -819,7 +885,7 @@ test('주간 보고 줄이 연결된 안건은 삭제하지 않고 안건과 보
   const refused = await call('DELETE', `/api/cases/${item.id}`, { updatedAt: item.updatedAt });
   assert.equal(refused.status, 409);
   assert.equal(refused.body.code, 'IN_USE');
-  assert.match(refused.body.message, /해결/);
+  assert.match(refused.body.message, /종료/);
   const saved = (await call('GET', '/api/cases')).body.items.find((row: any) => row.id === item.id);
   assert.equal(saved.updatedAt, item.updatedAt);
   const report = (await call('GET', '/api/weekly/reports')).body.items.find(

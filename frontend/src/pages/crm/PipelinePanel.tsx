@@ -77,7 +77,7 @@ export function PipelinePanel({
   const actions =
     tab === 'cases' && company ? (
       <Button variant="primary" disabled={!canAct || !!activeCase} onClick={() => showCase('new')}>
-        안건 등록
+        활동 등록
       </Button>
     ) : edit.editing ? (
       <>
@@ -120,7 +120,7 @@ export function PipelinePanel({
         label={label}
         actions={actions}
         message="목록에서 업체를 선택해주세요."
-        description="행을 누르면 고객화 정보와 안건(이슈)을 이곳에 보여줍니다. 업체 정보에서 등록한 업체는 New Lead로 목록에 올라옵니다."
+        description="행을 누르면 고객화 정보와 활동을 이곳에 보여줍니다. 업체 정보에서 등록한 업체는 New Lead로 목록에 올라옵니다."
       />
     );
 
@@ -165,11 +165,11 @@ export function PipelinePanel({
             {
               id: 'info',
               label: '기본 정보',
-              disabledReason: caseDirty ? '안건을 저장하거나 취소한 뒤 볼 수 있습니다.' : undefined,
+              disabledReason: caseDirty ? '활동을 저장하거나 취소한 뒤 볼 수 있습니다.' : undefined,
             },
             {
               id: 'cases',
-              label: `안건 ${openCount}/${cases.length}`,
+              label: `활동 ${openCount}/${cases.length}`,
               disabledReason: edit.editing
                 ? '수정을 저장하거나 취소한 뒤 볼 수 있습니다.'
                 : undefined,

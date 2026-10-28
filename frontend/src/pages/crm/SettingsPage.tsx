@@ -7,7 +7,7 @@ import { errorMessage, useSession } from '../../shared/api/client';
 
 const collectionLabels: Record<string, string> = {
   companies: '업체',
-  cases: '안건',
+  cases: '활동',
   activities: '진행 업데이트',
   documents: '자료',
   'weekly-reports': '주간 보고',

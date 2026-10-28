@@ -110,7 +110,10 @@ export type NewsCollectResult = {
 };
 
 export type CaseStatus = 'open' | 'resolved';
-/** 안건은 고객화 중에 생긴 이슈 하나이며 한 장으로 관리함(하위 진행 기록 없음). 단계·확률 같은 고객화 값은 업체에 둠. */
+/**
+ * 활동 기록(v0.12, 예전 안건)임. 고객화를 위한 영업 행위·이슈 하나이며 단계·확률 같은 고객화 값은 업체에 둠.
+ * 저장 이름(case)은 예전 그대로 두고 화면 문구만 '활동'으로 씀. 다음 할 일은 활동마다 하나임.
+ */
 export type Case = Base & {
   business?: string;
   /** 사업 안의 서비스 줄. 없거나 맞는 줄이 없으면 그 사업의 첫 줄에 붙음. */
@@ -118,9 +121,15 @@ export type Case = Base & {
   companyId: string;
   title: string;
   content?: string;
+  /** 활동 유형(미팅·통화·메일 등). 예전 기록은 비어 있음. */
+  type?: string;
   status: CaseStatus;
   ownerId: string;
   nextAction?: string;
+  /** 다음 연락일. 종료일과 다른 날짜이며 후속 연락의 기준임. */
+  nextContactAt?: string;
+  /** 다음 할 일 완료. 할 일이나 다음 연락일을 바꾸면 서버가 풂. */
+  nextActionDone?: boolean;
   /** 시작일. 정확한 날이 아니라 처음 등록된 날(주간 보고로 들어왔으면 그 보고의 첫 주)임. */
   startedAt?: string;
   /** 종료일(예전 이름 기한). 시작일보다 빠를 수 없음. */
@@ -254,7 +263,25 @@ const businessTones: Record<string, CellTone> = {
 export const businessTone = (services: readonly string[]): CellTone | undefined =>
   services.length ? (businessTones[services[0]] ?? 'neutral') : undefined;
 
-export const caseStatusLabels: Record<CaseStatus, string> = { open: '진행 중', resolved: '해결' };
+export const caseStatusLabels: Record<CaseStatus, string> = { open: '진행 중', resolved: '종료' };
+/**
+ * 활동 목록 한 줄의 '다음 할 일 · 다음 연락일 · 종료일' 문구임(기획 11.2). 날짜는 줄이지 않고 '종료일'로 씀.
+ * 진행 중 활동의 종료일이 지났거나, 끝내지 않은 할 일의 다음 연락일이 지났으면 danger임.
+ */
+export function activityNextLine(item: Case, now: string) {
+  const open = item.status === 'open';
+  const contactLate =
+    open && !item.nextActionDone && !!item.nextContactAt && item.nextContactAt < now;
+  const dueLate = open && !!item.nextActionAt && item.nextActionAt < now;
+  const text = [
+    item.nextAction && `다음 할 일 ${item.nextAction}${item.nextActionDone ? ' (완료)' : ''}`,
+    item.nextContactAt && `다음 연락일 ${item.nextContactAt}${contactLate ? ' 지남' : ''}`,
+    item.nextActionAt && `종료일 ${item.nextActionAt}${dueLate ? ' 지남' : ''}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return { text, danger: contactLate || dueLate };
+}
 export const caseStatusTone = (status: CaseStatus): CellTone =>
   status === 'open' ? 'info' : 'success';
 

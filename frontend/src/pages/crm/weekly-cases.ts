@@ -50,13 +50,13 @@ export function useCaseActions(onNotice: (message: string) => void) {
   function destroy(item: CaseView, onDeleted?: () => void) {
     if (
       saving ||
-      !window.confirm(`'${item.title}' 안건을 삭제할까요? 삭제한 안건은 되돌릴 수 없습니다.`)
+      !window.confirm(`'${item.title}' 활동을 삭제할까요? 삭제한 활동은 되돌릴 수 없습니다.`)
     )
       return;
     remove.mutate(item, {
       onSuccess: () => {
         onDeleted?.();
-        onNotice('안건을 삭제했습니다.');
+        onNotice('활동을 삭제했습니다.');
       },
       onError: (error) => onNotice(errorMessage(error)),
     });

@@ -4,6 +4,7 @@ import {
   caseStatusLabels,
   options,
   ownerOptions,
+  selectionOptions,
   type Case,
   type CaseStatus,
 } from '../../entities/crm/model';
@@ -46,18 +47,21 @@ const toDraft = (
   service: item?.service ?? initialService,
   title: item?.title ?? '',
   content: item?.content ?? '',
+  type: item?.type ?? '',
   status: item?.status ?? ('open' as CaseStatus),
   ownerId: item?.ownerId ?? initialOwnerId,
   nextAction: item?.nextAction ?? '',
-  // 시작일은 정확한 날이 아니라 처음 등록한 날임. 새 안건은 오늘로 시작함.
+  nextContactAt: item?.nextContactAt ?? '',
+  nextActionDone: !!item?.nextActionDone,
+  // 시작일은 정확한 날이 아니라 처음 등록한 날임. 새 활동은 오늘로 시작함.
   startedAt: item ? (item.startedAt ?? '') : today(),
   nextActionAt: item?.nextActionAt ?? '',
 });
 
 /**
- * 안건 한 장을 목록 자리에서 바로 등록·수정하는 칸임(기획 5.3). 안건은 하위 진행 기록 없이
- * 안건명 · 내용 · 상태 · 시작일 · 종료일 · 담당자 · 다음 할 일만 가짐. 진행 상황은 내용을 고쳐 적음.
- * 수정 기준(base)은 칸을 연 순간의 안건임. 그사이 목록이 다시 조회돼도 이 updatedAt으로 저장·삭제하므로
+ * 활동 기록(v0.12, 예전 안건) 한 장을 목록 자리에서 바로 등록·수정하는 칸임(기획 11.2).
+ * 제목 · 유형 · 상태 · 담당자 · 시작일 · 종료일 · 내용과, 별도 구역의 다음 할 일 하나(할 일 · 다음 연락일 · 완료)를 가짐.
+ * 수정 기준(base)은 칸을 연 순간의 활동임. 그사이 목록이 다시 조회돼도 이 updatedAt으로 저장·삭제하므로
  * 다른 사람이 먼저 바꿨으면 409로 거절됨. 저장하지 않은 변경은 onDirtyChange로 알림.
  */
 export function CaseForm({
@@ -123,7 +127,7 @@ export function CaseForm({
   }
 
   async function submit() {
-    if (!draft.title.trim()) return setError('안건명을 입력해주세요.');
+    if (!draft.title.trim()) return setError('제목을 입력해주세요.');
     if (draft.startedAt && draft.nextActionAt && draft.nextActionAt < draft.startedAt)
       return setError('종료일은 시작일보다 빠를 수 없습니다.');
     try {
@@ -133,17 +137,21 @@ export function CaseForm({
         service: draft.service || undefined,
         title: draft.title,
         content: draft.content || undefined,
+        type: draft.type || undefined,
         status: draft.status,
         ownerId: draft.ownerId,
         nextAction: draft.nextAction || undefined,
+        nextContactAt: draft.nextContactAt || undefined,
+        // 할 일·다음 연락일을 바꾸면 서버가 완료를 풂.
+        nextActionDone: draft.nextActionDone || undefined,
         startedAt: draft.startedAt || undefined,
         nextActionAt: draft.nextActionAt || undefined,
-        // 해결일은 처음 해결할 때 서버가 오늘로 채우고, 이미 해결된 안건은 그대로 둠.
+        // 종료한 날은 처음 종료할 때 서버가 오늘로 채우고, 이미 종료된 활동은 그대로 둠.
         resolvedAt: draft.status === 'resolved' ? base?.resolvedAt : undefined,
         weeklyCheck: base?.weeklyCheck,
         updatedAt: base?.updatedAt,
       });
-      onNotice(base ? '안건을 저장했습니다.' : '안건을 등록했습니다.');
+      onNotice(base ? '활동을 저장했습니다.' : '활동을 등록했습니다.');
       onDirtyChange(false);
       onDone();
     } catch (failure) {
@@ -154,12 +162,12 @@ export function CaseForm({
   async function destroy() {
     if (
       !base ||
-      !window.confirm(`'${base.title}' 안건을 삭제할까요? 삭제한 안건은 되돌릴 수 없습니다.`)
+      !window.confirm(`'${base.title}' 활동을 삭제할까요? 삭제한 활동은 되돌릴 수 없습니다.`)
     )
       return;
     try {
       await remove.mutateAsync(undefined);
-      onNotice('안건을 삭제했습니다.');
+      onNotice('활동을 삭제했습니다.');
       onDirtyChange(false);
       onDone();
     } catch (failure) {
@@ -168,6 +176,14 @@ export function CaseForm({
   }
 
   const busy = save.isPending || remove.isPending;
+  // 설정의 활동 유형 선택값에 지금 값(예전 값)을 더해 고른 값이 사라지지 않게 함.
+  const typeOptions = [
+    ...selectionOptions(settings.data, 'activityType'),
+    ...(draft.type &&
+    !selectionOptions(settings.data, 'activityType').some((o) => o.value === draft.type)
+      ? [{ value: draft.type, label: draft.type }]
+      : []),
+  ];
   return (
     <div className="crm-case-form">
       <div className="crm-profile-fields crm-profile-fields--three-columns">
@@ -217,22 +233,21 @@ export function CaseForm({
             />
           </Field>
         )}
-        <Field label="안건명" required wide>
+        <Field label="제목" required wide>
           <TextInput
-            label="안건명"
-            placeholder="예: 단가 경쟁력 부족, 시스템 연동 이슈"
+            label="제목"
+            placeholder="예: 견적 회신 확인, 시스템 연동 이슈"
             value={draft.title}
             onChange={(event) => change({ title: event.target.value })}
           />
         </Field>
-        <Field label="내용" wide>
-          <TextArea
-            label="내용"
-            showLabel={false}
-            rows={4}
-            placeholder="이슈 상황과 진행 상황"
-            value={draft.content}
-            onChange={(event) => change({ content: event.target.value })}
+        <Field label="유형">
+          <Select
+            label="유형"
+            value={draft.type}
+            placeholder="-"
+            options={typeOptions}
+            onValueChange={(type) => change({ type })}
           />
         </Field>
         <Field label="상태">
@@ -273,15 +288,53 @@ export function CaseForm({
             onValueChange={(ownerId) => change({ ownerId })}
           />
         </Field>
-        <Field label="다음 할 일" span2>
-          <TextInput
-            label="다음 할 일"
-            placeholder="예: 타겟가 회신 받기"
-            value={draft.nextAction}
-            onChange={(event) => change({ nextAction: event.target.value })}
+        <Field label="내용" wide>
+          <TextArea
+            label="내용"
+            showLabel={false}
+            rows={4}
+            placeholder="통화·미팅에서 오간 내용, 고객 반응, 합의 사항"
+            value={draft.content}
+            onChange={(event) => change({ content: event.target.value })}
           />
         </Field>
       </div>
+      {/* 다음 할 일은 활동마다 하나이며 별도 구역에 둠(기획 11.1). 끝내면 완료를 체크함. */}
+      <section className="crm-case-next" aria-label="다음 할 일">
+        <h4>다음 할 일</h4>
+        <div className="crm-profile-fields crm-profile-fields--three-columns">
+          <Field label="다음 할 일" span2>
+            <TextInput
+              label="다음 할 일"
+              placeholder="예: 견적 회신 확인 전화"
+              value={draft.nextAction}
+              onChange={(event) =>
+                change({
+                  nextAction: event.target.value,
+                  ...(event.target.value ? {} : { nextActionDone: false }),
+                })
+              }
+            />
+          </Field>
+          <Field label="다음 연락일">
+            <TextInput
+              label="다음 연락일"
+              type="date"
+              value={draft.nextContactAt}
+              onChange={(event) => change({ nextContactAt: event.target.value })}
+            />
+          </Field>
+        </div>
+        <label className="crm-case-next-done">
+          <input
+            type="checkbox"
+            checked={draft.nextActionDone}
+            disabled={!draft.nextAction}
+            onChange={(event) => change({ nextActionDone: event.target.checked })}
+          />
+          할 일 완료
+        </label>
+      </section>
       {error && <InlineMessage>{error}</InlineMessage>}
       <div className="crm-case-form-actions">
         {base && (

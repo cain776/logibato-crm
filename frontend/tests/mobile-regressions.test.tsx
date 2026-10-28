@@ -110,7 +110,7 @@ test.each(['업체', '안건'] as const)(
     }
     showPage(<Harness />);
     if (kind === '업체') fireEvent.click(await screen.findByRole('button', { name: '수정' }));
-    const field = kind === '업체' ? '업체명' : '안건명';
+    const field = kind === '업체' ? '업체명' : '제목';
     const search = screen.getByRole('searchbox');
     fireEvent.change(await screen.findByRole('textbox', { name: field }), {
       target: { value: '저장 전 초안' },

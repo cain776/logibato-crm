@@ -124,7 +124,7 @@ export type Company = Base &
     memo?: string;
   };
 
-/** 안건 상태임. 안건은 고객화를 위해 풀어야 할 이슈 하나임(v0.6). */
+/** 활동 상태임(v0.12 화면 이름 진행 중·종료). 활동은 고객화를 위한 영업 행위·이슈 하나임. 저장 이름은 예전 안건 그대로 둠. */
 export const caseStatuses = ['open', 'resolved'] as const;
 export type CaseStatus = (typeof caseStatuses)[number];
 
@@ -134,11 +134,18 @@ export type Case = Base & {
   service?: string;
   companyId: string;
   title: string;
-  /** 안건 내용. */
+  /** 활동 내용. */
   content?: string;
+  /** 활동 유형(v0.12). 설정의 활동 유형 선택값(미팅·통화·메일 등)이며 예전 기록은 비어 있음. */
+  type?: string;
   status: CaseStatus;
   ownerId: string;
+  /** 다음 할 일. 활동마다 하나만 둠(v0.12). */
   nextAction?: string;
+  /** 다음 연락일(v0.12). 종료일과 다른 날짜이며 후속 연락·일정의 기준임. */
+  nextContactAt?: string;
+  /** 다음 할 일 완료 여부(v0.12). 할 일이나 다음 연락일을 바꾸면 서버가 풂. */
+  nextActionDone?: boolean;
   /** 시작일. 정확한 날이 아니라 처음 등록된 날(주간 보고로 들어왔으면 그 보고의 첫 주)임. */
   startedAt?: string;
   /** 종료일(예전 이름 기한). 시작일보다 빠를 수 없음. */

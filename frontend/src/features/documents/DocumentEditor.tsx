@@ -165,7 +165,7 @@ export function DocumentEditor({
           }
         />
         <Select
-          label="안건"
+          label="활동"
           showLabel
           disabled={!draft.companyId}
           value={draft.caseId || NO_CASE}

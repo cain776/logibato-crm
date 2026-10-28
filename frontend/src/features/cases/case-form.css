@@ -1,4 +1,4 @@
-/* 안건 목록 안에서 펼쳐 고치는 칸임. 목록 줄과 구분되도록 테두리를 둠. */
+/* 활동 목록 안에서 펼쳐 고치는 칸임. 목록 줄과 구분되도록 테두리를 둠. */
 .crm-case-form {
   display: flex;
   flex-direction: column;
@@ -14,4 +14,26 @@
 }
 .crm-case-form-spacer {
   flex: 1;
+}
+/* 다음 할 일 구역(기획 11.1)임. 활동 칸과 구분되도록 옅은 바탕에 둠. */
+.crm-case-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg-subtle);
+}
+.crm-case-next > h4 {
+  margin: 0;
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-body);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-case-next-done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  color: var(--lb-color-text-secondary);
+  cursor: pointer;
 }

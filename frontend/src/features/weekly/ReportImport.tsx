@@ -174,7 +174,7 @@ export function ReportImport({
                   <th className="crm-col-check">포함</th>
                   <th className="crm-col-section">구분</th>
                   <th className="crm-col-company">업체</th>
-                  <th className="crm-col-case">안건</th>
+                  <th className="crm-col-case">활동</th>
                   <th className="crm-col-type">유형</th>
                   <th>Progress</th>
                 </tr>
@@ -248,11 +248,11 @@ export function ReportImport({
                     <td>
                       <div className="crm-preview-company">
                         <Select
-                          label={`${row.index + 1}행 안건`}
+                          label={`${row.index + 1}행 활동`}
                           disabled={!row.companyId}
                           value={row.caseId ?? NO_CASE}
                           options={[
-                            { value: NO_CASE, label: '새 안건 만들기' },
+                            { value: NO_CASE, label: '새 활동 만들기' },
                             ...caseOptions(row),
                           ]}
                           onValueChange={(value) =>

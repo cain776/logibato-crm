@@ -108,10 +108,10 @@ function showDialog(existingCases: readonly CaseView[] = cases) {
 test('기존 안건을 정확히 선택해 불러오며 복제하거나 저장 요청을 보내지 않음', async () => {
   const user = userEvent.setup();
   const { onClose, onLoadExisting } = showDialog();
-  await screen.findByRole('textbox', { name: '안건명' });
-  await user.click(screen.getByRole('button', { name: '기존 안건 불러오기' }));
+  await screen.findByRole('textbox', { name: '제목' });
+  await user.click(screen.getByRole('button', { name: '기존 활동 불러오기' }));
   expect(screen.getByRole('button', { name: /^불러오기$/ })).toBeDisabled();
-  await user.click(screen.getByRole('combobox', { name: '기존 안건' }));
+  await user.click(screen.getByRole('combobox', { name: '기존 활동' }));
   const choices = await screen.findAllByRole('option', { name: '테스트상사 · 통관 확인' });
   await user.click(choices[1]);
   expect(screen.getByRole('textbox', { name: '내용' })).toHaveValue('두 번째 내용');
@@ -128,26 +128,26 @@ test('기존 안건을 정확히 선택해 불러오며 복제하거나 저장 �
 test('새 안건 입력 중 등록 방식 변경을 취소하면 입력을 보존하고 승인하면 전환함', async () => {
   const user = userEvent.setup();
   showDialog();
-  const title = await screen.findByRole('textbox', { name: '안건명' });
+  const title = await screen.findByRole('textbox', { name: '제목' });
   fireEvent.change(title, { target: { value: '작성 중인 새 안건' } });
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-  await user.click(screen.getByRole('button', { name: '기존 안건 불러오기' }));
+  await user.click(screen.getByRole('button', { name: '기존 활동 불러오기' }));
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(title).toHaveValue('작성 중인 새 안건');
-  expect(screen.queryByRole('combobox', { name: '기존 안건' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: '기존 활동' })).not.toBeInTheDocument();
   confirm.mockReturnValue(true);
-  await user.click(screen.getByRole('button', { name: '기존 안건 불러오기' }));
-  expect(screen.getByRole('combobox', { name: '기존 안건' })).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: '새 안건 등록' }));
-  await waitFor(() => expect(screen.getByRole('textbox', { name: '안건명' })).toHaveValue(''));
+  await user.click(screen.getByRole('button', { name: '기존 활동 불러오기' }));
+  expect(screen.getByRole('combobox', { name: '기존 활동' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '새 활동 등록' }));
+  await waitFor(() => expect(screen.getByRole('textbox', { name: '제목' })).toHaveValue(''));
   expect(confirm).toHaveBeenCalledTimes(2);
 });
 
 test('불러올 이름 있는 안건이 없으면 안내하고 불러오기를 막음', async () => {
   const user = userEvent.setup();
   showDialog([{ ...cases[0], title: ' ' }]);
-  await screen.findByRole('textbox', { name: '안건명' });
-  await user.click(screen.getByRole('button', { name: '기존 안건 불러오기' }));
-  expect(screen.getByText('선택한 업체에 불러올 미해결 안건이 없습니다.')).toBeInTheDocument();
+  await screen.findByRole('textbox', { name: '제목' });
+  await user.click(screen.getByRole('button', { name: '기존 활동 불러오기' }));
+  expect(screen.getByText('선택한 업체에 불러올 진행 중 활동이 없습니다.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^불러오기$/ })).toBeDisabled();
 });

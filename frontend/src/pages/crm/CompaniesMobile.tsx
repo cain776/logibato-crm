@@ -294,16 +294,16 @@ function CompanyMobileDetail({
   };
   const locked = !counts || counts.cases > 0 || counts.documents > 0;
   const deleteNote = !counts
-    ? '안건·자료를 확인하고 있습니다.'
+    ? '활동·자료를 확인하고 있습니다.'
     : locked
-      ? '안건·자료가 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리합니다.'
-      : '안건·자료가 없는 업체만 삭제할 수 있습니다.';
+      ? '활동·자료가 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리합니다.'
+      : '활동·자료가 없는 업체만 삭제할 수 있습니다.';
 
   return (
     <div className="crm-m-company">
       <div className="crm-m-company-head">
         <span className="crm-m-meta">
-          {counts ? `안건 ${counts.cases} · 자료 ${counts.documents}` : '안건·자료 확인 중'}
+          {counts ? `활동 ${counts.cases} · 자료 ${counts.documents}` : '활동·자료 확인 중'}
         </span>
         {edit.editing ? (
           <>

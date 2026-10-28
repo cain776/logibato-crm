@@ -19,7 +19,7 @@ import {
 // 글자로만 쓰이므로 동작에는 영향이 없음. 타입을 넓히는 것은 WMS 원문에서 할 일임.
 const serviceLabel = 'CRM' as unknown as 'WMS';
 const weeklyTabs: TabItem<NonNullable<CrmSearch['weeklyTab']>>[] = [
-  { id: 'today', label: '안건 점검' },
+  { id: 'today', label: '활동 점검' },
   { id: 'report', label: '주간 보고' },
 ];
 /**

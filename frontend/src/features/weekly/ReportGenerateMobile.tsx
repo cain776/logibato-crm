@@ -61,8 +61,8 @@ export function ReportGenerateMobile({
           )}
           {data && !data.rows.length && (
             <EmptyState
-              title="이 주차에 주간 점검 대상 안건의 업데이트가 없습니다."
-              description="안건 점검에서 ‘주간 점검 표시’ 버튼으로 대상을 고르고 업데이트하면 보고서가 만들어집니다."
+              title="이 주차에 주간 점검 대상 활동의 업데이트가 없습니다."
+              description="활동 점검에서 ‘주간 점검 표시’ 버튼으로 대상을 고르고 업데이트하면 보고서가 만들어집니다."
             />
           )}
           {data &&
@@ -89,7 +89,7 @@ export function ReportGenerateMobile({
             <TextArea label="보고서 텍스트" rows={6} readOnly value={data.text} />
           )}
           <p className="lb-help-text lb-help-text--plain">
-            안건 점검에서 ‘주간 점검 표시’한 안건만 대상입니다.
+            활동 점검에서 ‘주간 점검 표시’한 활동만 대상입니다.
           </p>
         </div>
       </Card>

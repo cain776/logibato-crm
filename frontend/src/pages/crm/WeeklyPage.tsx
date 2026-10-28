@@ -85,7 +85,7 @@ export function WeeklyPage({
       {tab === 'today' && (
         <>
           <Tabs
-            label="안건 점검 보기"
+            label="활동 점검 보기"
             idPrefix="check-view"
             panelId="check-view-panel"
             size="sm"
@@ -168,14 +168,14 @@ function ThisWeek({
 
   function loadExisting(existing: CaseView) {
     if (!rows.some((row) => row.id === existing.id)) {
-      onNotice('이 안건은 현재 미해결 목록에 없습니다. 최신 목록을 확인해주세요.');
+      onNotice('이 활동은 현재 진행 중 목록에 없습니다. 최신 목록을 확인해주세요.');
       return;
     }
     setDraft(emptyCheckFilters);
     setFilters(emptyCheckFilters);
     setSelection({ [existing.id]: true });
     setRevealRequest({ id: existing.id });
-    onNotice('기존 안건을 불러왔습니다.');
+    onNotice('기존 활동을 불러왔습니다.');
   }
 
   return (
@@ -237,7 +237,7 @@ function ThisWeek({
         aria-labelledby={`check-view-${view}`}
       >
         <DataTable
-          label="안건 점검"
+          label="활동 점검"
           {...table}
           getRowId={(row) => row.id}
           rowGrouping={groupings[view]}
@@ -252,9 +252,9 @@ function ThisWeek({
             void settings.refetch();
           }}
           onRowActivate={(row) => onOpenCase(row.companyId, row.id)}
-          emptyDescription="미해결 안건이 없습니다. 등록 버튼으로 업체의 새 안건을 추가할 수 있습니다."
+          emptyDescription="진행 중 활동이 없습니다. 등록 버튼으로 업체의 새 활동을 추가할 수 있습니다."
           toolbar={
-            <ListToolbar title="미해결 안건" count={sorted.length}>
+            <ListToolbar title="진행 중 활동" count={sorted.length}>
               {selected.length > 0 && (
                 <span className="crm-muted">
                   {`${selected.length}건 선택${selected.length > 1 ? ' · 수정·삭제·주간 점검은 1건만 선택해주세요.' : ''}`}

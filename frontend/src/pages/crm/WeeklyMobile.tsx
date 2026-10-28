@@ -217,12 +217,12 @@ function CheckMobile({
 
   function loadExisting(existing: CaseView) {
     if (!rows.some((row) => row.id === existing.id)) {
-      onNotice('이 안건은 현재 미해결 목록에 없습니다. 최신 목록을 확인해주세요.');
+      onNotice('이 활동은 현재 진행 중 목록에 없습니다. 최신 목록을 확인해주세요.');
       return;
     }
     setFilters(emptyCheckFilters);
     setOpen(existing.id);
-    onNotice('기존 안건을 불러왔습니다.');
+    onNotice('기존 활동을 불러왔습니다.');
   }
 
   return (
@@ -230,7 +230,7 @@ function CheckMobile({
       <div className="crm-m-screen">
         <div className="crm-m-view">
           <SegmentedControl
-            label="안건 점검 보기"
+            label="활동 점검 보기"
             value={view}
             options={views}
             onValueChange={(value) => onViewChange(value as CheckView)}
@@ -262,7 +262,7 @@ function CheckMobile({
         )}
         <div className="crm-m-toolbar crm-m-toolbar--spaced">
           <strong>
-            미해결 안건 <span>{filtered.length.toLocaleString('ko-KR')}건</span>
+            진행 중 활동 <span>{filtered.length.toLocaleString('ko-KR')}건</span>
           </strong>
           <Button
             variant="primary"
@@ -275,10 +275,10 @@ function CheckMobile({
         </div>
         <div ref={list} className="crm-m-list">
           {pending ? (
-            <EmptyState title="미해결 안건을 불러오고 있습니다." />
+            <EmptyState title="진행 중 활동을 불러오고 있습니다." />
           ) : failure ? (
             <EmptyState
-              title="미해결 안건을 불러오지 못했습니다."
+              title="진행 중 활동을 불러오지 못했습니다."
               description={errorMessage(failure)}
               action={
                 <Button
@@ -294,8 +294,8 @@ function CheckMobile({
             />
           ) : !filtered.length ? (
             <EmptyState
-              title="미해결 안건이 없습니다."
-              description="등록 버튼으로 업체의 새 안건을 추가할 수 있습니다."
+              title="진행 중 활동이 없습니다."
+              description="등록 버튼으로 업체의 새 활동을 추가할 수 있습니다."
             />
           ) : (
             groups.map((group) => (
@@ -424,12 +424,16 @@ function CheckCard({
         {view === 'company' && row.content && (
           <span className="crm-m-summary crm-m-summary--two">{row.content}</span>
         )}
-        {row.nextAction && <span className="crm-m-next">{`다음 할 일 · ${row.nextAction}`}</span>}
+        {row.nextAction && (
+          <span className="crm-m-next">
+            {`다음 할 일 · ${row.nextAction}${row.nextActionDone ? ' (완료)' : ''}${row.nextContactAt ? ` · 다음 연락일 ${mmdd(row.nextContactAt)}` : ''}`}
+          </span>
+        )}
         {view === 'company' ? (
           <span className="crm-m-meta">
             {`${owner} · ${mmdd(row.startedAt)} → ${mmdd(row.nextActionAt)} · `}
             <span className={overdue ? 'crm-text-danger' : undefined}>
-              {`종료 ${mmdd(row.nextActionAt)}${overdue ? ' 지남' : ''}`}
+              {`종료일 ${mmdd(row.nextActionAt)}${overdue ? ' 지남' : ''}`}
             </span>
           </span>
         ) : (
@@ -452,7 +456,7 @@ function CheckCard({
               </Button>
             </div>
             <button type="button" className="crm-m-card-link" onClick={onOpenCase}>
-              파이프라인에서 안건 열기
+              파이프라인에서 활동 열기
               <Icon name="right" size="sm" aria-hidden />
             </button>
           </>

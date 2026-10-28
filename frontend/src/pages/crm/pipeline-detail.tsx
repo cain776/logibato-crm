@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Icon, StatusBadge } from '../../design-system';
 import {
+  activityNextLine,
   caseStatusLabels,
   caseStatusTone,
   money,
@@ -10,7 +11,7 @@ import {
   type CompanyView,
   type Settings,
 } from '../../entities/crm/model';
-import { useSave } from '../../entities/crm/queries';
+import { useSave, useSettings } from '../../entities/crm/queries';
 import { CaseForm } from '../../features/cases/CaseForm';
 import {
   toPipelineDraft,
@@ -177,10 +178,30 @@ export function PipelineCaseList({
   onNotice: (message: string) => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
+  const settings = useSettings();
   const now = today();
   const ordered = [...cases].sort(caseOrder);
+  // 맨 위 '다음 연락' 요약: 끝내지 않은 할 일이 있는 진행 중 활동 중 다음 연락일이 가장 빠른 것(날짜 없는 할 일은 뒤).
+  const upcoming = cases
+    .filter((item) => item.status === 'open' && item.nextAction && !item.nextActionDone)
+    .sort((a, b) => (a.nextContactAt ?? '9999').localeCompare(b.nextContactAt ?? '9999'))[0];
+  const upcomingLate = !!upcoming?.nextContactAt && upcoming.nextContactAt < now;
   return (
     <>
+      {upcoming && (
+        <p className={`crm-case-upcoming${upcomingLate ? ' crm-text-danger' : ''}`}>
+          <span>다음 연락</span>
+          {[
+            upcoming.nextContactAt
+              ? `${upcoming.nextContactAt}${upcomingLate ? ' 지남' : ''}`
+              : '날짜 미정',
+            upcoming.nextAction,
+            ownerName(settings.data, upcoming.ownerId),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
       {activeCase === 'new' && (
         <div className="crm-case-list-panel crm-case-list-panel--new">
           <CaseForm
@@ -197,11 +218,12 @@ export function PipelineCaseList({
         </div>
       )}
       {ordered.length ? (
-        <ul className="crm-case-list" aria-label="안건 목록">
+        <ul className="crm-case-list" aria-label="활동 목록">
           {ordered.map((item) => {
-            const overdue =
-              item.status === 'open' && !!item.nextActionAt && item.nextActionAt < now;
+            const next = activityNextLine(item, now);
             const expanded = activeCase === item.id;
+            // 타임라인 점: 진행 중 초록, 종료 회색, 다음 연락일·종료일이 지났으면 빨강.
+            const dot = next.danger ? 'late' : item.status === 'open' ? 'open' : 'done';
             return (
               <li key={item.id} className={expanded ? 'is-open' : undefined}>
                 <button
@@ -210,23 +232,40 @@ export function PipelineCaseList({
                   aria-controls={`case-panel-${item.id}`}
                   onClick={() => onShowCase(expanded ? undefined : item.id)}
                 >
-                  <span className="crm-case-list-head">
-                    <StatusBadge tone={caseStatusTone(item.status)}>
-                      {caseStatusLabels[item.status]}
-                    </StatusBadge>
-                    <strong>{item.title}</strong>
-                    {item.weeklyCheck && <StatusBadge tone="info">주간 점검</StatusBadge>}
-                    <span className="crm-case-list-date">{item.startedAt ?? '-'}</span>
-                    <Icon name="chevron" size="sm" className="crm-case-list-chevron" aria-hidden />
-                  </span>
-                  {!expanded && item.content && (
-                    <span className="crm-case-list-summary">{item.content}</span>
-                  )}
-                  {!expanded && item.nextAction && (
-                    <span className={`crm-case-list-next${overdue ? ' crm-text-danger' : ''}`}>
-                      {`다음 할 일 ${item.nextAction} · 종료 ${item.nextActionAt || '-'}${overdue ? ' 지남' : ''}`}
+                  <span className="crm-case-rail" data-dot={dot} aria-hidden />
+                  <span className="crm-case-list-body">
+                    <span className="crm-case-list-head">
+                      {item.type && <StatusBadge>{item.type}</StatusBadge>}
+                      {item.status !== 'open' && (
+                        <StatusBadge tone={caseStatusTone(item.status)}>
+                          {caseStatusLabels[item.status]}
+                        </StatusBadge>
+                      )}
+                      <span className="crm-case-list-date">
+                        {[item.startedAt ?? '-', ownerName(settings.data, item.ownerId)]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                      {item.weeklyCheck && <StatusBadge tone="info">주간 점검</StatusBadge>}
+                      <Icon
+                        name="chevron"
+                        size="sm"
+                        className="crm-case-list-chevron"
+                        aria-hidden
+                      />
                     </span>
-                  )}
+                    <strong className="crm-case-list-title">{item.title}</strong>
+                    {!expanded && item.content && (
+                      <span className="crm-case-list-summary">{item.content}</span>
+                    )}
+                    {!expanded && next.text && (
+                      <span
+                        className={`crm-case-list-next${next.danger ? ' crm-text-danger' : ''}`}
+                      >
+                        {next.text}
+                      </span>
+                    )}
+                  </span>
                 </button>
                 {expanded && (
                   <div id={`case-panel-${item.id}`} className="crm-case-list-panel">
@@ -248,7 +287,7 @@ export function PipelineCaseList({
       ) : (
         activeCase !== 'new' && (
           <p className="lb-help-text lb-help-text--plain">
-            안건이 없습니다. 영업하다 생긴 이슈를 &lsquo;안건 등록&rsquo;으로 남깁니다.
+            활동이 없습니다. 통화·미팅 같은 영업 활동을 &lsquo;활동 등록&rsquo;으로 남깁니다.
           </p>
         )
       )}

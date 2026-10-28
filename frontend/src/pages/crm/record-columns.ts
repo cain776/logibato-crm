@@ -63,7 +63,8 @@ export function weeklyColumns(
         tone: (row) => pipelineStageTone(pipelineOf(row) ?? {}),
       },
     ),
-    column<CaseView>('title', '안건명', 220, (row) => row.title, { grow: 2 }),
+    column<CaseView>('title', '제목', 220, (row) => row.title, { grow: 2 }),
+    column<CaseView>('type', '유형', 72, (row) => row.type ?? '', { contentAlign: 'center' }),
     column<CaseView>('status', '상태', 64, (row) => caseStatusLabels[row.status], {
       tone: (row) => caseStatusTone(row.status),
       contentAlign: 'center',
@@ -82,6 +83,13 @@ export function weeklyColumns(
     ...(view === 'company' ? [started, due] : []),
     column<CaseView>('content', '내용', 310, (row) => row.content ?? '', { grow: 3 }),
     column<CaseView>('nextAction', '다음 할 일', 150, (row) => row.nextAction ?? '', { grow: 1 }),
+    column<CaseView>('nextContactAt', '다음 연락일', 100, (row) => row.nextContactAt ?? '', {
+      getLines: (row) => [row.nextContactAt || '-'],
+      tone: (row) =>
+        open(row) && !row.nextActionDone && row.nextContactAt && row.nextContactAt < now
+          ? 'danger'
+          : undefined,
+    }),
     column<CaseView>('updatedAt', '최근 업데이트', 108, (row) => koreanDate(row.updatedAt), {
       tone: (row) =>
         open(row) && (daysSince(koreanDate(row.updatedAt), now) ?? 99) > 14 ? 'danger' : undefined,
@@ -140,7 +148,7 @@ export function pipelineColumns(settings: Settings | undefined, now: string) {
         open(row) && (daysSince(row.lastUpdatedAt, now) ?? 0) > 14 ? 'danger' : undefined,
     }),
     column<CompanyView>('remark', '비고', 160, (row) => row.remark ?? ''),
-    column<CompanyView>('openCaseCount', '진행 안건', 84, (row) => String(row.openCaseCount), {
+    column<CompanyView>('openCaseCount', '진행 활동', 84, (row) => String(row.openCaseCount), {
       contentAlign: 'right',
     }),
     column<CompanyView>('nextActionAt', '종료일', 104, (row) => row.nextActionAt ?? '', {
@@ -216,7 +224,7 @@ export function documentColumns(settings: Settings | undefined, withCompany: boo
     ...(withCompany
       ? [column<DocumentView>('companyName', '업체', 140, (row) => row.companyName || '공용 자료')]
       : []),
-    column<DocumentView>('caseTitle', '안건', 170, (row) => row.caseTitle ?? ''),
+    column<DocumentView>('caseTitle', '활동', 170, (row) => row.caseTitle ?? ''),
     column<DocumentView>('version', '버전', 70, (row) => row.version ?? ''),
     column<DocumentView>('sentAt', '전달일', 100, (row) => row.sentAt ?? ''),
     column<DocumentView>('sentTo', '전달 대상', 120, (row) => row.sentTo ?? ''),

@@ -74,7 +74,7 @@ export function CompaniesPage({
     const { company, cases, documents } = selected.data;
     if (cases.length || documents.length)
       return setNotice(
-        '안건·자료가 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
+        '활동·자료가 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
       );
     if (!window.confirm(`'${company.name}' 업체를 삭제할까요? 삭제한 업체는 되돌릴 수 없습니다.`))
       return;

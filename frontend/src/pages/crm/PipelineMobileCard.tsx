@@ -67,8 +67,8 @@ export function PipelineMobileCard({
   const active = row.stage !== 'closed';
   const stale = active && (daysSince(row.lastUpdatedAt, now) ?? 0) > 14;
   const overdue = active && !!row.nextActionAt && row.nextActionAt < now;
-  const due = row.nextActionAt ? `종료 ${row.nextActionAt}${overdue ? ' 지남' : ''}` : '';
-  const next = row.nextAction ? `다음 할 일 ${row.nextAction} · ${due || '종료 -'}` : due;
+  const due = row.nextActionAt ? `종료일 ${row.nextActionAt}${overdue ? ' 지남' : ''}` : '';
+  const next = row.nextAction ? `다음 할 일 ${row.nextAction} · ${due || '종료일 -'}` : due;
   const meta = [
     ownerName(settings, row.ownerId) || '-',
     row.quarter || '분기 미지정',
@@ -148,7 +148,7 @@ export function PipelineMobileDetail({
   const ready = !loading && !error;
   const openCount = cases.filter((item) => item.status === 'open').length;
   const bodyId = `pipeline-card-body-${row.id}`;
-  const locked = caseDirty ? '안건을 저장하거나 취소한 뒤 사용할 수 있습니다.' : undefined;
+  const locked = caseDirty ? '활동을 저장하거나 취소한 뒤 사용할 수 있습니다.' : undefined;
 
   return (
     <div className="crm-m-detail">
@@ -164,7 +164,7 @@ export function PipelineMobileDetail({
             { id: 'info', label: '기본 정보', disabledReason: locked },
             {
               id: 'cases',
-              label: ready ? `안건 ${openCount}/${cases.length}` : '안건',
+              label: ready ? `활동 ${openCount}/${cases.length}` : '활동',
             },
           ]}
         />
@@ -172,10 +172,10 @@ export function PipelineMobileDetail({
           <Button
             variant="primary"
             disabled={!ready || !!activeCase}
-            title={activeCase ? '안건 하나가 열려 있는 동안은 등록할 수 없습니다.' : undefined}
+            title={activeCase ? '활동 하나가 열려 있는 동안은 등록할 수 없습니다.' : undefined}
             onClick={() => showCase('new')}
           >
-            안건 등록
+            활동 등록
           </Button>
         )}
       </div>
@@ -183,10 +183,10 @@ export function PipelineMobileDetail({
         {tab === 'info' ? (
           <ProfileFields columns={3} multilineRows={4} items={pipelineInfoItems(row, settings)} />
         ) : loading ? (
-          <EmptyState title="안건을 불러오고 있습니다." />
+          <EmptyState title="활동을 불러오고 있습니다." />
         ) : error ? (
           <EmptyState
-            title="안건을 불러오지 못했습니다."
+            title="활동을 불러오지 못했습니다."
             description={error}
             action={<Button onClick={onRetry}>다시 시도</Button>}
           />
@@ -218,7 +218,7 @@ export function PipelineMobileDetail({
           aria-label="파이프라인 줄 삭제"
           title={
             cases.length
-              ? '안건이 붙은 줄은 지울 수 없습니다. 실주 마감 또는 안건 정리 후 삭제합니다.'
+              ? '활동이 붙은 줄은 지울 수 없습니다. 실주 마감 또는 활동 정리 후 삭제합니다.'
               : '이 줄만 삭제합니다.'
           }
           disabled={!ready || !row.business || !!cases.length || deleting}
@@ -280,7 +280,7 @@ export function PipelineMobileEdit({
                 { id: 'info', label: '기본 정보' },
                 {
                   id: 'cases',
-                  label: `안건 ${openCount}/${cases.length}`,
+                  label: `활동 ${openCount}/${cases.length}`,
                   disabledReason: '수정을 저장하거나 취소한 뒤 볼 수 있습니다.',
                 },
               ]}
@@ -300,7 +300,7 @@ export function PipelineMobileEdit({
             {draft?.stage === 'won' && (
               <p className="crm-m-note">
                 수주(Won)로 저장하면 업체가 운영 중(고객)으로 바뀌고 기본 목록(진행 중)에서
-                빠집니다. 진행 중 안건이 남아 있으면 계속 보입니다.
+                빠집니다. 진행 중 활동이 남아 있으면 계속 보입니다.
               </p>
             )}
           </div>

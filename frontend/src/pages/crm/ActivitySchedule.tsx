@@ -59,6 +59,9 @@ export function useMoveContact(onNotice: (message: string) => void) {
   );
   return (item: CaseView, date: string) => {
     if (item.nextContactAt === date) return;
+    // 앞서 옮긴 카드가 저장·다시 조회되기 전에는 예전 updatedAt이라 409가 나므로 기다리게 함.
+    if (move.isPending)
+      return onNotice('앞서 옮긴 일정을 저장하고 있습니다. 잠시 후 다시 옮겨주세요.');
     move.mutate(
       { item, date },
       {

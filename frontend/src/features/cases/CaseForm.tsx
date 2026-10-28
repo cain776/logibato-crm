@@ -128,6 +128,8 @@ export function CaseForm({
 
   async function submit() {
     if (!draft.title.trim()) return setError('제목을 입력해주세요.');
+    // 비운 시작일은 서버가 저장된 값으로 둠. 저장된 것처럼 보이지 않게 미리 알림.
+    if (base?.startedAt && !draft.startedAt) return setError('시작일은 비울 수 없습니다.');
     if (draft.startedAt && draft.nextActionAt && draft.nextActionAt < draft.startedAt)
       return setError('종료일은 시작일보다 빠를 수 없습니다.');
     try {

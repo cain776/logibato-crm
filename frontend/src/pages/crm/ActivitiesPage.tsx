@@ -223,8 +223,9 @@ function ActivityLog({
               </Button>
             }
           >
+            {/* 활동이 바뀔 때만 칸을 새로 엶. 다시 조회로 updatedAt이 바뀌어도 입력 중인 내용과 409 안내를 지킴. */}
             <CaseForm
-              key={`${selected.id}:${selected.updatedAt}`}
+              key={selected.id}
               companyId={selected.companyId}
               businesses={company.services}
               owners={company.businessPipelines}

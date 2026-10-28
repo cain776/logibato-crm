@@ -8,6 +8,7 @@ import type {
   Settings,
   WeeklyReportSummary,
 } from './model';
+import type { QuoteView } from './quotes';
 
 // 모든 CRM 조회는 ['crm', ...] 키를 씀. 저장 후 전체를 다시 조회해 목록·상세·파생 값을 맞춤.
 const key = (...parts: unknown[]) => ['crm', ...parts];
@@ -84,3 +85,10 @@ export function useSave<TInput, TResult = unknown>(send: (input: TInput) => Prom
     },
   });
 }
+
+export const useQuotes = () =>
+  useQuery({
+    queryKey: key('quotes'),
+    queryFn: () => api<Items<QuoteView>>('GET', '/quotes'),
+    select: (data) => data.items,
+  });

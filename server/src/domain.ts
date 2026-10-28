@@ -169,6 +169,49 @@ export type Activity = Base & {
   sourceReportId?: string;
 };
 
+/** 견적 상태임(기획 12.2). 만료는 저장하지 않고 유효기간으로 화면에서 계산함. */
+export const quoteStatuses = ['draft', 'sent', 'negotiating', 'accepted'] as const;
+export type QuoteStatus = (typeof quoteStatuses)[number];
+export type QuoteVersion = {
+  version: number;
+  sentAt?: string;
+  validUntil?: string;
+  volume?: number;
+  unit?: string;
+  unitPrice?: number;
+  currency: string;
+  monthlyRevenue?: number;
+  monthlyProfit?: number;
+  /** 견적서 링크(공유 드라이브 등). 파일은 서버에 올리지 않음. */
+  link?: string;
+  note?: string;
+};
+export type QuoteContract = {
+  signedAt?: string;
+  startsAt?: string;
+  endsAt?: string;
+  renewAt?: string;
+  /** 계약서 링크. */
+  link?: string;
+  memo?: string;
+};
+export type QuoteHandoverItem = { label: string; done?: boolean; doneAt?: string };
+/** 견적·계약(기획 12장)임. 파이프라인 한 줄(업체 × 사업 × 서비스)에 붙는 제안 하나이며 버전이 쌓임. */
+export type Quote = Base & {
+  companyId: string;
+  business: string;
+  service?: string;
+  ownerId: string;
+  origin?: string;
+  dest?: string;
+  status: QuoteStatus;
+  startAt?: string;
+  memo?: string;
+  versions: QuoteVersion[];
+  contract?: QuoteContract;
+  handover: QuoteHandoverItem[];
+};
+
 export type WeeklyReport = Base & {
   week: string;
   department: string;

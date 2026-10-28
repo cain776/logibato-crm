@@ -8,6 +8,7 @@ import { runMigrations } from './migrate.ts';
 import { registerNewsRoutes } from './news.ts';
 import { registerCoreRoutes } from './routes-core.ts';
 import { registerExtraRoutes } from './routes-extra.ts';
+import { registerQuoteRoutes } from './routes-quotes.ts';
 import { registerAuthRoutes } from './routes-auth.ts';
 import { dataRoot } from './store.ts';
 
@@ -30,6 +31,7 @@ const router = new Router(authorizeRequest);
 registerAuthRoutes(router);
 registerCoreRoutes(router);
 registerExtraRoutes(router);
+registerQuoteRoutes(router);
 registerNewsRoutes(router);
 
 /** 빌드한 프런트가 있으면 같은 포트에서 제공함. 개발 중에는 Vite(5177)가 /api를 이 서버로 넘김. */

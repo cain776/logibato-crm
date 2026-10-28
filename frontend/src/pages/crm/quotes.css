@@ -1,0 +1,156 @@
+/* 견적·계약 화면(QuotesPage·QuoteDetail)임. 오른쪽 카드 틀은 crm.css의 crm-side를 씀. */
+.crm-quote-versions {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-quote-versions > li {
+  display: grid;
+  grid-template-columns: 40px 96px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--lb-space-3);
+  min-height: var(--lb-control-height);
+  padding: 0 var(--lb-space-2);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+.crm-quote-versions > li > strong {
+  color: var(--lb-color-text-secondary);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-quote-versions > li[data-current] > strong {
+  color: var(--lb-color-primary);
+}
+.crm-quote-versions > li > span {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-quote-version-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-quote-versions a,
+.crm-quote-link {
+  color: var(--lb-color-primary);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-semibold);
+}
+
+/* 인계 체크리스트: 진행률 막대 · 항목(체크, 완료일, 삭제) · 항목 추가. */
+.crm-quote-handover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+}
+.crm-quote-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1-5);
+}
+.crm-quote-progress > span {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-quote-progress > div {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-border-subtle);
+}
+.crm-quote-progress i {
+  display: block;
+  height: 100%;
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-primary);
+}
+.crm-quote-handover ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-quote-handover li {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-height: var(--lb-control-height);
+  padding: 0 var(--lb-space-1);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+.crm-quote-handover li > label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-width: 0;
+  cursor: pointer;
+}
+.crm-quote-handover li[data-done] label > span {
+  color: var(--lb-color-text-muted);
+  text-decoration: line-through;
+}
+.crm-quote-handover li > small {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-quote-handover-add {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+}
+.crm-quote-handover-add > .lb-field {
+  flex: 1;
+}
+
+/* 휴대폰 카드 안에 넣는 모양(틀 없음): 배지 · 탭 · 본문 · 버튼. */
+.crm-quote-inline {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-quote-inline-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  padding: var(--lb-space-2) var(--lb-space-4) 0;
+}
+.crm-quote-inline-tabs {
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+.crm-quote-inline-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-4);
+  padding: var(--lb-space-3) var(--lb-space-4);
+  overflow-wrap: anywhere;
+}
+.crm-quote-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--lb-space-2);
+  padding: 0 var(--lb-space-4) var(--lb-space-4);
+}
+@media (max-width: 600px) {
+  .crm-quote-versions > li {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  .crm-quote-versions > li > span:nth-child(3),
+  .crm-quote-versions > li > .crm-quote-version-price {
+    display: none;
+  }
+}
+
+/* 휴대폰 목록: 상태 칩 줄 · 만료·갱신 요약 한 줄. */
+.crm-m-chips--quote {
+  padding-top: var(--lb-space-3);
+}
+.crm-quote-m-summary {
+  margin: 0;
+  padding: 0 var(--lb-space-4) var(--lb-space-2);
+}

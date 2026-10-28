@@ -12,7 +12,7 @@ export type Contact = {
   memo?: string;
 };
 
-type Base = { id: string; createdAt: string; updatedAt: string; createdBy: string };
+export type Base = { id: string; createdAt: string; updatedAt: string; createdBy: string };
 
 export type CompanyStatus = 'active' | 'operating' | 'dormant' | 'closed';
 export type PipelineStage = 'lead' | 'contact' | 'proposal' | 'negotiation' | 'closed';

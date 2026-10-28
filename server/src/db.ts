@@ -1,6 +1,7 @@
 import {
   type Activity,
   type Case,
+  type Quote,
   type Company,
   type CompanyNews,
   type SelectionGroup,
@@ -14,6 +15,7 @@ export const companies = new Collection<Company>('companies', 'CO');
 export const cases = new Collection<Case>('cases', 'CS');
 export const activities = new Collection<Activity>('activities', 'AC');
 export const weeklyReports = new Collection<WeeklyReport>('weekly-reports', 'WR');
+export const quotes = new Collection<Quote>('quotes', 'QT');
 export const companyNews = new Collection<CompanyNews>('company-news', 'NW');
 
 /** 업무 입력의 기본 선택값임. 별도 편집·사용 중지 기능은 두지 않음. */

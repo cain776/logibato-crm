@@ -4,6 +4,7 @@ export const menus = [
   { id: 'dashboard', title: '대시보드', group: 'sales' },
   { id: 'pipeline', title: '파이프라인', group: 'sales' },
   { id: 'activities', title: '활동·일정', group: 'sales' },
+  { id: 'quotes', title: '견적·계약', group: 'sales' },
   { id: 'weekly', title: '업체 점검', group: 'sales' },
   { id: 'news', title: '업체 뉴스', group: 'sales' },
   { id: 'companies', title: '업체 정보', group: 'master' },

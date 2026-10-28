@@ -17,7 +17,7 @@ import {
   type Contact,
   type Pipeline,
 } from './domain.ts';
-import { activities, cases, companies } from './db.ts';
+import { activities, cases, companies, quotes } from './db.ts';
 import { amount, badRequest, date, list, oneOf, text, type Request, type Router } from './http.ts';
 import { removeCompanyNews } from './news.ts';
 import { normalizeName } from './report.ts';
@@ -340,16 +340,24 @@ export function registerCoreRoutes(router: Router) {
         );
       });
     })
-    // 종료한 업체는 상태로 구분함. 활동이 없는(잘못 등록한) 업체만 지움. 먼저 변경된 업체는 409로 거절함.
+    // 종료한 업체는 상태로 구분함. 활동·견적이 없는(잘못 등록한) 업체만 지움. 먼저 변경된 업체는 409로 거절함.
     .delete('/api/companies/:id', async (request: Request) => {
       const body = await request.json<Body>();
       const expectedUpdatedAt = text(body.updatedAt, '수정 기준', true)!;
-      const [allCases, allActivities] = await Promise.all([cases.all(), activities.all()]);
-      if ([...allCases, ...allActivities].some((item) => item.companyId === request.params.id))
+      const [allCases, allActivities, allQuotes] = await Promise.all([
+        cases.all(),
+        activities.all(),
+        quotes.all(),
+      ]);
+      if (
+        [...allCases, ...allActivities, ...allQuotes].some(
+          (item) => item.companyId === request.params.id,
+        )
+      )
         throw new HttpError(
           409,
           'IN_USE',
-          '활동이 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
+          '활동·견적이 있는 업체는 삭제할 수 없습니다. 상태를 종료로 바꿔 관리해주세요.',
         );
       const removed = await companies.transact((draft) =>
         draft.remove(request.params.id, expectedUpdatedAt),

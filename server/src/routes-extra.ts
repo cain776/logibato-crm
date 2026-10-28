@@ -3,6 +3,7 @@ import {
   activities,
   cases,
   companies,
+  quotes,
   readSettings,
   selectionDefaults,
   settings,
@@ -188,12 +189,13 @@ export function registerExtraRoutes(router: Router) {
     .get('/api/settings', readSettings)
     .get('/api/backups', async () => ({ items: await listBackups() }))
     .get('/api/export', async (_request, response) => {
-      const [a, b, c, e, f] = await Promise.all([
+      const [a, b, c, e, f, g] = await Promise.all([
         companies.all(),
         cases.all(),
         activities.all(),
         weeklyReports.all(),
         settings.read(),
+        quotes.all(),
       ]);
       const body = JSON.stringify(
         {
@@ -201,6 +203,7 @@ export function registerExtraRoutes(router: Router) {
           companies: a,
           cases: b,
           activities: c,
+          quotes: g,
           weeklyReports: e,
           settings: f,
         },

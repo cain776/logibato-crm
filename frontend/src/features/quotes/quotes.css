@@ -1,0 +1,20 @@
+/* 견적·계약 입력(기획 12장)임. 칸 배치는 공통 crm-profile-fields 3열(항목명 위)을 씀. */
+.crm-quote-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-4);
+}
+.crm-quote-subhead {
+  margin: 0;
+  padding-top: var(--lb-space-2);
+  border-top: 1px solid var(--lb-color-border-subtle);
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-body);
+  font-weight: var(--lb-font-weight-semibold);
+}
+/* 휴대폰에서도 입력칸은 2열로 둠. 넓은 항목은 한 줄 전체임. */
+@media (max-width: 600px) {
+  .crm-quote-grid.crm-profile-fields--three-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

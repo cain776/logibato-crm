@@ -1128,3 +1128,84 @@ test('중지된 담당자의 안건도 목록은 저장 원본 담당자를 그�
     ['US-old', undefined, 'US-01'],
   );
 });
+
+test('견적은 버전을 쌓고, 계약을 처음 넣으면 기본 인계 항목으로 시작하며 초안만 삭제함', async () => {
+  const company = await call('POST', '/api/companies', {
+    name: '견적상사',
+    category: '화주',
+    ownerId: 'US-01',
+  });
+  const header = {
+    companyId: company.body.id,
+    business: 'Express',
+    service: 'KR-US',
+    ownerId: 'US-01',
+    origin: 'KR',
+    dest: 'US',
+  };
+  const created = await call('POST', '/api/quotes', {
+    ...header,
+    status: 'sent',
+    version: {
+      sentAt: '2026-10-20',
+      validUntil: '2026-11-03',
+      unitPrice: 4200,
+      currency: 'KRW',
+      monthlyRevenue: 6300000,
+      link: 'https://drive.example.com/q1',
+    },
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.versions.length, 1);
+  assert.equal(created.body.versions[0].version, 1);
+  assert.equal(
+    (await call('POST', '/api/quotes', { ...header, version: { link: 'file:///c/q.pdf' } })).status,
+    400,
+  );
+
+  const v2 = await call('POST', `/api/quotes/${created.body.id}/versions`, {
+    unitPrice: 4000,
+    currency: 'KRW',
+    note: '단가 조정',
+    updatedAt: created.body.updatedAt,
+  });
+  assert.deepEqual(
+    v2.body.versions.map((item: { version: number }) => item.version),
+    [1, 2],
+  );
+  const stale = await call('POST', `/api/quotes/${created.body.id}/versions`, {
+    updatedAt: created.body.updatedAt,
+  });
+  assert.equal(stale.status, 409);
+
+  const accepted = await call('PUT', `/api/quotes/${created.body.id}`, {
+    ...header,
+    status: 'accepted',
+    contract: { signedAt: '2026-10-24', startsAt: '2026-11-01', endsAt: '2027-10-31' },
+    updatedAt: v2.body.updatedAt,
+  });
+  assert.equal(accepted.body.contract.signedAt, '2026-10-24');
+  assert.equal(accepted.body.versions.length, 2);
+  assert.equal(accepted.body.handover.length, 5);
+  const checked = await call('PUT', `/api/quotes/${created.body.id}/handover`, {
+    handover: [{ label: '운영팀 킥오프', done: true, doneAt: '2026-10-25' }],
+    updatedAt: accepted.body.updatedAt,
+  });
+  assert.deepEqual(checked.body.handover, [
+    { label: '운영팀 킥오프', done: true, doneAt: '2026-10-25' },
+  ]);
+
+  const refused = await call('DELETE', `/api/quotes/${created.body.id}`, {
+    updatedAt: checked.body.updatedAt,
+  });
+  assert.equal(refused.status, 409);
+  assert.equal((await call('DELETE', `/api/companies/${company.body.id}`, {
+    updatedAt: company.body.updatedAt,
+  })).status, 409);
+  const draft = await call('POST', '/api/quotes', { ...header });
+  assert.equal(
+    (await call('DELETE', `/api/quotes/${draft.body.id}`, { updatedAt: draft.body.updatedAt }))
+      .status,
+    200,
+  );
+});

@@ -13,7 +13,21 @@ import {
   type Settings,
 } from '../../entities/crm/model';
 import { pipelineRows, type PipelineView } from '../../entities/crm/pipelines';
-import { useCases, useCompanies, useSave, useSettings } from '../../entities/crm/queries';
+import {
+  useCases,
+  useCompanies,
+  useQuotes,
+  useSave,
+  useSettings,
+} from '../../entities/crm/queries';
+import {
+  latestVersion,
+  priced,
+  quoteStatusLabels,
+  quoteStatusTone,
+  quoteViewStatus,
+  type QuoteView,
+} from '../../entities/crm/quotes';
 import { api, errorMessage } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
 import { OwnerInitial, Toggle, TypePill } from './ActivitySchedule';
@@ -45,21 +59,24 @@ let popupShown = false;
 
 /**
  * 대시보드임(기획 11.3 2-C). 로그인 뒤 첫 화면이며 담당자 범위로 거름.
- * 요약 타일 4개, 후속 연락(완료 체크), 장기 미접촉 업체(진행 중 줄, 14일 이상), 계약 예정(30일 안 개시 예정 줄)을 보여줌.
+ * 요약 타일 4개, 후속 연락(완료 체크), 장기 미접촉 업체(진행 중 줄, 14일 이상), 계약 예정(협상 중·수락 견적 중 30일 안 개시)을 보여줌.
  * 처음 들어오면 오늘 할 일 팝업을 띄우며 '오늘 하루 보지 않기'를 고르면 그날은 띄우지 않음.
  */
 export function DashboardPage({
   onOpenCase,
   onOpenLine,
   onOpenActivities,
+  onOpenQuotes,
 }: {
   onOpenCase: (companyId: string, caseId: string) => void;
+  onOpenQuotes: () => void;
   onOpenLine: (companyId: string, business: string, service: string) => void;
   onOpenActivities: (tab: 'log' | 'schedule') => void;
 }) {
   const settings = useSettings();
   const companies = useCompanies();
   const cases = useCases();
+  const quotes = useQuotes();
   const now = today();
   const [owner, setOwner] = useState('');
   const [notice, setNotice] = useState('');
@@ -107,29 +124,32 @@ export function DashboardPage({
     .filter((entry) => entry.days >= 14)
     .sort((a, b) => b.days - a.days);
   const until = addDays(now, 30);
-  const upcoming = lines
-    .filter(
-      (row) =>
-        !(row.stage === 'closed' && row.closeOutcome === 'lost') &&
-        !!row.expectedStartAt &&
-        row.expectedStartAt >= now &&
-        row.expectedStartAt <= until &&
-        inScope(row.ownerId),
-    )
-    .sort((a, b) => a.expectedStartAt!.localeCompare(b.expectedStartAt!));
+  // 계약 예정: 협상 중·수락 견적(만료 제외) 중 운영 개시 예정일이 30일 안인 것(기획 12.3).
+  const upcoming = (quotes.data ?? [])
+    .filter((row) => {
+      const status = quoteViewStatus(row, now);
+      return (
+        (status === 'negotiating' || status === 'accepted') &&
+        !!row.startAt &&
+        row.startAt >= now &&
+        row.startAt <= until &&
+        inScope(row.ownerId)
+      );
+    })
+    .sort((a, b) => a.startAt!.localeCompare(b.startAt!));
   // 통화가 다른 금액은 합치지 않고 통화별로 나란히 보여줌.
   const revenueTotal = Object.entries(
     upcoming.reduce<Record<string, number>>((sum, row) => {
-      if (row.expectedRevenue === undefined) return sum;
-      const currency = row.revenueCurrency ?? 'KRW';
-      sum[currency] = (sum[currency] ?? 0) + row.expectedRevenue;
+      const version = latestVersion(row);
+      if (version?.monthlyRevenue === undefined) return sum;
+      sum[version.currency] = (sum[version.currency] ?? 0) + version.monthlyRevenue;
       return sum;
     }, {}),
   )
     .map(([currency, value]) => money(value, currency))
     .join(' · ');
 
-  const ready = !cases.isPending && !companies.isPending;
+  const ready = !cases.isPending && !companies.isPending && !quotes.isPending;
   useEffect(() => {
     if (!ready || popupShown || popupHiddenToday(now)) return;
     popupShown = true;
@@ -143,7 +163,7 @@ export function DashboardPage({
     });
   }
 
-  const failure = cases.error ?? companies.error ?? undefined;
+  const failure = cases.error ?? companies.error ?? quotes.error ?? undefined;
   const tiles = [
     {
       label: '오늘 할 일',
@@ -169,9 +189,9 @@ export function DashboardPage({
     {
       label: '계약 예정',
       value: upcoming.length,
-      sub: `30일 내 개시${revenueTotal ? ` · 예상 매출 ${revenueTotal}` : ''}`,
+      sub: `30일 내 개시${revenueTotal ? ` · 월 매출 ${revenueTotal}` : ''}`,
       danger: false,
-      go: undefined,
+      go: onOpenQuotes,
     },
   ];
 
@@ -293,26 +313,19 @@ export function DashboardPage({
                     계약 예정 건 <span>{upcoming.length}</span>
                   </h2>
                   <small>
-                    30일 내 개시 예정{revenueTotal ? ` · 예상 매출 ${revenueTotal}` : ''}
+                    30일 내 운영 개시{revenueTotal ? ` · 월 매출 합계 ${revenueTotal}` : ''}
                   </small>
                 </div>
                 {!upcoming.length && (
-                  <p className="crm-dash-empty">30일 안에 개시 예정인 줄이 없습니다.</p>
+                  <p className="crm-dash-empty">30일 안에 개시 예정인 견적이 없습니다.</p>
                 )}
                 {upcoming.map((row) => (
-                  <LineRow
-                    key={row.rowId}
+                  <QuoteRow
+                    key={row.id}
                     row={row}
+                    now={now}
                     settings={settings.data}
-                    onOpen={() => onOpenLine(row.id, row.business, row.service)}
-                    end={
-                      <>
-                        <span className="crm-dash-money">
-                          {money(row.expectedRevenue, row.revenueCurrency) || '-'}
-                        </span>
-                        <span className="crm-dash-start">{mmdd(row.expectedStartAt!)} 개시</span>
-                      </>
-                    }
+                    onOpen={onOpenQuotes}
                   />
                 ))}
               </Card>
@@ -416,6 +429,38 @@ function LineRow({
         {pipelineStageLabel(row)}
       </span>
       {end}
+      <OwnerInitial settings={settings} ownerId={row.ownerId} />
+    </button>
+  );
+}
+
+/** 계약 예정 견적 한 줄: 업체 · 사업·서비스 · 상태 · 월 매출 · 개시일 · 담당자. 누르면 견적·계약으로 감. */
+function QuoteRow({
+  row,
+  now,
+  settings,
+  onOpen,
+}: {
+  row: QuoteView;
+  now: string;
+  settings?: Settings;
+  onOpen: () => void;
+}) {
+  const status = quoteViewStatus(row, now);
+  const version = latestVersion(row);
+  return (
+    <button type="button" className="crm-dash-line" onClick={onOpen}>
+      <span className="crm-dash-follow-company">
+        <strong>{row.companyName}</strong>
+        <span> · {[row.business, row.service].filter(Boolean).join(' ')}</span>
+      </span>
+      <span className="crm-type-pill" data-tone={quoteStatusTone[status]}>
+        {quoteStatusLabels[status]}
+      </span>
+      <span className="crm-dash-money">
+        {priced(version?.monthlyRevenue, version?.currency) || '-'}
+      </span>
+      <span className="crm-dash-start">{mmdd(row.startAt!)} 개시</span>
       <OwnerInitial settings={settings} ownerId={row.ownerId} />
     </button>
   );

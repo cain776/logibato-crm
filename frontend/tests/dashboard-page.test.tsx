@@ -72,6 +72,28 @@ const companies = [
     ],
   },
 ] as unknown as CompanyView[];
+const quotes = [
+  {
+    ...base,
+    id: 'QT-1',
+    business: 'Express',
+    service: 'KR-US',
+    status: 'negotiating',
+    startAt: '2026-11-10',
+    handover: [],
+    versions: [{ version: 2, currency: 'KRW', monthlyRevenue: 3000000, validUntil: '2026-11-20' }],
+  },
+  {
+    ...base,
+    id: 'QT-2',
+    companyName: '만료상사',
+    business: 'Express',
+    status: 'sent',
+    startAt: '2026-11-05',
+    handover: [],
+    versions: [{ version: 1, currency: 'KRW', validUntil: '2026-10-20' }],
+  },
+];
 const settings: Settings = {
   updatedAt: base.updatedAt,
   users: [{ id: 'US-1', name: '담당자', active: true }],
@@ -112,7 +134,13 @@ function show() {
   client.setQueryData(['crm', 'cases'], { items: cases });
   client.setQueryData(['crm', 'companies'], { items: companies });
   client.setQueryData(['crm', 'settings'], settings);
-  const handlers = { onOpenCase: vi.fn(), onOpenLine: vi.fn(), onOpenActivities: vi.fn() };
+  client.setQueryData(['crm', 'quotes'], { items: quotes });
+  const handlers = {
+    onOpenCase: vi.fn(),
+    onOpenLine: vi.fn(),
+    onOpenActivities: vi.fn(),
+    onOpenQuotes: vi.fn(),
+  };
   render(
     <QueryClientProvider client={client}>
       <DashboardPage {...handlers} />
@@ -144,10 +172,12 @@ test('후속 연락을 날짜로 묶고, 장기 미접촉·계약 예정 줄을 
         ? { items: cases }
         : path === '/api/companies'
           ? { items: companies }
-          : settings;
+          : path === '/api/quotes'
+            ? { items: quotes }
+            : settings;
     return new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } });
   });
-  const { onOpenLine } = show();
+  const { onOpenQuotes } = show();
   const follow = screen.getByRole('region', { name: '후속 연락' });
   expect(within(follow).getByRole('region', { name: '지난 기한' })).toHaveTextContent('D+4');
   expect(within(follow).getByRole('region', { name: '오늘' })).toHaveTextContent('부보 확인');
@@ -157,9 +187,12 @@ test('후속 연락을 날짜로 묶고, 장기 미접촉·계약 예정 줄을 
   const stale = screen.getByRole('region', { name: '장기 미접촉 업체' });
   expect(within(stale).getByText('26일 전')).toBeInTheDocument();
   const upcoming = screen.getByRole('region', { name: '계약 예정 건' });
+  // 협상 중 견적만 들어가고 유효기간이 지난(만료) 견적은 빠짐.
   expect(within(upcoming).getByText('11/10 개시')).toBeInTheDocument();
+  expect(within(upcoming).getByText('3,000,000 KRW')).toBeInTheDocument();
+  expect(within(upcoming).queryByText('만료상사')).not.toBeInTheDocument();
   fireEvent.click(within(upcoming).getByRole('button'));
-  expect(onOpenLine).toHaveBeenCalledWith('CO-1', 'Express', '');
+  expect(onOpenQuotes).toHaveBeenCalled();
 
   fireEvent.click(screen.getByRole('checkbox', { name: "'부보 확인' 완료" }));
   await waitFor(() => expect(requests).toHaveLength(1));

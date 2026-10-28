@@ -61,7 +61,10 @@ const kstDate = (time: number) => new Date(time + KST_MS).toISOString().slice(0,
 const kstStart = (day: string) => Date.parse(`${day}T00:00:00+09:00`);
 
 /** 기간을 검사함. 둘 다 없으면 오늘까지 최근 30일임. 종료일은 오늘을 넘을 수 없고 기간은 366일까지임. */
-export function readPeriod(body: { from?: unknown; to?: unknown } | undefined, now = new Date()): NewsPeriod {
+export function readPeriod(
+  body: { from?: unknown; to?: unknown } | undefined,
+  now = new Date(),
+): NewsPeriod {
   const today = kstDate(now.getTime());
   if (!body?.from && !body?.to)
     return { from: kstDate(now.getTime() - (RECENT_DAYS - 1) * DAY_MS), to: today };
@@ -235,7 +238,11 @@ async function fetchPage(name: string, start: number, key: { id: string; secret:
       '네이버 API 키가 올바르지 않습니다. .local/naver-news.env의 키를 확인해주세요.',
     );
   if (!response.ok)
-    throw new HttpError(502, 'NEWS_UNAVAILABLE', `네이버 뉴스 응답 오류(${response.status})입니다.`);
+    throw new HttpError(
+      502,
+      'NEWS_UNAVAILABLE',
+      `네이버 뉴스 응답 오류(${response.status})입니다.`,
+    );
   const body = await response.json().catch(() => undefined);
   return { count: resultItems(body).length, articles: parseNewsItems(body) };
 }
@@ -266,15 +273,22 @@ async function fetchNews(
 }
 
 /**
- * 저장 뉴스 전체에 새 기사를 합쳐 다시 정리함. 업체별 합치기 → 업체 무관 유사 제목 정리 → 업체·달별 5건 순서임.
- * 이번에 수집하지 않은 업체의 저장 기사도 유사 제목 정리에 함께 씀. 바뀐 업체만 저장함.
+ * 저장 뉴스에 새 기사를 합쳐 다시 정리함. 업체별 합치기 → 업체 무관 유사 제목 정리 → 업체·달별 5건 순서임.
+ * 유사 제목 정리는 수집 대상 업체(종료 제외, active)의 기사끼리만 함. 화면에 나오지 않는 종료 업체의 예전 기사가
+ * 더 최신이라는 이유로 진행 중 업체의 기사를 지우지 않게 함. 바뀐 업체만 저장함.
  */
-function saveNews(
+export function saveNews(
   draft: { items: readonly CompanyNews[] },
   results: { id: string; articles: NewsArticle[] }[],
+  active: ReadonlySet<string>,
 ) {
   const fresh = new Map(results.map((result) => [result.id, result.articles]));
-  const ids = [...new Set([...draft.items.map((item) => item.id), ...fresh.keys()])];
+  const ids = [
+    ...new Set([
+      ...draft.items.map((item) => item.id).filter((id) => active.has(id)),
+      ...fresh.keys(),
+    ]),
+  ];
   const groups = dropSimilar(
     ids.map((id) => {
       const current = draft.items.find((item) => item.id === id);
@@ -320,10 +334,14 @@ export function collectNews(user: string, period: NewsPeriod, now = new Date()) 
       }
     }
     if (targets.length && !results.length)
-      throw new HttpError(502, 'NEWS_UNAVAILABLE', failed[0]?.message ?? '뉴스를 수집하지 못했습니다.');
+      throw new HttpError(
+        502,
+        'NEWS_UNAVAILABLE',
+        failed[0]?.message ?? '뉴스를 수집하지 못했습니다.',
+      );
     const collectedAt = new Date().toISOString();
     const { added, removed } = await companyNews.transact((draft) => {
-      const saved = saveNews(draft, results);
+      const saved = saveNews(draft, results, new Set(targets.map((item) => item.id)));
       for (const group of saved.changed) {
         const next = { collectedAt, articles: group.articles, excluded: group.current?.excluded };
         if (group.current) draft.update(group.id, next);
@@ -331,7 +349,14 @@ export function collectNews(user: string, period: NewsPeriod, now = new Date()) 
       }
       return saved;
     });
-    return { ...period, companies: targets.length, collected: results.length, added, removed, failed };
+    return {
+      ...period,
+      companies: targets.length,
+      collected: results.length,
+      added,
+      removed,
+      failed,
+    };
   });
 }
 
@@ -343,7 +368,10 @@ async function newsList() {
   );
   const shown = allNews.filter((news) => open.has(news.id));
   return {
-    collectedAt: shown.map((news) => news.collectedAt).sort().at(-1),
+    collectedAt: shown
+      .map((news) => news.collectedAt)
+      .sort()
+      .at(-1),
     items: shown
       .flatMap((news) =>
         news.articles.map((article) => ({

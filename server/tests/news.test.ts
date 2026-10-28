@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   capMonthly,
   dropSimilar,
+  saveNews,
   mergeNews,
   newsUrl,
   parseNewsItems,
@@ -10,7 +11,11 @@ import {
   titleSimilarity,
 } from '../src/news.ts';
 
-const article = (title: string, publishedAt: string, link = `https://news.example.com/${encodeURIComponent(title)}`) => ({
+const article = (
+  title: string,
+  publishedAt: string,
+  link = `https://news.example.com/${encodeURIComponent(title)}`,
+) => ({
   id: title,
   title,
   summary: '',
@@ -44,7 +49,11 @@ test('강조 태그·문자 참조를 풀고 원문 도메인을 언론사로 �
         description: '',
         pubDate: 'Tue, 27 Oct 2026 10:00:00 +0900',
       },
-      { title: '링크 없음', originallink: 'javascript:alert(1)', pubDate: 'Tue, 27 Oct 2026 10:00:00 +0900' },
+      {
+        title: '링크 없음',
+        originallink: 'javascript:alert(1)',
+        pubDate: 'Tue, 27 Oct 2026 10:00:00 +0900',
+      },
     ],
   });
   assert.equal(items.length, 2);
@@ -95,7 +104,10 @@ test('삭제한 기사와 링크·제목이 같은 기사는 기한 없이 다�
       article('새 기사', '2026-10-24T00:00:00Z'),
       article('오래전 지운 기사', '2026-07-03T00:00:00Z'),
     ],
-    [article('지운 기사', '2026-10-26T00:00:00Z'), article('오래전 지운 기사', '2026-07-03T00:00:00Z')],
+    [
+      article('지운 기사', '2026-10-26T00:00:00Z'),
+      article('오래전 지운 기사', '2026-07-03T00:00:00Z'),
+    ],
   );
   assert.deepEqual(
     merged.map((item) => item.title),
@@ -161,4 +173,31 @@ test('수집 기간은 없으면 최근 30일이고 순서·오늘 이후·1년 
   assert.throws(() => readPeriod({ from: '2026-10-01', to: '2026-10-28' }, now), { status: 400 });
   assert.throws(() => readPeriod({ from: '2025-01-01', to: '2026-10-27' }, now), { status: 400 });
   assert.throws(() => readPeriod({ from: '2026-10-01' }, now), { status: 400 });
+});
+
+test('유사 제목 정리는 수집 대상 업체끼리만 해 종료 업체의 예전 기사가 진행 중 업체 기사를 지우지 않음', () => {
+  const stamp = '2026-08-01T00:00:00Z';
+  const base = { createdAt: stamp, updatedAt: stamp, createdBy: 'US-01', collectedAt: stamp };
+  const article = (link: string, publishedAt: string) => ({
+    id: link.slice(-1),
+    title: '물류센터 신규 개소 발표',
+    summary: '',
+    source: 'example.com',
+    publishedAt,
+    link,
+  });
+  const closedNews = {
+    ...base,
+    id: 'CO-closed',
+    articles: [article('https://a.com/1', '2026-08-09T00:00:00Z')],
+  };
+  const saved = saveNews(
+    { items: [closedNews] },
+    [{ id: 'CO-open', articles: [article('https://b.com/2', '2026-08-05T00:00:00Z')] }],
+    new Set(['CO-open']),
+  );
+  assert.deepEqual(
+    saved.changed.map((group) => [group.id, group.articles.map((item) => item.link)]),
+    [['CO-open', ['https://b.com/2']]],
+  );
 });

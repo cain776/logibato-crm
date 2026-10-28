@@ -386,17 +386,141 @@
 .crm-m-chips--top {
   padding-top: var(--lb-space-3);
 }
+/* 후속 일정 위 줄: 주 이동(아이콘 28px)·기간·이번 주·칩을 모두 28px로 맞춤. */
+.crm-m-sched-view {
+  gap: var(--lb-space-1-5);
+}
+.crm-m-sched-view > strong {
+  padding: 0 var(--lb-space-1);
+  color: var(--lb-color-text-strong);
+  font-weight: var(--lb-font-weight-semibold);
+  letter-spacing: var(--lb-letter-spacing-tight);
+  white-space: nowrap;
+}
+/* 날짜 미정 안내: 점선 알약임. */
 .crm-m-undated {
-  padding-top: var(--lb-space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-1);
+  height: var(--lb-control-height-sm);
+  margin: var(--lb-space-3) 0 var(--lb-space-1);
+  padding: 0 var(--lb-space-3);
+  border: 1px dashed var(--lb-color-border-strong);
+  border-radius: var(--lb-radius-full);
+  color: var(--lb-color-text-secondary);
 }
-.crm-m-group-head--today {
+.crm-m-undated > b {
+  color: var(--lb-color-text-strong);
+  font-weight: var(--lb-font-weight-semibold);
+}
+/* 날짜 머리: 날짜 알약(오늘은 초록 채움, 일요일 빨강, 지난 기한은 빨강 바탕) 뒤에 건수. 붙임·바탕은 묶음 머리 그대로임. */
+.crm-m-sched-head {
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3) 0 var(--lb-space-2);
+}
+.crm-m-sched-date {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-1);
+  height: var(--lb-control-height-xs);
+  padding: 0 var(--lb-space-2);
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-bg-hover);
+  color: var(--lb-color-text-strong);
+}
+.crm-m-sched-date > b {
+  font-size: var(--lb-font-size-body);
+  font-weight: var(--lb-font-weight-semibold);
+  letter-spacing: var(--lb-letter-spacing-tight);
+}
+.crm-m-sched-date > small {
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-medium);
+}
+.crm-m-sched-head[data-weekend='sun'] .crm-m-sched-date,
+.crm-m-sched-head[data-weekend='sun'] .crm-m-sched-date > small {
+  color: var(--lb-color-danger);
+}
+.crm-m-sched-head[data-today] .crm-m-sched-date,
+.crm-m-sched-head[data-today] .crm-m-sched-date > small {
+  background: var(--lb-color-primary);
+  color: var(--lb-color-text-on-accent);
+}
+.crm-m-sched-head[data-tone='danger'] .crm-m-sched-date {
+  background: var(--lb-color-danger-bg);
+  color: var(--lb-color-danger);
+}
+.crm-m-sched-count {
+  color: var(--lb-color-text-muted);
+  font-weight: var(--lb-font-weight-medium);
+}
+.crm-m-sched-count[data-empty] {
+  color: var(--lb-color-text-disabled);
+  font-weight: var(--lb-font-weight-regular);
+}
+.crm-m-sched-head[data-today] .crm-m-sched-count {
   color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-semibold);
 }
+.crm-m-sched-head[data-tone='danger'] .crm-m-sched-count {
+  color: var(--lb-color-danger);
+  font-weight: var(--lb-font-weight-semibold);
+}
+/* 일정 카드: 왼쪽 세로 띠가 유형 색(통화 파랑·미팅 초록·견적·제안·계약 노랑·그 밖 회색)임. 지난 기한은 빨강. */
+.crm-m-sched-card {
+  position: relative;
+  overflow: hidden;
+}
+.crm-m-sched-card::before {
+  content: '';
+  position: absolute;
+  top: var(--lb-space-3);
+  bottom: var(--lb-space-3);
+  left: 0;
+  width: 3px;
+  border-radius: 0 var(--lb-radius-full) var(--lb-radius-full) 0;
+  background: var(--lb-color-border-strong);
+}
+.crm-m-sched-card[data-tone='info']::before {
+  background: var(--lb-color-info);
+}
+.crm-m-sched-card[data-tone='success']::before {
+  background: var(--lb-color-success);
+}
+.crm-m-sched-card[data-tone='warning']::before {
+  background: var(--lb-color-warning);
+}
+.crm-m-sched-card[data-tone='danger']::before {
+  background: var(--lb-color-danger);
+}
+/* 제목 줄: 업체명 바로 뒤에 유형 알약, 담당자 첫 글자는 오른쪽 끝. */
+.crm-m-sched-card .crm-m-card-title > strong {
+  flex: 0 1 auto;
+}
+.crm-m-sched-card .crm-m-card-title > .crm-owner-initial {
+  margin-left: auto;
+}
+/* 지난 업무(활동·완료한 할 일): 회색 띠·회색 바탕·흐린 글자. 유형 알약도 회색으로 둠. */
 .crm-m-card--past {
   border-color: var(--lb-color-border-subtle);
   background: var(--lb-color-bg-subtle);
   box-shadow: none;
 }
+.crm-m-card--past::before {
+  background: var(--lb-color-border);
+}
 .crm-m-card--past .crm-m-card-title > strong {
   color: var(--lb-color-text-secondary);
+}
+.crm-m-card--past .crm-m-line {
+  color: var(--lb-color-text-muted);
+}
+.crm-m-card--past .crm-type-pill {
+  background: var(--lb-color-bg-hover);
+  color: var(--lb-color-text-muted);
+}
+.crm-m-card--past .crm-owner-initial {
+  background: var(--lb-color-bg-hover);
+  color: var(--lb-color-text-muted);
 }

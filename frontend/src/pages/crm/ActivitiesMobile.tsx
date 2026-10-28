@@ -14,7 +14,7 @@ import { useCases, useCompanies, useSettings } from '../../entities/crm/queries'
 import { CaseDialog } from '../../features/cases/CaseDialog';
 import { errorMessage, getCurrentUserId } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
-import { OwnerInitial, useFollowUps } from './ActivitySchedule';
+import { OwnerInitial, TypePill, useFollowUps, type PastEntry } from './ActivitySchedule';
 import './mobile-list.css';
 import './activities.css';
 
@@ -175,6 +175,11 @@ function LogMobile({ onNotice }: { onNotice: (message: string) => void }) {
   );
 }
 
+/**
+ * 휴대폰 후속 일정임. 한 주를 날짜별 묶음으로 두고, 날짜 머리는 알약(오늘은 초록 채움·일요일 빨강)과 건수임.
+ * 카드는 왼쪽 띠가 유형 색(지난 기한은 빨강, 지난 업무는 회색)이며 업체명·유형 알약·담당자 첫 글자·다음 할 일을 둠.
+ * 위 줄의 주 이동·이번 주·칩은 모두 28px(size="sm")로 높이를 맞춤.
+ */
 function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
   const settings = useSettings();
   const now = today();
@@ -185,9 +190,37 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
   const { cases, dated, undatedCount, past } = useFollowUps(mine ? me : '');
   const overdue = dated.filter((item) => item.nextContactAt! < now);
   const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+  const daysLate = (date: string) =>
+    Math.round((Date.parse(`${now}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86400000);
 
+  /** 날짜 머리: 날짜 알약(요일은 작게) 뒤에 건수. 지난 기한 묶음은 빨강 알약임. */
+  const head = (
+    label: string,
+    count: number,
+    options: { weekday?: string; today?: boolean; sunday?: boolean; danger?: boolean } = {},
+  ) => (
+    <h2
+      className="crm-m-group-head crm-m-sched-head"
+      data-today={options.today || undefined}
+      data-weekend={options.sunday ? 'sun' : undefined}
+      data-tone={options.danger ? 'danger' : undefined}
+    >
+      <span className="crm-m-sched-date">
+        <b>{label}</b>
+        {options.weekday && <small>{options.weekday}</small>}
+      </span>
+      <span className="crm-m-sched-count" data-empty={!count || undefined}>
+        {count ? `${count}건` : '없음'}
+      </span>
+    </h2>
+  );
+  /** 후속 연락 카드. 지난 기한이면 띠를 빨강으로 두고 예정일·지난 일수를 붙임. */
   const item = (row: CaseView, late = false) => (
-    <article key={row.id} className="crm-m-card">
+    <article
+      key={row.id}
+      className="crm-m-card crm-m-sched-card"
+      data-tone={late ? 'danger' : (activityTypeTone(row.type) ?? 'neutral')}
+    >
       <button
         type="button"
         className="crm-m-card-head"
@@ -195,13 +228,44 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
       >
         <span className="crm-m-card-title">
           <strong>{row.companyName}</strong>
-          {row.type && <StatusBadge tone={activityTypeTone(row.type)}>{row.type}</StatusBadge>}
+          {row.type && <TypePill type={row.type} />}
           <OwnerInitial settings={settings.data} ownerId={row.ownerId} />
         </span>
         <span className="crm-m-line">{row.nextAction}</span>
         {late && (
-          <span className="crm-m-meta crm-text-danger">{`다음 연락일 ${row.nextContactAt} 지남`}</span>
+          <span className="crm-m-meta crm-text-danger">
+            {`${mmdd(row.nextContactAt!)} 예정 · ${daysLate(row.nextContactAt!)}일 지남`}
+          </span>
         )}
+      </button>
+    </article>
+  );
+  /** 지난 업무 카드: 회색 띠·흐린 글자. 완료한 할 일은 초록 체크, 활동은 유형 알약임. */
+  const pastItem = (entry: PastEntry) => (
+    <article
+      key={`${entry.kind}:${entry.item.id}`}
+      className="crm-m-card crm-m-sched-card crm-m-card--past"
+    >
+      <button
+        type="button"
+        className="crm-m-card-head"
+        onClick={() => onOpenCase(entry.item.companyId, entry.item.id)}
+      >
+        <span className="crm-m-card-title">
+          <strong>{entry.item.companyName}</strong>
+          {entry.kind === 'done' ? (
+            <span className="crm-schedule-done">
+              <Icon name="check" size="sm" aria-hidden />
+              완료
+            </span>
+          ) : (
+            entry.item.type && <TypePill type={entry.item.type} />
+          )}
+          <OwnerInitial settings={settings.data} ownerId={entry.item.ownerId} />
+        </span>
+        <span className="crm-m-line">
+          {entry.kind === 'done' ? entry.item.nextAction : entry.item.title}
+        </span>
       </button>
     </article>
   );
@@ -209,25 +273,29 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
   return (
     <div className="crm-m">
       <div className="crm-m-screen">
-        <div className="crm-m-view">
+        <div className="crm-m-view crm-m-sched-view">
           <Button
             variant="ghost"
+            size="sm"
             className="lb-icon-button"
             aria-label="이전 주"
             onClick={() => setMonday(addDays(monday, -7))}
           >
-            <Icon name="left" />
+            <Icon name="left" size="sm" />
           </Button>
           <strong>{`${mmdd(monday)}~${mmdd(addDays(monday, 6))}`}</strong>
           <Button
             variant="ghost"
+            size="sm"
             className="lb-icon-button"
             aria-label="다음 주"
             onClick={() => setMonday(addDays(monday, 7))}
           >
-            <Icon name="right" />
+            <Icon name="right" size="sm" />
           </Button>
-          <Button onClick={() => setMonday(weekMonday(isoWeek(now)))}>이번 주</Button>
+          <Button size="sm" onClick={() => setMonday(weekMonday(isoWeek(now)))}>
+            이번 주
+          </Button>
           <button
             type="button"
             className="crm-m-chip"
@@ -249,7 +317,9 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
         </div>
         <div className="crm-m-list">
           {undatedCount > 0 && (
-            <p className="crm-m-note crm-m-undated">날짜 미정 {undatedCount}건</p>
+            <p className="crm-m-note crm-m-undated">
+              날짜 미정 <b>{undatedCount}건</b>
+            </p>
           )}
           {cases.isPending ? (
             <EmptyState title="후속 일정을 불러오고 있습니다." />
@@ -263,52 +333,25 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
             <>
               {overdue.length > 0 && (
                 <section className="crm-m-group" aria-label="지난 기한">
-                  <h2 className="crm-m-group-head crm-text-danger">
-                    지난 기한<span>{overdue.length}건</span>
-                  </h2>
+                  {head('지난 기한', overdue.length, { danger: true })}
                   <div className="crm-m-cards">{overdue.map((row) => item(row, true))}</div>
                 </section>
               )}
               {days.map((date, index) => {
                 const rows = dated.filter((row) => row.nextContactAt === date);
                 const pastRows = showPast ? past.filter((entry) => entry.date === date) : [];
+                const count = rows.length + pastRows.length;
                 return (
                   <section key={date} className="crm-m-group" aria-label={date}>
-                    <h2
-                      className={`crm-m-group-head${date === now ? ' crm-m-group-head--today' : ''}`}
-                    >
-                      {`${mmdd(date)} (${weekdays[index]})`}
-                      <span>
-                        {rows.length + pastRows.length
-                          ? `${rows.length + pastRows.length}건`
-                          : '없음'}
-                      </span>
-                    </h2>
-                    {rows.length + pastRows.length > 0 && (
+                    {head(mmdd(date), count, {
+                      weekday: weekdays[index],
+                      today: date === now,
+                      sunday: index === 6,
+                    })}
+                    {count > 0 && (
                       <div className="crm-m-cards">
                         {rows.map((row) => item(row))}
-                        {pastRows.map((entry) => (
-                          <article
-                            key={`${entry.kind}:${entry.item.id}`}
-                            className="crm-m-card crm-m-card--past"
-                          >
-                            <button
-                              type="button"
-                              className="crm-m-card-head"
-                              onClick={() => onOpenCase(entry.item.companyId, entry.item.id)}
-                            >
-                              <span className="crm-m-card-title">
-                                <strong>{entry.item.companyName}</strong>
-                                <span className="crm-m-meta">
-                                  {entry.kind === 'done' ? '완료' : (entry.item.type ?? '활동')}
-                                </span>
-                              </span>
-                              <span className="crm-m-line">
-                                {entry.kind === 'done' ? entry.item.nextAction : entry.item.title}
-                              </span>
-                            </button>
-                          </article>
-                        ))}
+                        {pastRows.map(pastItem)}
                       </div>
                     )}
                   </section>

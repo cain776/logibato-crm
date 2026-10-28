@@ -12,7 +12,12 @@ import {
   type CaseView,
   type Settings,
 } from '../../entities/crm/model';
-import { pipelineRows, type PipelineView } from '../../entities/crm/pipelines';
+import {
+  pipelineRows,
+  STALE_DAYS,
+  staleDays,
+  type PipelineView,
+} from '../../entities/crm/pipelines';
 import {
   useCases,
   useCompanies,
@@ -120,8 +125,8 @@ export function DashboardPage({
   );
   const stale = lines
     .filter((row) => row.stage !== 'closed' && inScope(row.ownerId))
-    .map((row) => ({ row, days: daysSince(row.lastUpdatedAt ?? row.openedAt, now) ?? 0 }))
-    .filter((entry) => entry.days >= 14)
+    .map((row) => ({ row, days: staleDays(row, now) }))
+    .filter((entry) => entry.days >= STALE_DAYS)
     .sort((a, b) => b.days - a.days);
   const until = addDays(now, 30);
   // 계약 예정: 협상 중·수락 견적(만료 제외) 중 운영 개시 예정일이 30일 안인 것(기획 12.3).
@@ -150,11 +155,13 @@ export function DashboardPage({
     .join(' · ');
 
   const ready = !cases.isPending && !companies.isPending && !quotes.isPending;
+  const failure = cases.error ?? companies.error ?? quotes.error ?? undefined;
+  // 조회에 실패하면 '0건'으로 판단하지 않고, 다시 불러온 뒤에 띄울지 정함.
   useEffect(() => {
-    if (!ready || popupShown || popupHiddenToday(now)) return;
+    if (!ready || failure || popupShown || popupHiddenToday(now)) return;
     popupShown = true;
     if (overdueItems.length || todayItems.length) setPopup(true);
-  }, [ready, now, overdueItems.length, todayItems.length]);
+  }, [ready, failure, now, overdueItems.length, todayItems.length]);
 
   function complete(item: CaseView) {
     done.mutate(item, {
@@ -163,7 +170,6 @@ export function DashboardPage({
     });
   }
 
-  const failure = cases.error ?? companies.error ?? quotes.error ?? undefined;
   const tiles = [
     {
       label: '오늘 할 일',
@@ -206,7 +212,11 @@ export function DashboardPage({
           options={[{ value: '', label: '팀 전체' }, ...ownerOptions(settings.data)]}
           onChange={setOwner}
         />
-        <Button className="crm-dash-today" onClick={() => setPopup(true)}>
+        <Button
+          className="crm-dash-today"
+          disabled={!ready || !!failure}
+          onClick={() => setPopup(true)}
+        >
           오늘 할 일
         </Button>
       </div>
@@ -220,6 +230,7 @@ export function DashboardPage({
                 onClick={() => {
                   void cases.refetch();
                   void companies.refetch();
+                  void quotes.refetch();
                 }}
               >
                 다시 시도
@@ -380,8 +391,10 @@ function FollowRow({
         : mmdd(date);
   return (
     <div className="crm-dash-follow">
+      {/* 저장에 성공하면 줄이 빠지므로 늘 빈 칸으로 둠. 실패하면 체크가 남아 완료된 것처럼 보이지 않게 함. */}
       <input
         type="checkbox"
+        checked={false}
         aria-label={`'${item.nextAction}' 완료`}
         title="완료 처리"
         disabled={busy}

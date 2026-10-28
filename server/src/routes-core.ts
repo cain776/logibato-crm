@@ -129,14 +129,18 @@ function applyPipelineClosing(input: ReturnType<typeof pipelineInput>) {
 
 /**
  * 활동 입력임(v0.12, 예전 안건). 종료하면 종료일(해결일)을 남기고 다시 열면 지움.
- * 시작일은 비우면 오늘(처음 등록한 날)로 두고, 종료일은 시작일보다 빠를 수 없음.
- * 다음 할 일은 하나이며 완료 여부(nextActionDone)는 할 일이 있을 때만 둠.
+ * 등록 때 시작일·종료일(해결일)을 비우면 오늘로 둠. 수정 때 비우면 저장된 값을 지키도록 비워 두고 경로에서 채움.
+ * 종료일은 시작일보다 빠를 수 없음. 다음 할 일은 하나이며 완료 여부(nextActionDone)는 할 일이 있을 때만 둠.
  */
-function caseInput(body: Body): Omit<Case, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'> {
+function caseInput(
+  body: Body,
+  mode: 'create' | 'update' = 'create',
+): Omit<Case, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'> {
   const status = oneOf(body.status ?? 'open', caseStatuses, '상태', true)!;
-  const startedAt = date(body.startedAt, '시작일') ?? today();
+  const fallback = mode === 'create' ? today() : undefined;
+  const startedAt = date(body.startedAt, '시작일') ?? fallback;
   const nextActionAt = date(body.nextActionAt, '종료일');
-  if (nextActionAt && nextActionAt < startedAt) throw badRequest('종료일은 시작일보다 빠를 수 없습니다.');
+  assertCaseDates(startedAt, nextActionAt);
   const nextAction = text(body.nextAction, '다음 할 일', false, 500);
   return {
     business: text(body.business, '사업', false, 50),
@@ -152,9 +156,14 @@ function caseInput(body: Body): Omit<Case, 'id' | 'createdAt' | 'updatedAt' | 'c
     nextActionDone: (!!nextAction && body.nextActionDone === true) || undefined,
     startedAt,
     nextActionAt,
-    resolvedAt: status === 'resolved' ? (date(body.resolvedAt, '해결일') ?? today()) : undefined,
+    resolvedAt: status === 'resolved' ? (date(body.resolvedAt, '해결일') ?? fallback) : undefined,
     weeklyCheck: body.weeklyCheck === true || undefined,
   };
+}
+
+function assertCaseDates(startedAt?: string, nextActionAt?: string) {
+  if (startedAt && nextActionAt && nextActionAt < startedAt)
+    throw badRequest('종료일은 시작일보다 빠를 수 없습니다.');
 }
 
 /**
@@ -378,11 +387,25 @@ export function registerCoreRoutes(router: Router) {
     })
     .put('/api/cases/:id', async (request: Request) => {
       const body = await request.json<Body>();
-      const input = caseInput(body);
+      const input = caseInput(body, 'update');
       await assertCompany(input.companyId);
       const expectedUpdatedAt = text(body.updatedAt, '수정 기준', true)!;
-      return cases.transact((draft) => {
+      return cases.transact(async (draft) => {
         const current = draft.find(request.params.id, expectedUpdatedAt);
+        // 시작일·종료일(해결일)을 보내지 않으면 저장된 날짜를 지킴(오늘로 덮지 않음).
+        input.startedAt ??= current.startedAt;
+        if (input.status === 'resolved') input.resolvedAt ??= current.resolvedAt ?? today();
+        assertCaseDates(input.startedAt, input.nextActionAt);
+        // 주간 보고 기록은 업체·활동을 함께 가리키므로, 기록이 붙은 활동은 다른 업체로 옮기지 않음.
+        if (
+          input.companyId !== current.companyId &&
+          (await activities.all()).some((item) => item.caseId === current.id)
+        )
+          throw new HttpError(
+            409,
+            'IN_USE',
+            '주간 보고에서 가져온 기록이 연결된 활동은 다른 업체로 옮길 수 없습니다.',
+          );
         // 할 일이나 다음 연락일이 바뀌면 새 할 일로 보고 완료를 풂.
         if (current.nextAction !== input.nextAction || current.nextContactAt !== input.nextContactAt)
           input.nextActionDone = undefined;

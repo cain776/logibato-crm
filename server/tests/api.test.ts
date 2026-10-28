@@ -924,6 +924,13 @@ test('주간 보고 줄이 연결된 안건은 삭제하지 않고 안건과 보
     ],
   });
   assert.equal(imported.body.activityCount, 1);
+  const other = await call('POST', '/api/companies', {
+    name: '옮길업체상사',
+    category: '화주',
+    ownerId: 'US-01',
+  });
+  const moved = await call('PUT', `/api/cases/${item.id}`, { ...item, companyId: other.body.id });
+  assert.deepEqual([moved.status, moved.body.code], [409, 'IN_USE']);
   const refused = await call('DELETE', `/api/cases/${item.id}`, { updatedAt: item.updatedAt });
   assert.equal(refused.status, 409);
   assert.equal(refused.body.code, 'IN_USE');
@@ -1260,4 +1267,36 @@ test('분기 수주 건수 목표는 처음 저장하면 만들고 이후 수정
     list.body.items.map((item: { quarter: string; wonCount: number }) => [item.quarter, item.wonCount]),
     [['2026-Q4', 15]],
   );
+});
+
+test('활동 수정에서 시작일·종료일(해결일)을 보내지 않으면 저장된 날짜를 지킴', async () => {
+  const company = await call('POST', '/api/companies', {
+    name: '날짜보존상사',
+    category: '화주',
+    ownerId: 'US-01',
+  });
+  const created = (
+    await call('POST', '/api/cases', {
+      companyId: company.body.id,
+      title: '계약 검토',
+      ownerId: 'US-01',
+      status: 'resolved',
+      startedAt: '2026-09-01',
+      resolvedAt: '2026-09-15',
+    })
+  ).body;
+  const { startedAt: _s, resolvedAt: _r, ...rest } = created;
+  const edited = await call('PUT', `/api/cases/${created.id}`, { ...rest, title: '계약 검토 완료' });
+  assert.equal(edited.status, 200);
+  assert.deepEqual(
+    [edited.body.title, edited.body.startedAt, edited.body.resolvedAt],
+    ['계약 검토 완료', '2026-09-01', '2026-09-15'],
+  );
+  // 저장된 시작일보다 빠른 종료일은 시작일을 보내지 않아도 거절함.
+  const early = await call('PUT', `/api/cases/${created.id}`, {
+    ...rest,
+    nextActionAt: '2026-08-01',
+    updatedAt: edited.body.updatedAt,
+  });
+  assert.equal(early.status, 400);
 });

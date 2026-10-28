@@ -144,11 +144,7 @@
   background: var(--lb-color-text-disabled);
 }
 
-/* 담당자별 실적·예측 표: 숫자 열은 오른쪽 정렬, 수주는 초록. */
-.crm-report-table th:not(:first-child),
-.crm-report-table td {
-  text-align: right;
-}
+/* 담당자별 실적·예측 표: 숫자 열은 공통 is-number로 오른쪽 정렬함. 수주는 초록. */
 .crm-report-table td[data-tone='won'] {
   color: var(--lb-color-success);
   font-weight: var(--lb-font-weight-semibold);

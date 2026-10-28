@@ -219,7 +219,7 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
             <div className="crm-dash-card-head">
               <h2>단계 분포 · 수주율</h2>
               <small>
-                진행 중 {report.funnel.open}줄 · 마감은 {quarter} 기준
+                진행 중 {report.funnel.open}건 · 마감은 {quarter} 기준
               </small>
             </div>
             <div className="crm-report-body crm-report-funnel">
@@ -255,7 +255,7 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
                 />
                 <Figure
                   label="진행 중"
-                  value={`${report.funnel.open}줄`}
+                  value={`${report.funnel.open}건`}
                   sub={[
                     `가중 ${weight(report.funnel.weighted)}`,
                     moneyText(report.funnel.revenue) &&
@@ -277,24 +277,36 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
               <thead>
                 <tr>
                   <th>담당자</th>
-                  <th>진행 중</th>
-                  <th>수주</th>
-                  <th>실주</th>
-                  <th>수주율</th>
-                  <th data-wide>가중</th>
-                  <th data-wide>이번 주 활동</th>
+                  <th className="is-number">진행 중</th>
+                  <th className="is-number">수주</th>
+                  <th className="is-number">실주</th>
+                  <th className="is-number">수주율</th>
+                  <th className="is-number" data-wide>
+                    가중
+                  </th>
+                  <th className="is-number" data-wide>
+                    이번 주 활동
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {report.owners.map((row) => (
                   <tr key={row.ownerId}>
                     <th scope="row">{row.name}</th>
-                    <td>{row.open}</td>
-                    <td data-tone="won">{row.won}</td>
-                    <td>{row.lost}</td>
-                    <td>{row.winRate === undefined ? '-' : `${row.winRate}%`}</td>
-                    <td data-wide>{weight(row.weighted)}</td>
-                    <td data-wide>{row.weekActivities}</td>
+                    <td className="is-number">{row.open}</td>
+                    <td className="is-number" data-tone="won">
+                      {row.won}
+                    </td>
+                    <td className="is-number">{row.lost}</td>
+                    <td className="is-number">
+                      {row.winRate === undefined ? '-' : `${row.winRate}%`}
+                    </td>
+                    <td className="is-number" data-wide>
+                      {weight(row.weighted)}
+                    </td>
+                    <td className="is-number" data-wide>
+                      {row.weekActivities}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -327,14 +339,16 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
                   <span className="crm-report-forecast-value">
                     <strong>{weight(item.weighted)}</strong>
                     <small>
-                      {[`${item.count}줄`, moneyText(item.revenue)].filter(Boolean).join(' · ')}
+                      {[`개시 예정 ${item.count}건`, moneyText(item.revenue)]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </small>
                   </span>
                 </div>
               ))}
               <div className="crm-report-legend">
                 <span data-kind="weighted">가중 건수</span>
-                <span data-kind="count">개시 예정 줄 수</span>
+                <span data-kind="count">개시 예정 건수</span>
               </div>
             </div>
             {report.forecast.rows.length ? (
@@ -344,8 +358,10 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
                     <th>업체 · 사업</th>
                     <th>개시 예정</th>
                     <th data-wide>단계</th>
-                    <th>확률</th>
-                    <th data-wide>가중 매출</th>
+                    <th className="is-number">확률</th>
+                    <th className="is-number" data-wide>
+                      가중 매출
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -367,15 +383,17 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
                         </th>
                         <td>{startAt}</td>
                         <td data-wide>{stage}</td>
-                        <td>{probability}</td>
-                        <td data-wide>{weighted || '-'}</td>
+                        <td className="is-number">{probability}</td>
+                        <td className="is-number" data-wide>
+                          {weighted || '-'}
+                        </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             ) : (
-              <p className="crm-dash-empty">{quarter}에 개시 예정인 줄이 없습니다.</p>
+              <p className="crm-dash-empty">{quarter}에 개시 예정인 건이 없습니다.</p>
             )}
           </Card>
         </div>

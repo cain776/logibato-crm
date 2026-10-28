@@ -22,7 +22,7 @@ afterEach(() => vi.restoreAllMocks());
 
 test('보기로 연 활동은 칸이 잠기고 수정을 눌러야 입력하며, 저장하면 다시 보기로 돌아감', async () => {
   const puts: unknown[] = [];
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, init) => {
     if (init?.method === 'PUT') {
       puts.push(JSON.parse(String(init.body)));
       return json(200, { ...item, title: '새 제목', updatedAt: '2026-10-21T00:00:00Z' });

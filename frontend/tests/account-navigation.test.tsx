@@ -13,6 +13,8 @@ const route = vi.hoisted(() => ({
 
 vi.mock('@tanstack/react-router', () => ({
   Outlet: () => null,
+  // 메뉴 이동 확인(저장하지 않은 변경)은 이 시험의 대상이 아니므로 아무것도 막지 않음.
+  useBlocker: () => undefined,
   useNavigate: () => route.navigate,
   useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
     select({

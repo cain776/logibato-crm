@@ -81,7 +81,7 @@ export const useBackups = () =>
 
 /**
  * 저장 명령임. 성공하면 CRM 조회를 모두 갱신함. 실패는 호출부가 문구로 표시함.
- * 다른 사람이 먼저 바꿔 409로 거절되면 최신 내용을 다시 불러와 다음 수정이 최신 값에서 시작하게 함.
+ * 다른 사람이 먼저 바꿔 409로 거절되거나 이미 지워져 404면 최신 내용을 다시 불러와, 지워진 줄이 목록에 남지 않게 함.
  */
 export function useSave<TInput, TResult = unknown>(send: (input: TInput) => Promise<TResult>) {
   const client = useQueryClient();
@@ -89,7 +89,7 @@ export function useSave<TInput, TResult = unknown>(send: (input: TInput) => Prom
     mutationFn: send,
     onSuccess: () => client.invalidateQueries({ queryKey: ['crm'] }),
     onError: (error) => {
-      if (error instanceof ApiError && error.status === 409)
+      if (error instanceof ApiError && (error.status === 409 || error.status === 404))
         void client.invalidateQueries({ queryKey: ['crm'] });
     },
   });

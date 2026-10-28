@@ -93,7 +93,31 @@ function csrfHeaders(method: string, path: string): Record<string, string> {
     : {};
 }
 
-export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+/**
+ * 다른 탭에서 다시 로그인하면 쿠키는 새것이지만 이 탭의 CSRF 값은 예전 것이라 저장이 403이 됨.
+ * 같은 계정의 세션이면 CSRF 값만 새로 받아 true, 다른 계정이거나 로그아웃 상태면 로그인 화면으로 보냄.
+ */
+async function refreshCsrf(): Promise<boolean> {
+  const next = (await fetch('/api/auth/session', { credentials: 'same-origin' })
+    .then((response) => (response.ok ? response.json() : undefined))
+    .catch(() => undefined)) as Session | undefined;
+  if (next?.user && next.csrfToken && next.user.id === session?.user?.id) {
+    setSession({ ...session, user: next.user, csrfToken: next.csrfToken, setupRequired: false });
+    return true;
+  }
+  if (next) {
+    unauthorizedListeners.forEach((listener) => listener());
+    setSession({ user: null, setupRequired: next.setupRequired ?? false });
+  }
+  return false;
+}
+
+export async function api<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  retryCsrf = true,
+): Promise<T> {
   const requestGeneration = sessionGeneration;
   let response: Response;
   try {
@@ -112,6 +136,13 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
       'NETWORK',
       'CRM 서버에 연결하지 못했습니다. 서버 실행 상태를 확인해주세요.',
     );
+  }
+  if (response.status === 403 && retryCsrf && csrfHeaders(method, path)['X-CSRF-Token']) {
+    const code = (await response
+      .clone()
+      .json()
+      .catch(() => undefined)) as { code?: string } | undefined;
+    if (code?.code === 'CSRF' && (await refreshCsrf())) return api<T>(method, path, body, false);
   }
   return parse<T>(response, path, requestGeneration);
 }

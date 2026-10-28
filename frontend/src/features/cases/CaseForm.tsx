@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button, InlineMessage, SegmentedControl, Select, TextInput } from '../../design-system';
 import {
   caseStatusLabels,
@@ -12,6 +12,7 @@ import { useSave, useSettings } from '../../entities/crm/queries';
 import { api, errorMessage, getCurrentUserId } from '../../shared/api/client';
 import { today } from '../../shared/lib/files';
 import { TextArea } from '../../shared/form/TextArea';
+import { useDirtyGuard } from '../../shared/lib/dirty-guard';
 import './case-form.css';
 
 /** 항목명을 칸 위에 두는 3열 배치 한 칸임(파이프라인 정보와 같은 모양). */
@@ -118,8 +119,7 @@ export function CaseForm({
   ];
   const change = (patch: Partial<typeof draft>) =>
     setDraft((previous) => ({ ...previous, ...patch }));
-  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
-  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
+  useDirtyGuard(dirty, onDirtyChange);
 
   function cancel() {
     if (dirty && !window.confirm('저장하지 않은 변경을 버릴까요?')) return;

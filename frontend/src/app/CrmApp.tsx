@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { Outlet, useBlocker, useNavigate, useRouterState } from '@tanstack/react-router';
 import { AppShell, InlineMessage, Tabs, type TabItem } from '../design-system';
 import { api, errorMessage, setSession, useSession } from '../shared/api/client';
+import { hasUnsavedChanges } from '../shared/lib/dirty-guard';
 import { useMobile, wantsViewTransition } from '../shared/lib/media';
 import { MobileTabBar } from './MobileTabBar';
 import { buildNavigation } from './navigation';
@@ -32,6 +33,14 @@ const weeklyTabs: TabItem<NonNullable<CrmSearch['weeklyTab']>>[] = [
  */
 export function CrmApp() {
   const navigate = useNavigate();
+  // 다른 메뉴로 옮길 때(사이드바·하단 탭·뒤로가기) 저장하지 않은 변경이 있으면 확인함. 같은 메뉴 안의 선택 이동은 각 화면이 확인함.
+  useBlocker({
+    shouldBlockFn: ({ current, next }) =>
+      current.pathname !== next.pathname &&
+      hasUnsavedChanges() &&
+      !window.confirm('저장하지 않은 변경이 있습니다. 변경을 버리고 이동할까요?'),
+    enableBeforeUnload: false,
+  });
   const location = useRouterState({ select: (state) => state.location });
   const requestedMenuId = /^\/crm\/([^/]+)/.exec(location.pathname)?.[1] ?? 'dashboard';
   const search = readSearch(location.search as Record<string, unknown>);

@@ -20,18 +20,32 @@ const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
 const mmdd = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 const mondayOf = (date: string) => weekMonday(isoWeek(date));
 
-/** 달력 칸에 올릴 후속 연락(다음 연락일이 있는 것)과 담당자 범위로 거른 목록임. */
+/** 지난 업무 한 건임. 활동은 시작일 칸, 완료한 할 일은 다음 연락일 칸에 놓음. */
+export type PastEntry = { kind: 'activity' | 'done'; date: string; item: CaseView };
+
+/**
+ * 달력 칸에 올릴 후속 연락(다음 연락일이 있는 것)과 담당자 범위로 거른 목록임.
+ * past는 '지난 업무 보기'용으로, 활동(시작일)과 완료한 할 일(다음 연락일)을 날짜별로 꺼냄.
+ */
 export function useFollowUps(owner: string) {
   const cases = useCases();
-  const all = (cases.data ?? []).filter(
-    (item) => isFollowUp(item) && (!owner || item.ownerId === owner),
-  );
+  const scoped = (cases.data ?? []).filter((item) => !owner || item.ownerId === owner);
+  const all = scoped.filter(isFollowUp);
+  const past: PastEntry[] = [
+    ...scoped
+      .filter((item) => item.startedAt)
+      .map((item) => ({ kind: 'activity' as const, date: item.startedAt!, item })),
+    ...scoped
+      .filter((item) => item.nextActionDone && item.nextAction && item.nextContactAt)
+      .map((item) => ({ kind: 'done' as const, date: item.nextContactAt!, item })),
+  ];
   return {
     cases,
     dated: all
       .filter((item) => item.nextContactAt)
       .sort((a, b) => a.nextContactAt!.localeCompare(b.nextContactAt!)),
     undatedCount: all.filter((item) => !item.nextContactAt).length,
+    past,
   };
 }
 
@@ -58,6 +72,7 @@ export function useMoveContact(onNotice: (message: string) => void) {
 /**
  * 후속 일정 탭임(기획 11.3 2-B). 끝내지 않은 할 일의 다음 연락일을 주·월 달력에 놓음.
  * 카드를 다른 날로 끌면 다음 연락일만 바꾸고, 누르면 파이프라인의 그 활동을 엶. 지난 기한은 위 띠에 모아 보여줌.
+ * '지난 업무 보기'를 켜면 활동(시작일)과 완료한 할 일(다음 연락일)을 회색으로 함께 보여줌. 지난 업무는 끌지 않음.
  */
 export function ActivitySchedule({
   onOpenCase,
@@ -72,7 +87,8 @@ export function ActivitySchedule({
   const [anchor, setAnchor] = useState(now);
   const [owner, setOwner] = useState('');
   const [dropDate, setDropDate] = useState<string>();
-  const { cases, dated, undatedCount } = useFollowUps(owner);
+  const [showPast, setShowPast] = useState(false);
+  const { cases, dated, undatedCount, past } = useFollowUps(owner);
   const moveContact = useMoveContact(onNotice);
   const overdue = dated.filter((item) => item.nextContactAt! < now);
 
@@ -124,6 +140,51 @@ export function ActivitySchedule({
       <span className="crm-schedule-card-action">{item.nextAction}</span>
     </button>
   );
+  /** 지난 업무 카드(주간): 회색 바탕, '활동' 또는 '완료' 표시 · 업체명 · 제목(활동) 또는 할 일(완료). */
+  const pastCard = (entry: PastEntry) => (
+    <button
+      key={`${entry.kind}:${entry.item.id}`}
+      type="button"
+      className="crm-schedule-card is-past"
+      title={`${entry.item.companyName ?? ''} · ${entry.kind === 'done' ? entry.item.nextAction : entry.item.title}`}
+      onClick={() => onOpenCase(entry.item.companyId, entry.item.id)}
+    >
+      <span className="crm-schedule-card-head">
+        {entry.kind === 'done' ? (
+          <span className="crm-schedule-done">
+            <Icon name="check" size="sm" aria-hidden />
+            완료
+          </span>
+        ) : (
+          entry.item.type && <TypePill type={entry.item.type} />
+        )}
+        <OwnerInitial settings={settings.data} ownerId={entry.item.ownerId} />
+      </span>
+      <strong>{entry.item.companyName}</strong>
+      <span className="crm-schedule-card-action">
+        {entry.kind === 'done' ? entry.item.nextAction : entry.item.title}
+      </span>
+    </button>
+  );
+  /** 지난 업무 알약(월간): 회색 바탕, 완료는 체크 · 활동은 담당자 첫 글자. */
+  const pastPill = (entry: PastEntry) => (
+    <button
+      key={`${entry.kind}:${entry.item.id}`}
+      type="button"
+      className="crm-schedule-pill is-past"
+      title={`${entry.item.companyName ?? ''} · ${entry.kind === 'done' ? entry.item.nextAction : entry.item.title}`}
+      onClick={() => onOpenCase(entry.item.companyId, entry.item.id)}
+    >
+      <b>
+        {entry.kind === 'done' ? (
+          <Icon name="check" size="sm" aria-label="완료" />
+        ) : (
+          Array.from(ownerName(settings.data, entry.item.ownerId) || '-')[0]
+        )}
+      </b>
+      <span>{entry.item.companyName}</span>
+    </button>
+  );
   /** 월간 알약: 유형 색 바탕에 담당자 첫 글자 · 업체명 한 줄. */
   const monthPill = (item: CaseView) => (
     <button
@@ -161,6 +222,11 @@ export function ActivitySchedule({
           ]}
           onChange={(value) => setView(value as View)}
         />
+        <div className="crm-toggle" role="group" aria-label="지난 업무">
+          <button type="button" aria-pressed={showPast} onClick={() => setShowPast(!showPast)}>
+            지난 업무 보기
+          </button>
+        </div>
         <span className="crm-muted">카드를 끌어 다음 연락일 이동</span>
         <span className="crm-schedule-spacer" />
         {undatedCount > 0 && <span className="crm-muted">날짜 미정 {undatedCount}건</span>}
@@ -205,6 +271,7 @@ export function ActivitySchedule({
             ))}
           {days.map((date, index) => {
             const items = dated.filter((item) => item.nextContactAt === date);
+            const pastItems = showPast ? past.filter((entry) => entry.date === date) : [];
             const outside = view === 'month' && date.slice(0, 7) !== anchor.slice(0, 7);
             return (
               <div
@@ -227,6 +294,7 @@ export function ActivitySchedule({
                 </div>
                 <div className="crm-schedule-day-items">
                   {items.map((item) => (view === 'week' ? weekCard(item) : monthPill(item)))}
+                  {pastItems.map((entry) => (view === 'week' ? pastCard(entry) : pastPill(entry)))}
                 </div>
               </div>
             );

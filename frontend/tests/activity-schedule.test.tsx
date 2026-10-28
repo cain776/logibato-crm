@@ -132,6 +132,21 @@ test('카드를 다른 날로 끌면 다음 연락일만 수정 기준과 함께
   );
 });
 
+test('지난 업무 보기를 켜면 활동(시작일)과 완료한 할 일(다음 연락일)을 회색으로 더 보여줌', () => {
+  show();
+  expect(screen.queryByTitle('가상사 · 방문')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '지난 업무 보기' }));
+  expect(screen.getByRole('button', { name: '지난 업무 보기' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const done = screen.getByTitle('가상사 · 방문');
+  expect(done).toHaveClass('is-past');
+  expect(done).not.toHaveAttribute('draggable');
+  expect(within(done).getByText('완료')).toBeInTheDocument();
+  expect(screen.queryByTitle('가상사 · 정리')).not.toBeInTheDocument();
+});
+
 test('카드를 누르면 파이프라인의 그 활동을 엶', () => {
   const { onOpen } = show();
   fireEvent.click(screen.getByTitle('가상사 · 회신 전화'));

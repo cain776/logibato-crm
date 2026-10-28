@@ -305,6 +305,33 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 지난 업무(활동·완료한 할 일): 회색 바탕·흐린 글자, 끌 수 없음. */
+.crm-schedule-card.is-past,
+.crm-schedule-pill.is-past {
+  border-color: var(--lb-color-border-subtle);
+  background: var(--lb-color-bg-subtle);
+  box-shadow: none;
+  cursor: pointer;
+}
+.crm-schedule-card.is-past > strong,
+.crm-schedule-pill.is-past > span {
+  color: var(--lb-color-text-secondary);
+}
+.crm-schedule-pill.is-past {
+  color: var(--lb-color-text-muted);
+}
+.crm-schedule-done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-0-5);
+  color: var(--lb-color-success);
+  font-size: var(--lb-font-size-sidebar-meta);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-schedule-pill > b > svg {
+  display: block;
+}
+
 /* 유형 알약(18px): 통화 파랑 · 미팅 초록 · 견적·제안·계약 노랑 · 그 밖 회색. */
 .crm-type-pill {
   display: inline-flex;
@@ -364,4 +391,12 @@
 }
 .crm-m-group-head--today {
   color: var(--lb-color-primary);
+}
+.crm-m-card--past {
+  border-color: var(--lb-color-border-subtle);
+  background: var(--lb-color-bg-subtle);
+  box-shadow: none;
+}
+.crm-m-card--past .crm-m-card-title > strong {
+  color: var(--lb-color-text-secondary);
 }

@@ -181,7 +181,8 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
   const me = getCurrentUserId();
   const [monday, setMonday] = useState(() => weekMonday(isoWeek(now)));
   const [mine, setMine] = useState(false);
-  const { cases, dated, undatedCount } = useFollowUps(mine ? me : '');
+  const [showPast, setShowPast] = useState(false);
+  const { cases, dated, undatedCount, past } = useFollowUps(mine ? me : '');
   const overdue = dated.filter((item) => item.nextContactAt! < now);
   const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
 
@@ -227,6 +228,14 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
             <Icon name="right" />
           </Button>
           <Button onClick={() => setMonday(weekMonday(isoWeek(now)))}>이번 주</Button>
+          <button
+            type="button"
+            className="crm-m-chip"
+            aria-pressed={showPast}
+            onClick={() => setShowPast(!showPast)}
+          >
+            지난 업무
+          </button>
           {me && (
             <button
               type="button"
@@ -262,16 +271,45 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
               )}
               {days.map((date, index) => {
                 const rows = dated.filter((row) => row.nextContactAt === date);
+                const pastRows = showPast ? past.filter((entry) => entry.date === date) : [];
                 return (
                   <section key={date} className="crm-m-group" aria-label={date}>
                     <h2
                       className={`crm-m-group-head${date === now ? ' crm-m-group-head--today' : ''}`}
                     >
                       {`${mmdd(date)} (${weekdays[index]})`}
-                      <span>{rows.length ? `${rows.length}건` : '없음'}</span>
+                      <span>
+                        {rows.length + pastRows.length
+                          ? `${rows.length + pastRows.length}건`
+                          : '없음'}
+                      </span>
                     </h2>
-                    {rows.length > 0 && (
-                      <div className="crm-m-cards">{rows.map((row) => item(row))}</div>
+                    {rows.length + pastRows.length > 0 && (
+                      <div className="crm-m-cards">
+                        {rows.map((row) => item(row))}
+                        {pastRows.map((entry) => (
+                          <article
+                            key={`${entry.kind}:${entry.item.id}`}
+                            className="crm-m-card crm-m-card--past"
+                          >
+                            <button
+                              type="button"
+                              className="crm-m-card-head"
+                              onClick={() => onOpenCase(entry.item.companyId, entry.item.id)}
+                            >
+                              <span className="crm-m-card-title">
+                                <strong>{entry.item.companyName}</strong>
+                                <span className="crm-m-meta">
+                                  {entry.kind === 'done' ? '완료' : (entry.item.type ?? '활동')}
+                                </span>
+                              </span>
+                              <span className="crm-m-line">
+                                {entry.kind === 'done' ? entry.item.nextAction : entry.item.title}
+                              </span>
+                            </button>
+                          </article>
+                        ))}
+                      </div>
                     )}
                   </section>
                 );

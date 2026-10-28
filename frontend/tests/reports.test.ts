@@ -115,3 +115,24 @@ test('매출 예측은 분기 안 개시 예정 줄을 월별로 묶고 개시 �
   ]);
   expect(forecast.months[1].revenue).toEqual({ KRW: 500_000 });
 });
+
+test('수락 견적은 가중 매출만 100%로 보고 가중 건수는 줄 확률(30%)로 셈', () => {
+  const accepted = {
+    ...quote,
+    id: 'QT-2',
+    companyId: lines[6].id,
+    status: 'accepted',
+  } as QuoteView;
+  const { forecast } = buildReport({
+    lines,
+    quotes: [quote, accepted],
+    cases,
+    settings,
+    quarter: '2026-Q4',
+    owner: '',
+    now,
+  });
+  const december = forecast.months[2];
+  expect(december.weighted).toBeCloseTo(0.3);
+  expect(december.revenue).toEqual({ KRW: 1_000_000 });
+});

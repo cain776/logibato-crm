@@ -75,21 +75,25 @@ export function lineQuote(line: PipelineView, quotes: readonly QuoteView[], now:
 
 export type ForecastRow = {
   line: PipelineView;
-  /** 계산에 쓴 확률(%). 수주 줄·수락 견적은 100, 비어 있으면 0임. */
+  /** 줄의 수주 확률(%)임. 수주 줄은 100, 비어 있으면 0이며 가중 건수에 씀. */
   probability: number;
+  /** 가중 매출에 쓰는 확률(%)임. 수락·계약 견적이면 100, 아니면 줄 확률(기획 13.1). */
+  revenueProbability: number;
   revenue?: number;
   currency?: string;
 };
 /** 예상 월 매출 × 확률임. 견적 금액이 없으면 비어 있음. */
 export const weightedRevenue = (row: ForecastRow) =>
-  row.revenue === undefined ? undefined : (row.revenue * row.probability) / 100;
+  row.revenue === undefined ? undefined : (row.revenue * row.revenueProbability) / 100;
 
 function forecastRow(line: PipelineView, quotes: readonly QuoteView[], now: string): ForecastRow {
   const quote = lineQuote(line, quotes, now);
   const version = quote && latestVersion(quote);
+  const probability = isWon(line) ? 100 : (line.probability ?? 0);
   return {
     line,
-    probability: isWon(line) || quote?.status === 'accepted' ? 100 : (line.probability ?? 0),
+    probability,
+    revenueProbability: quote?.status === 'accepted' ? 100 : probability,
     revenue: version?.monthlyRevenue,
     currency: version?.monthlyRevenue === undefined ? undefined : version.currency,
   };

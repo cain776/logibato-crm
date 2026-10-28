@@ -170,7 +170,11 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
                 <Figure label="목표" value={target?.wonCount ? `${target.wonCount}건` : '미설정'} />
                 <Figure
                   label="달성률"
-                  value={target?.wonCount ? percent(report.goal.won, target.wonCount) : '-'}
+                  value={
+                    target?.wonCount
+                      ? `${Math.round((report.goal.won / target.wonCount) * 100)}%`
+                      : '-'
+                  }
                   strong
                 />
               </div>

@@ -22,10 +22,12 @@ export function TargetDialog({
 }) {
   const [value, setValue] = useState(target ? String(target.wonCount) : '');
   const [error, setError] = useState('');
+  // 창을 연 때의 수정 기준임. 그사이 다시 조회돼도 이 값으로 저장해 다른 사람의 변경을 409로 막음.
+  const [openedFrom] = useState(target?.updatedAt);
   const save = useSave((wonCount: number) =>
     api<Target>('PUT', `/targets/${encodeURIComponent(quarter)}`, {
       wonCount,
-      updatedAt: target?.updatedAt,
+      updatedAt: openedFrom,
     }),
   );
 

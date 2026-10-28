@@ -327,6 +327,8 @@ function CompanyMobileDetail({
           onChange={edit.change}
           settings={settings}
           mobile
+          onReload={edit.conflict ? () => edit.reload(company) : undefined}
+          reloadReady={company.updatedAt !== edit.editing.base.updatedAt}
         />
       ) : (
         <>

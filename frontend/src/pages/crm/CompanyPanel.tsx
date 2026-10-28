@@ -80,6 +80,8 @@ export function CompanyPanel({
           error={edit.error}
           onChange={edit.change}
           settings={settings.data}
+          onReload={edit.conflict ? () => edit.reload(company) : undefined}
+          reloadReady={company.updatedAt !== edit.editing.base.updatedAt}
         />
       ) : (
         <>

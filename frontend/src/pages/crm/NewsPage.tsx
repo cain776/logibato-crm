@@ -42,6 +42,8 @@ export function NewsPage({
     ),
   );
 
+  // 업체 목록을 못 불러오면 업체 선택지가 '전체 업체' 하나뿐이 되므로 기사 목록과 함께 오류로 보임.
+  const newsFailure = news.error ?? companies.error ?? undefined;
   const companyOptions = useMemo(
     () => [
       { value: '', label: '전체 업체' },
@@ -120,8 +122,11 @@ export function NewsPage({
           }}
           collectedAt={news.data?.collectedAt}
           loading={news.isPending}
-          error={news.isError ? errorMessage(news.error) : undefined}
-          onRetry={() => void news.refetch()}
+          error={newsFailure ? errorMessage(newsFailure) : undefined}
+          onRetry={() => {
+            void news.refetch();
+            void companies.refetch();
+          }}
           selectedId={articleId}
           onToggle={(id) => onSelect(id === articleId ? undefined : id)}
           onCollect={() => setChoosing(true)}
@@ -166,8 +171,11 @@ export function NewsPage({
           isHighlightedRow={(row) => row.id === articleId}
           contextMenu={(row) => newsMenu(row, destroy)}
           loading={news.isPending}
-          error={news.isError ? errorMessage(news.error) : undefined}
-          onRetry={() => void news.refetch()}
+          error={newsFailure ? errorMessage(newsFailure) : undefined}
+          onRetry={() => {
+            void news.refetch();
+            void companies.refetch();
+          }}
           emptyDescription={
             news.data?.collectedAt
               ? '조건에 맞는 기사가 없습니다.'

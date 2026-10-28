@@ -1180,6 +1180,13 @@ test('견적은 버전을 쌓고, 계약을 처음 넣으면 기본 인계 항�
     origin: 'KR',
     dest: 'US',
   };
+  // 견적은 파이프라인 줄에 붙으므로 줄이 없으면 등록하지 않음.
+  assert.equal((await call('POST', '/api/quotes', header)).status, 400);
+  await call('POST', `/api/companies/${company.body.id}/pipelines`, {
+    business: 'Express',
+    service: 'KR-US',
+    updatedAt: company.body.updatedAt,
+  });
   const created = await call('POST', '/api/quotes', {
     ...header,
     status: 'sent',

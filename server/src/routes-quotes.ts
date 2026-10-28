@@ -1,6 +1,8 @@
 import { companies, quotes } from './db.ts';
 import {
+  businessPipelines,
   quoteStatuses,
+  sameLine,
   type Quote,
   type QuoteContract,
   type QuoteHandoverItem,
@@ -93,10 +95,15 @@ function headerInput(body: Body) {
   };
 }
 
-async function assertCompany(id: string) {
-  await companies.get(id).catch(() => {
+/** 견적이 붙을 파이프라인 줄(업체 × 사업 × 서비스)이 실제로 있는지 확인함(기획 12.1). */
+async function assertLine(header: { companyId: string; business: string; service?: string }) {
+  const company = await companies.get(header.companyId).catch(() => {
     throw badRequest('선택한 업체를 찾을 수 없습니다.');
   });
+  if (!businessPipelines(company).some((line) => sameLine(line, header)))
+    throw badRequest(
+      '선택한 업체에 그 사업·서비스의 파이프라인 줄이 없습니다. 파이프라인에서 줄을 먼저 등록해주세요.',
+    );
 }
 
 async function quoteList() {
@@ -115,7 +122,7 @@ export function registerQuoteRoutes(router: Router) {
     .post('/api/quotes', async (request: Request) => {
       const body = await request.json<Body>();
       const header = headerInput(body);
-      await assertCompany(header.companyId);
+      await assertLine(header);
       return quotes.transact((draft) =>
         draft.insert(
           {
@@ -131,8 +138,11 @@ export function registerQuoteRoutes(router: Router) {
     .put('/api/quotes/:id', async (request: Request) => {
       const body = await request.json<Body>();
       const header = headerInput(body);
-      await assertCompany(header.companyId);
       const expectedUpdatedAt = text(body.updatedAt, '수정 기준', true)!;
+      // 붙은 줄을 바꿀 때만 줄을 다시 확인함. 그대로면 예전 견적도 머리 값만 고칠 수 있음.
+      const before = await quotes.get(request.params.id);
+      if (before.companyId !== header.companyId || !sameLine(before, header))
+        await assertLine(header);
       return quotes.transact((draft) => {
         const current = draft.find(request.params.id, expectedUpdatedAt);
         const versions = [...current.versions];

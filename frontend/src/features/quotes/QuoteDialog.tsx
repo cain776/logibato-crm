@@ -68,9 +68,9 @@ export function QuoteCreateDialog({
   const save = useSave((payload: object) => api<Quote>('POST', '/quotes', payload));
   const company = companies.find((item) => item.id === line.companyId);
   const lines = company?.businessPipelines ?? [];
-  const businesses = [
-    ...new Set([...lines.map((item) => item.business), ...(company?.services ?? [])]),
-  ];
+  // 견적은 파이프라인 줄에 붙으므로 줄이 있는 업체·사업만 고름(서버도 확인함).
+  const businesses = [...new Set(lines.map((item) => item.business))];
+  const lined = companies.filter((item) => item.businessPipelines?.length);
   const services = lines
     .filter((item) => item.business === line.business && item.service)
     .map((item) => item.service!);
@@ -116,7 +116,7 @@ export function QuoteCreateDialog({
               searchable
               value={line.companyId}
               placeholder="업체 선택"
-              options={companies.map((item) => ({ value: item.id, label: item.name }))}
+              options={lined.map((item) => ({ value: item.id, label: item.name }))}
               onValueChange={(companyId) => {
                 const picked = companies.find((item) => item.id === companyId);
                 const first = picked?.businessPipelines?.[0];

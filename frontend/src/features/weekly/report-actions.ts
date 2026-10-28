@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGeneratedReport, useReportHistory, useSave } from '../../entities/crm/queries';
 import { api, errorMessage } from '../../shared/api/client';
 import { downloadExcel } from '../../shared/lib/files';
@@ -16,6 +16,8 @@ export function useReportActions(week: string, onNotice: (message: string) => vo
     }),
   );
   const data = report.data;
+  // 다른 주차로 옮기면 이전 주차의 확정 실패 문구를 지움.
+  useEffect(() => setError(''), [week]);
 
   async function copy() {
     if (!data) return;
@@ -29,7 +31,7 @@ export function useReportActions(week: string, onNotice: (message: string) => vo
 
   function download() {
     if (!data) return;
-    void downloadExcel(
+    downloadExcel(
       `주간보고_${week}`,
       [
         { title: '업체', width: 140 },
@@ -43,11 +45,14 @@ export function useReportActions(week: string, onNotice: (message: string) => vo
         },
       ],
       data.rows.map((row) => [row.companyName, row.lastWeek, row.thisWeek]),
-    );
+    ).catch((failure) => setError(errorMessage(failure)));
   }
 
   const confirmReport = (item: { id: string; updatedAt: string }) =>
-    confirm.mutate(item, { onError: (failure) => setError(errorMessage(failure)) });
+    confirm.mutate(item, {
+      onSuccess: () => setError(''),
+      onError: (failure) => setError(errorMessage(failure)),
+    });
 
   return {
     report,

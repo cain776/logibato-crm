@@ -9,6 +9,7 @@ import {
 } from '../../design-system';
 import { weekLabel } from '../../entities/crm/model';
 import { errorMessage } from '../../shared/api/client';
+import { koreanDateTime } from '../../shared/lib/files';
 import { TextArea } from '../../shared/form/TextArea';
 import { mmdd, useReportActions } from './report-actions';
 import './weekly.css';
@@ -114,7 +115,7 @@ export function ReportGenerateMobile({
                     {weekLabel(item.week)}
                   </Button>
                   <span>
-                    {`${item.department} · 업데이트 ${item.activityCount}건 · ${item.createdAt.slice(0, 16).replace('T', ' ')}`}
+                    {`${item.department} · 업데이트 ${item.activityCount}건 · ${koreanDateTime(item.createdAt)}`}
                   </span>
                 </div>
                 <StatusBadge tone={item.status === 'confirmed' ? 'success' : 'neutral'}>

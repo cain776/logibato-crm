@@ -85,9 +85,10 @@ export function ReportImport({
     if (!result) return;
     const selected = rows.filter((row) => row.include);
     if (!selected.length) return setError('가져올 행을 하나 이상 선택해주세요.');
+    if (lookupFailure || !lookupReady) return;
     try {
       const saved = await save.mutateAsync({
-        thisWeek: targetWeek,
+        thisWeek: importWeek,
         department: result.department,
         rawText,
         rows: selected.map((row) => ({
@@ -105,7 +106,7 @@ export function ReportImport({
       setRawText('');
       onImported(
         `진행 업데이트 ${saved.activityCount}건을 저장했습니다.${saved.companyCount ? ` 신규 업체 ${saved.companyCount}개를 등록했습니다.` : ''}`,
-        targetWeek,
+        importWeek,
       );
     } catch (failure) {
       setError(errorMessage(failure));
@@ -117,6 +118,11 @@ export function ReportImport({
       .filter((entry) => entry.companyId === row.companyId && entry.status === 'open')
       .map((entry) => ({ value: entry.id, label: entry.title }));
   const included = rows.filter((row) => row.include).length;
+  // 주차 칸을 비워도 미리보기의 주차로 보이고 저장함(빈 주차로 날짜를 계산하면 화면이 깨짐).
+  const importWeek = targetWeek || result?.thisWeek || '';
+  // 업체·활동 목록을 못 불러오면 행마다 '신규 업체'·'새 활동'만 보여 중복 등록되므로 저장을 막음.
+  const lookupFailure = companies.error ?? cases.error;
+  const lookupReady = !!companies.data && !!cases.data;
 
   return (
     <div className="crm-weekly-import">
@@ -155,14 +161,18 @@ export function ReportImport({
       </Card>
       {result && (
         <Card aria-label="가져오기 미리보기" className="crm-weekly-preview">
-          <CardHeader title={`미리보기 · ${result.department} · ${weekLabel(targetWeek)}`}>
+          <CardHeader title={`미리보기 · ${result.department} · ${weekLabel(importWeek)}`}>
             <div className="crm-inline-actions">
               <span className="crm-muted">
                 {included}/{rows.length}행 선택 · 신규 업체{' '}
                 {rows.filter((row) => row.include && !row.companyId).length}행
               </span>
               <Button onClick={() => setResult(undefined)}>다시 입력</Button>
-              <Button variant="primary" disabled={save.isPending} onClick={() => void submit()}>
+              <Button
+                variant="primary"
+                disabled={save.isPending || !!lookupFailure || !lookupReady}
+                onClick={() => void submit()}
+              >
                 {save.isPending ? '저장 중' : '저장'}
               </Button>
             </div>
@@ -278,6 +288,20 @@ export function ReportImport({
               </tbody>
             </table>
           </div>
+          {lookupFailure && (
+            <InlineMessage>
+              {`업체·활동 목록을 불러오지 못해 저장할 수 없습니다. ${errorMessage(lookupFailure)}`}{' '}
+              <Button
+                variant="link"
+                onClick={() => {
+                  void companies.refetch();
+                  void cases.refetch();
+                }}
+              >
+                다시 시도
+              </Button>
+            </InlineMessage>
+          )}
           {result.skipped.length > 0 && (
             <p className="lb-help-text">형식이 맞지 않아 제외한 줄: {result.skipped.join(' / ')}</p>
           )}

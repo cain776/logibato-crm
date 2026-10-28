@@ -9,6 +9,7 @@ import {
 } from '../../design-system';
 import { weekLabel } from '../../entities/crm/model';
 import { errorMessage } from '../../shared/api/client';
+import { koreanDateTime } from '../../shared/lib/files';
 import { TextArea } from '../../shared/form/TextArea';
 import { mmdd, useReportActions } from './report-actions';
 import './weekly.css';
@@ -126,7 +127,7 @@ export function ReportGenerate({
                         {item.status === 'confirmed' ? '확정' : '초안'}
                       </StatusBadge>
                     </td>
-                    <td>{item.createdAt.slice(0, 16).replace('T', ' ')}</td>
+                    <td>{koreanDateTime(item.createdAt)}</td>
                     <td>
                       {item.status === 'draft' && (
                         <Button size="sm" disabled={confirming} onClick={() => confirmReport(item)}>

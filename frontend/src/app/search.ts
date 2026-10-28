@@ -1,6 +1,7 @@
 // URL search가 메뉴별 선택 항목·탭·주차를 소유함. 새로고침·뒤로가기에도 같은 화면을 엶.
 
 export const menus = [
+  { id: 'dashboard', title: '대시보드', group: 'sales' },
   { id: 'pipeline', title: '파이프라인', group: 'sales' },
   { id: 'activities', title: '활동·일정', group: 'sales' },
   { id: 'weekly', title: '업체 점검', group: 'sales' },

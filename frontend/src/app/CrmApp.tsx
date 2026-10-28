@@ -33,7 +33,7 @@ const weeklyTabs: TabItem<NonNullable<CrmSearch['weeklyTab']>>[] = [
 export function CrmApp() {
   const navigate = useNavigate();
   const location = useRouterState({ select: (state) => state.location });
-  const requestedMenuId = /^\/crm\/([^/]+)/.exec(location.pathname)?.[1] ?? 'pipeline';
+  const requestedMenuId = /^\/crm\/([^/]+)/.exec(location.pathname)?.[1] ?? 'dashboard';
   const search = readSearch(location.search as Record<string, unknown>);
   const user = useSession()?.user;
   const mobile = useMobile();
@@ -121,9 +121,9 @@ export function CrmApp() {
       serviceLabel={serviceLabel}
       title={active?.title ?? 'CRM'}
       navigation={buildNavigation(user.role)}
-      activeMenuId={active?.id ?? 'pipeline'}
-      onNavigate={(id) => go(id === 'dashboard' ? 'pipeline' : id)}
-      onHome={() => go('pipeline')}
+      activeMenuId={active?.id ?? 'dashboard'}
+      onNavigate={(id) => go(id)}
+      onHome={() => go('dashboard')}
       contentKey={location.href}
       // 사용자 메뉴는 이름·권한만 보여줌(디자인 서랍 '관리자 | 관리자'). 아이디는 내 계정에서 봄.
       user={{ name: user.name, role: user.role === 'admin' ? '관리자' : '사용자' }}

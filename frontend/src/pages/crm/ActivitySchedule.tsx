@@ -241,7 +241,7 @@ export function ActivitySchedule({
 const weekend = (index: number) => (index === 6 ? 'sun' : undefined);
 
 /** 유형 알약(18px)임. 카드 안에서 공통 배지보다 작게 씀. */
-function TypePill({ type }: { type: string }) {
+export function TypePill({ type }: { type: string }) {
   return (
     <span className="crm-type-pill" data-tone={activityTypeTone(type) ?? 'neutral'}>
       {type}
@@ -249,8 +249,8 @@ function TypePill({ type }: { type: string }) {
   );
 }
 
-/** 달력 툴바의 가벼운 선택 묶음임(디자인 'CRM 개편'). 고른 칸은 연한 초록 알약임. */
-function Toggle({
+/** 달력 툴바의 가벼운 선택 묶음임(디자인 'CRM 개편'). 고른 칸은 연한 초록 알약임. 대시보드도 씀. */
+export function Toggle({
   label,
   value,
   options,

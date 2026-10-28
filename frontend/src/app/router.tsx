@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Navigate } from '@tanstack/react-router';
 import { EmptyState, ErrorBoundary } from '../design-system';
 import { ActivitiesPage } from '../pages/crm/ActivitiesPage';
+import { DashboardPage } from '../pages/crm/DashboardPage';
 import { CompaniesPage } from '../pages/crm/CompaniesPage';
 import { DocumentsPage } from '../pages/crm/DocumentsPage';
 import { NewsPage } from '../pages/crm/NewsPage';
@@ -28,7 +29,7 @@ const rootRoute = createRootRoute({
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: () => <Navigate to="/crm/$menuId" params={{ menuId: 'pipeline' }} replace />,
+  component: () => <Navigate to="/crm/$menuId" params={{ menuId: 'dashboard' }} replace />,
 });
 export const crmRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -100,6 +101,16 @@ function CrmRoute() {
       <NewsPage
         articleId={search.article}
         onSelect={(article) => go('news', article ? { article } : {}, true)}
+      />
+    );
+  if (menuId === 'dashboard')
+    return (
+      <DashboardPage
+        onOpenCase={(company, caseId) => openPipeline(company, caseId)}
+        onOpenLine={(company, business, service) =>
+          openPipeline(company, undefined, false, business, service || undefined)
+        }
+        onOpenActivities={(activityTab) => go('activities', { activityTab })}
       />
     );
   if (menuId === 'activities')

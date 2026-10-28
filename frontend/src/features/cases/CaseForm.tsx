@@ -186,8 +186,12 @@ export function CaseForm({
   ];
   return (
     <div className="crm-case-form">
-      <div className="crm-profile-fields crm-profile-fields--three-columns">
-        <Field label="사업" wide>
+      {/* 사업 · (서비스) · 제목을 한 줄에 3:7로 둠. 서비스별 줄이 있는 사업이면 서비스 칸이 사이에 들어감. */}
+      <div
+        className="crm-profile-fields crm-profile-fields--three-columns crm-case-row crm-case-row--title"
+        data-service={serviceChoices.length > 0 || undefined}
+      >
+        <Field label="사업">
           <Select
             label="사업"
             value={draft.business}
@@ -214,7 +218,7 @@ export function CaseForm({
           />
         </Field>
         {serviceChoices.length > 0 && (
-          <Field label="서비스" wide>
+          <Field label="서비스">
             <Select
               label="서비스"
               value={draft.service}
@@ -233,7 +237,7 @@ export function CaseForm({
             />
           </Field>
         )}
-        <Field label="제목" required wide>
+        <Field label="제목" required>
           <TextInput
             label="제목"
             placeholder="예: 견적 회신 확인, 시스템 연동 이슈"
@@ -241,6 +245,8 @@ export function CaseForm({
             onChange={(event) => change({ title: event.target.value })}
           />
         </Field>
+      </div>
+      <div className="crm-profile-fields crm-profile-fields--three-columns crm-case-row">
         <Field label="유형">
           <Select
             label="유형"
@@ -258,6 +264,9 @@ export function CaseForm({
             onValueChange={(status) => change({ status: status as CaseStatus })}
           />
         </Field>
+      </div>
+      {/* 시작일 · 종료일 · 담당자를 한 줄에 둠. */}
+      <div className="crm-profile-fields crm-profile-fields--three-columns crm-case-row">
         <Field label="시작일">
           <TextInput
             label="시작일"
@@ -288,6 +297,8 @@ export function CaseForm({
             onValueChange={(ownerId) => change({ ownerId })}
           />
         </Field>
+      </div>
+      <div className="crm-profile-fields crm-profile-fields--three-columns crm-case-row">
         <Field label="내용" wide>
           <TextArea
             label="내용"
@@ -299,14 +310,14 @@ export function CaseForm({
           />
         </Field>
       </div>
-      {/* 다음 할 일은 활동마다 하나이며 별도 구역에 둠(기획 11.1). 끝내면 완료를 체크함. */}
-      <section className="crm-case-next" aria-label="다음 할 일">
-        <h4>다음 할 일</h4>
+      {/* Next contact: 다음 할 일은 활동마다 하나이며 별도 구역에 둠(기획 11.1). 끝내면 완료를 체크함. */}
+      <section className="crm-case-next" aria-label="Next contact">
+        <h4>Next contact</h4>
         <div className="crm-profile-fields crm-profile-fields--three-columns">
-          <Field label="다음 할 일" span2>
+          <Field label="Next action" span2>
             <TextInput
-              label="다음 할 일"
-              placeholder="예: 견적 회신 확인 전화"
+              label="Next action"
+              placeholder="e.g. 견적 회신 확인 전화"
               value={draft.nextAction}
               onChange={(event) =>
                 change({
@@ -316,9 +327,9 @@ export function CaseForm({
               }
             />
           </Field>
-          <Field label="다음 연락일">
+          <Field label="Next contact date">
             <TextInput
-              label="다음 연락일"
+              label="Next contact date"
               type="date"
               value={draft.nextContactAt}
               onChange={(event) => change({ nextContactAt: event.target.value })}
@@ -332,7 +343,7 @@ export function CaseForm({
             disabled={!draft.nextAction}
             onChange={(event) => change({ nextActionDone: event.target.checked })}
           />
-          할 일 완료
+          Done
         </label>
       </section>
       {error && <InlineMessage>{error}</InlineMessage>}

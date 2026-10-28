@@ -770,6 +770,19 @@ test('활동은 유형·다음 연락일을 저장하고, 할 일 완료는 따�
   });
   assert.equal(moved.body.nextContactAt, '2026-11-05');
   assert.equal(moved.body.nextActionDone, undefined);
+
+  // 달력에서 끌면 다음 연락일만 옮기고 할 일·완료는 그대로 둠. 바꿀 값이 없으면 400.
+  const dragged = await call('PUT', `/api/cases/${created.id}/next-action`, {
+    nextContactAt: '2026-11-07',
+    updatedAt: moved.body.updatedAt,
+  });
+  assert.equal(dragged.body.nextContactAt, '2026-11-07');
+  assert.equal(dragged.body.nextAction, '회신 전화');
+  assert.equal(dragged.body.nextActionDone, undefined);
+  const empty = await call('PUT', `/api/cases/${created.id}/next-action`, {
+    updatedAt: dragged.body.updatedAt,
+  });
+  assert.equal(empty.status, 400);
 });
 
 test('연결된 안건·점검 기록·자료가 없는 업체만 삭제함', async () => {

@@ -1,0 +1,367 @@
+/* 활동·일정 메뉴(ActivitiesPage)임. 후속 일정 달력과 휴대폰 목록의 추가 모양만 둠. 카드·배지는 공통 토큰을 씀. */
+
+/* ── 후속 일정 달력(웹) ─────────────────────────────────── */
+/* 디자인 'CRM 개편' 후속 일정과 같은 배치임. 툴바(초록 바탕) → 지난 기한 띠(빨강) → 7열 달력. */
+.crm-schedule {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 360px;
+  overflow: hidden;
+}
+.crm-schedule-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-2) var(--lb-space-3);
+  min-height: var(--lb-section-bar-height);
+  padding: var(--lb-space-2) var(--lb-space-4);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+  background: var(--lb-color-bg-card-header);
+}
+.crm-schedule-label {
+  min-width: 200px;
+  text-align: center;
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-schedule-spacer {
+  flex: 1;
+}
+/* 가벼운 선택 묶음: 흰 바탕 틀 안에서 고른 칸만 연한 초록 알약. */
+.crm-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-1);
+  height: var(--lb-control-height);
+  padding: var(--lb-space-1);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+}
+.crm-toggle > button {
+  height: 100%;
+  padding: 0 var(--lb-space-3);
+  border: 0;
+  border-radius: var(--lb-radius);
+  background: transparent;
+  color: var(--lb-color-text-secondary);
+  font: inherit;
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.crm-toggle > button:hover {
+  background: var(--lb-color-bg-hover);
+}
+.crm-toggle > button[aria-pressed='true'] {
+  background: var(--lb-color-primary-selected);
+  color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-toggle > button:focus-visible {
+  outline: 2px solid var(--lb-color-primary);
+  outline-offset: -2px;
+}
+/* 지난 기한 띠: 빨간 바탕에 '날짜 업체 · 할 일' 칩을 늘어놓고, 칩을 누르면 그 활동을 엶. */
+.crm-schedule-overdue {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-1-5) var(--lb-space-3);
+  padding: var(--lb-space-2) var(--lb-space-4);
+  border-bottom: 1px solid var(--lb-color-danger-border);
+  background: var(--lb-color-danger-bg);
+  color: var(--lb-color-danger);
+}
+.crm-schedule-overdue > strong {
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-schedule-overdue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  height: var(--lb-control-height-xs);
+  padding: 0 var(--lb-space-2);
+  border: 1px solid var(--lb-color-danger-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text);
+  font: inherit;
+  font-size: var(--lb-font-size-caption);
+  cursor: pointer;
+}
+.crm-schedule-overdue-chip:hover {
+  border-color: var(--lb-color-danger);
+}
+.crm-schedule-overdue-chip > span {
+  color: var(--lb-color-danger);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-schedule-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 0;
+  overflow: auto;
+}
+.crm-schedule-grid--week {
+  grid-template-rows: 1fr;
+}
+.crm-schedule-grid--month {
+  grid-auto-rows: minmax(112px, 1fr);
+  grid-template-rows: auto;
+}
+.crm-schedule-weekday[data-weekend='sun'],
+.crm-schedule-grid--month .crm-schedule-day-head[data-weekend='sun'] > strong {
+  color: var(--lb-color-danger);
+}
+.crm-schedule-weekday {
+  position: sticky;
+  top: 0;
+  z-index: var(--lb-z-sticky);
+  padding: var(--lb-space-2) var(--lb-space-3);
+  border-bottom: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg-subtle);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-schedule-day {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1px solid var(--lb-color-border-subtle);
+  transition: background 120ms ease;
+}
+.crm-schedule-grid--month .crm-schedule-day {
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+.crm-schedule-day:nth-child(7n) {
+  border-right: 0;
+}
+.crm-schedule-day[data-today] {
+  background: var(--lb-color-bg-card-header);
+}
+.crm-schedule-day[data-outside] {
+  background: var(--lb-color-bg-subtle);
+}
+.crm-schedule-day[data-drop] {
+  background: var(--lb-color-primary-soft);
+  box-shadow: inset 0 0 0 2px var(--lb-color-primary);
+}
+/* 주간 머리: 요일(작게) · 날짜(크게) · 건수(오른쪽). 아래로 스크롤해도 머리는 위에 붙음. */
+.crm-schedule-day-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--lb-space-1-5);
+  padding: var(--lb-space-2) var(--lb-space-3);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-medium);
+}
+.crm-schedule-grid--week .crm-schedule-day-head {
+  position: sticky;
+  top: 0;
+  z-index: var(--lb-z-sticky);
+  padding: var(--lb-space-2) var(--lb-space-3);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+  background: inherit;
+}
+.crm-schedule-grid--week .crm-schedule-day-head > strong {
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-heading);
+  font-weight: var(--lb-font-weight-semibold);
+  letter-spacing: var(--lb-letter-spacing-tight);
+}
+.crm-schedule-day-head[data-weekend='sun'] {
+  color: var(--lb-color-danger);
+}
+.crm-schedule-day[data-today] .crm-schedule-day-head > strong {
+  color: var(--lb-color-primary);
+}
+.crm-schedule-day-head > small {
+  margin-left: auto;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-regular);
+}
+/* 월간 머리: 날짜 숫자를 22px 동그라미에 넣고 오늘은 채운 원으로 둠. 다른 달 날짜는 흐리게 둠. */
+.crm-schedule-grid--month .crm-schedule-day-head {
+  align-items: center;
+  padding: var(--lb-space-1-5) var(--lb-space-2);
+}
+.crm-schedule-grid--month .crm-schedule-day-head > strong {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--lb-space-1);
+  border-radius: var(--lb-radius-full);
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-schedule-grid--month .crm-schedule-day[data-today] .crm-schedule-day-head > strong {
+  background: var(--lb-color-primary);
+  color: var(--lb-color-text-on-accent);
+}
+.crm-schedule-grid--month .crm-schedule-day[data-outside] .crm-schedule-day-head > strong {
+  color: var(--lb-color-text-disabled);
+}
+.crm-schedule-day-items {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--lb-space-1-5);
+  padding: var(--lb-space-2);
+}
+.crm-schedule-grid--month .crm-schedule-day-items {
+  gap: var(--lb-space-1);
+  padding: 0 var(--lb-space-2) var(--lb-space-2);
+}
+/* 주간 카드: 흰 카드, 손을 올리면 초록 테두리. */
+.crm-schedule-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1);
+  min-width: 0;
+  padding: var(--lb-space-2) var(--lb-space-2);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+}
+.crm-schedule-card:hover,
+.crm-schedule-card:focus-visible {
+  border-color: var(--lb-color-primary);
+  outline: none;
+}
+.crm-schedule-card:active {
+  cursor: grabbing;
+}
+.crm-schedule-card > strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: var(--lb-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-schedule-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  width: 100%;
+}
+.crm-schedule-card-head > .crm-owner-initial {
+  margin-left: auto;
+}
+.crm-schedule-card-action {
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+  line-height: var(--lb-line-height-base);
+  overflow-wrap: anywhere;
+}
+/* 월간 알약: 유형 색 바탕에 담당자 첫 글자(굵게) · 업체명 한 줄. */
+.crm-schedule-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  min-width: 0;
+  min-height: var(--lb-control-height-xs);
+  padding: 0 var(--lb-space-1-5);
+  border: 0;
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg-hover);
+  color: var(--lb-color-text-secondary);
+  font: inherit;
+  font-size: var(--lb-font-size-caption);
+  text-align: left;
+  cursor: grab;
+}
+.crm-schedule-pill:hover,
+.crm-schedule-pill:focus-visible {
+  outline: 1px solid var(--lb-color-primary);
+}
+.crm-schedule-pill > b {
+  flex: none;
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-schedule-pill[data-tone='info'] > span,
+.crm-schedule-pill[data-tone='success'] > span,
+.crm-schedule-pill[data-tone='warning'] > span {
+  color: var(--lb-color-text);
+}
+.crm-schedule-pill > span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lb-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 유형 알약(18px): 통화 파랑 · 미팅 초록 · 견적·제안·계약 노랑 · 그 밖 회색. */
+.crm-type-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 18px;
+  padding: 0 var(--lb-space-1-5);
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-bg-hover);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-sidebar-meta);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+}
+.crm-type-pill[data-tone='info'],
+.crm-schedule-pill[data-tone='info'] {
+  background: var(--lb-color-info-bg);
+  color: var(--lb-color-info);
+}
+.crm-type-pill[data-tone='success'],
+.crm-schedule-pill[data-tone='success'] {
+  background: var(--lb-color-success-bg);
+  color: var(--lb-color-success);
+}
+.crm-type-pill[data-tone='warning'],
+.crm-schedule-pill[data-tone='warning'] {
+  background: var(--lb-color-warning-bg);
+  color: var(--lb-color-warning);
+}
+
+/* 담당자 첫 글자 동그라미(20px)임. */
+.crm-owner-initial {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-primary-soft);
+  color: var(--lb-color-primary);
+  font-size: var(--lb-font-size-sidebar-meta);
+  font-weight: var(--lb-font-weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-schedule-day {
+    transition: none;
+  }
+}
+
+/* ── 휴대폰 목록 ───────────────────────────────────────── */
+.crm-m-chips--top {
+  padding-top: var(--lb-space-3);
+}
+.crm-m-undated {
+  padding-top: var(--lb-space-2);
+}
+.crm-m-group-head--today {
+  color: var(--lb-color-primary);
+}

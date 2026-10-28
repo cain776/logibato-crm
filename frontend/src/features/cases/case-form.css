@@ -37,3 +37,26 @@
   color: var(--lb-color-text-secondary);
   cursor: pointer;
 }
+/* 입력 줄: 사업 · 제목은 3:7(서비스가 있으면 3:2:5), 유형 · 상태와 시작일 · 종료일 · 담당자는 3열로 맞춤. */
+.crm-case-form .crm-case-row.crm-case-row--title {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+}
+.crm-case-form .crm-case-row.crm-case-row--title[data-service] {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 5fr);
+}
+.crm-case-form .crm-case-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* 휴대폰: 사업·제목은 위아래로, 날짜는 2열에 담당자는 한 줄 전체로 둠. */
+@media (max-width: 600px) {
+  .crm-case-form .crm-case-row.crm-case-row--title,
+  .crm-case-form .crm-case-row.crm-case-row--title[data-service] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crm-case-form .crm-case-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .crm-case-form .crm-case-row > .crm-profile-field:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}

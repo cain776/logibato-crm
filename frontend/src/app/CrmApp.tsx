@@ -18,6 +18,10 @@ import {
 // 휴대폰 서랍의 로고 아래 서비스 글자임. 공통 셸(design-system)의 serviceLabel 타입이 OMS·WMS만 두어 형만 맞춰 넘김.
 // 글자로만 쓰이므로 동작에는 영향이 없음. 타입을 넓히는 것은 WMS 원문에서 할 일임.
 const serviceLabel = 'CRM' as unknown as 'WMS';
+const activityTabs: TabItem<NonNullable<CrmSearch['activityTab']>>[] = [
+  { id: 'log', label: '활동 기록' },
+  { id: 'schedule', label: '후속 일정' },
+];
 const weeklyTabs: TabItem<NonNullable<CrmSearch['weeklyTab']>>[] = [
   { id: 'today', label: '활동 점검' },
   { id: 'report', label: '주간 보고' },
@@ -74,7 +78,16 @@ export function CrmApp() {
   }
 
   const tabs =
-    menuId === 'weekly' ? (
+    menuId === 'activities' ? (
+      <Tabs
+        label="활동·일정"
+        idPrefix="activity-tab"
+        panelId="crm-panel"
+        value={search.activityTab ?? 'log'}
+        onChange={(activityTab) => go('activities', { ...search, activityTab })}
+        items={activityTabs}
+      />
+    ) : menuId === 'weekly' ? (
       <Tabs
         label="업체 점검"
         idPrefix="weekly-tab"

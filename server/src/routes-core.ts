@@ -411,11 +411,12 @@ export function registerCoreRoutes(router: Router) {
       return cases.transact((draft) => {
         const current = draft.find(request.params.id, expectedUpdatedAt);
         if (!current.nextAction) throw badRequest('다음 할 일이 없는 활동입니다.');
-        return draft.update(
-          current.id,
-          { nextActionDone: body.done === true || undefined },
-          expectedUpdatedAt,
-        );
+        const patch: Partial<Case> = {};
+        if (typeof body.done === 'boolean') patch.nextActionDone = body.done || undefined;
+        // 후속 일정 달력에서 카드를 끌면 다음 연락일만 옮김. 완료 여부는 그대로 둠.
+        if ('nextContactAt' in body) patch.nextContactAt = date(body.nextContactAt, '다음 연락일');
+        if (!Object.keys(patch).length) throw badRequest('바꿀 값(완료 또는 다음 연락일)이 없습니다.');
+        return draft.update(current.id, patch, expectedUpdatedAt);
       });
     })
     // 주간 점검 대상만 켜고 끔. 다른 값을 함께 보내지 않아도 되며 먼저 바뀐 활동은 409로 거절함.

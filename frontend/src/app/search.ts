@@ -2,6 +2,7 @@
 
 export const menus = [
   { id: 'pipeline', title: '파이프라인', group: 'sales' },
+  { id: 'activities', title: '활동·일정', group: 'sales' },
   { id: 'weekly', title: '업체 점검', group: 'sales' },
   { id: 'news', title: '업체 뉴스', group: 'sales' },
   { id: 'documents', title: '자료실', group: 'sales' },
@@ -13,6 +14,8 @@ export const menus = [
 export type MenuId = (typeof menus)[number]['id'];
 
 export type WeeklyTab = 'today' | 'report';
+/** 활동·일정 헤더 탭임. 활동 기록(log) · 후속 일정(schedule). */
+export type ActivityTab = 'log' | 'schedule';
 export type SettingsTab = 'profile' | 'users' | 'accounts' | 'backup';
 export type SettingsMenuId = 'accounts' | 'profile' | 'backup';
 
@@ -33,6 +36,7 @@ export type CrmSearch = {
   business?: string;
   service?: string;
   weeklyTab?: WeeklyTab;
+  activityTab?: ActivityTab;
   checkView?: 'company' | 'date';
   week?: string;
   settingsTab?: SettingsTab;
@@ -57,6 +61,7 @@ export function readSearch(search: Record<string, unknown>): CrmSearch {
       ? search.service.trim()
       : undefined;
   const weeklyTab = pick(search.weeklyTab, ['today', 'report'] as const);
+  const activityTab = pick(search.activityTab, ['log', 'schedule'] as const);
   const checkView = pick(search.checkView, ['company', 'date'] as const);
   const week = typeof search.week === 'string' && /^\d{4}-W\d{2}$/.test(search.week);
   const settingsTab = pick(search.settingsTab, ['profile', 'users', 'accounts', 'backup'] as const);
@@ -67,6 +72,7 @@ export function readSearch(search: Record<string, unknown>): CrmSearch {
     ...(business !== undefined ? { business } : {}),
     ...(service ? { service } : {}),
     ...(weeklyTab ? { weeklyTab } : {}),
+    ...(activityTab ? { activityTab } : {}),
     ...(checkView ? { checkView } : {}),
     ...(week ? { week: search.week as string } : {}),
     ...(settingsTab ? { settingsTab } : {}),

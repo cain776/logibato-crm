@@ -1,5 +1,6 @@
 import { createRootRoute, createRoute, createRouter, Navigate } from '@tanstack/react-router';
 import { EmptyState, ErrorBoundary } from '../design-system';
+import { ActivitiesPage } from '../pages/crm/ActivitiesPage';
 import { CompaniesPage } from '../pages/crm/CompaniesPage';
 import { DocumentsPage } from '../pages/crm/DocumentsPage';
 import { NewsPage } from '../pages/crm/NewsPage';
@@ -99,6 +100,13 @@ function CrmRoute() {
       <NewsPage
         articleId={search.article}
         onSelect={(article) => go('news', article ? { article } : {}, true)}
+      />
+    );
+  if (menuId === 'activities')
+    return (
+      <ActivitiesPage
+        tab={search.activityTab ?? 'log'}
+        onOpenCase={(company, caseId) => openPipeline(company, caseId)}
       />
     );
   if (menuId === 'weekly')

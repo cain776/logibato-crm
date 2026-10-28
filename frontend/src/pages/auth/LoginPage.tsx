@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Button, Card, InlineMessage, TextInput } from '../../design-system';
+import { Button, Card, InfoTip, InlineMessage, TextInput } from '../../design-system';
 import {
   offerPasswordSave,
   readRememberedUsername,
@@ -93,21 +93,25 @@ export function LoginPage({
                   disabled={pending}
                   onChange={(event) => setPassword(event.target.value)}
                 />
-                <label className="crm-auth-remember">
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    disabled={pending}
-                    onChange={(event) => {
-                      setRemember(event.target.checked);
-                      if (!event.target.checked) rememberUsername();
-                    }}
+                {/* 저장 안내는 체크 옆 인포마크에 넣음. 인포마크는 label 밖에 두어 눌러도 체크가 바뀌지 않게 함. */}
+                <div className="crm-auth-remember-row">
+                  <label className="crm-auth-remember">
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      disabled={pending}
+                      onChange={(event) => {
+                        setRemember(event.target.checked);
+                        if (!event.target.checked) rememberUsername();
+                      }}
+                    />
+                    아이디·비밀번호 저장
+                  </label>
+                  <InfoTip
+                    label="아이디·비밀번호 저장"
+                    content="비밀번호 저장은 브라우저 설정에 따라 동작합니다."
                   />
-                  아이디·비밀번호 저장
-                </label>
-                <p className="lb-help-text lb-help-text--plain">
-                  비밀번호 저장은 브라우저 설정에 따라 동작합니다.
-                </p>
+                </div>
                 {error && <InlineMessage>{error}</InlineMessage>}
                 <Button type="submit" variant="primary" disabled={pending}>
                   {pending ? '로그인 중' : '로그인'}

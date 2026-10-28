@@ -282,6 +282,16 @@ export function activityNextLine(item: Case, now: string) {
     .join(' · ');
   return { text, danger: contactLate || dueLate };
 }
+/** 활동 유형 색: 통화 파랑, 미팅 초록, 견적·제안·계약 노랑, 그 밖(메일·메모 등) 회색. */
+export const activityTypeTone = (type?: string): CellTone | undefined => {
+  if (!type) return undefined;
+  if (type === '통화') return 'info';
+  if (type === '미팅') return 'success';
+  return ['견적', '제안', '계약'].includes(type) ? 'warning' : 'neutral';
+};
+/** 후속 연락 대상(기획 11.2)임. 진행 중 활동 중 다음 할 일이 있고 끝내지 않은 것. 날짜 없는 할 일도 포함함. */
+export const isFollowUp = (item: Case) =>
+  item.status === 'open' && !!item.nextAction && !item.nextActionDone;
 export const caseStatusTone = (status: CaseStatus): CellTone =>
   status === 'open' ? 'info' : 'success';
 

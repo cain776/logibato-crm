@@ -383,6 +383,21 @@ test('업체 마감은 결과·마감일 필수이며 사유 없이 실주·수�
     memo: '메모',
   });
   assert.equal(edited.body.stage, 'negotiation');
+  // 이미 수주인 줄을 고칠 때는 업체 상태를 다시 운영 중으로 덮지 않음.
+  const rewon = await put(
+    { stage: 'closed', closeOutcome: 'won', closedAt: '2026-10-27' },
+    edited.body.updatedAt,
+  );
+  assert.equal(rewon.body.status, 'operating');
+  const dormant = await call('PUT', `/api/companies/${company.id}`, {
+    ...rewon.body,
+    status: 'dormant',
+  });
+  const remarked = await put(
+    { stage: 'closed', closeOutcome: 'won', closedAt: '2026-10-27', remark: '비고만 수정' },
+    dormant.body.updatedAt,
+  );
+  assert.deepEqual([remarked.body.status, remarked.body.remark], ['dormant', '비고만 수정']);
 });
 
 test('사업별 파이프라인 수정은 다른 사업을 보존하고 오래된 수정 기준은 409로 거절함', async () => {
@@ -530,6 +545,21 @@ test('파이프라인 줄은 등록으로만 만들고, 같은 줄은 거절하�
   });
   assert.equal(refused.status, 409);
   assert.equal(refused.body.code, 'IN_USE');
+  // 견적이 붙은 줄도 지우지 않음(견적만 남지 않게 함).
+  const quote = await call('POST', '/api/quotes', {
+    companyId: company.id,
+    business: 'Express',
+    service: 'KR-WW',
+    ownerId: 'US-01',
+  });
+  const quoted = await call('DELETE', `/api/companies/${company.id}/pipelines`, {
+    business: 'Express',
+    service: 'KR-WW',
+    updatedAt: ww.body.updatedAt,
+  });
+  assert.deepEqual([quoted.status, quoted.body.code], [409, 'IN_USE']);
+  assert.match(quoted.body.message, /견적 1건/);
+  await call('DELETE', `/api/quotes/${quote.body.id}`, { updatedAt: quote.body.updatedAt });
   const removed = await call('DELETE', `/api/companies/${company.id}/pipelines`, {
     business: 'Express',
     service: 'KR-WW',

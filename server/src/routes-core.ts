@@ -201,7 +201,9 @@ async function saveLine(id: string, body: Body, user: string, mode: 'create' | '
     };
     const kept = lines.filter((item) => !sameLine(item, next) && !(service && item.business === business && !item.service));
     const patch = linesPatch(current, [...kept, next]);
-    if (won) patch.status = 'operating';
+    // 처음 수주로 마감할 때만 업체를 고객(운영 중)으로 바꿈. 이미 수주인 줄을 고칠 때는 업체 상태를 건드리지 않음.
+    const wasWon = previous?.stage === 'closed' && previous.closeOutcome === 'won';
+    if (won && !wasWon) patch.status = 'operating';
     return draft.update(id, patch, text(body.updatedAt, '수정 기준', true));
   });
 }
@@ -313,12 +315,12 @@ export function registerCoreRoutes(router: Router) {
     .post('/api/companies/:id/pipelines', async (request: Request) =>
       saveLine(request.params.id, await request.json<Body>(), request.user, 'create'),
     )
-    // 파이프라인 줄 삭제: 안건이 붙은 줄은 지우지 않음(실주 마감 또는 안건 정리 안내).
+    // 파이프라인 줄 삭제: 활동·견적이 붙은 줄은 지우지 않음(실주 마감 또는 활동·견적 정리 안내).
     .delete('/api/companies/:id/pipelines', async (request: Request) => {
       const body = await request.json<Body>();
       const business = text(body.business, '사업', true, 50)!;
       const service = text(body.service, '서비스', false, 100);
-      const allCases = await cases.all();
+      const [allCases, allQuotes] = await Promise.all([cases.all(), quotes.all()]);
       return companies.transact((draft) => {
         const current = draft.find(request.params.id);
         const lines = businessPipelines(current);
@@ -326,12 +328,15 @@ export function registerCoreRoutes(router: Router) {
         if (!target) throw new HttpError(404, 'NOT_FOUND', '삭제할 파이프라인 줄을 찾을 수 없습니다.');
         const linked = allCases.filter(
           (item) => item.companyId === current.id && sameLine(caseLine(item, current), target),
-        );
-        if (linked.length)
+        ).length;
+        const quoted = allQuotes.filter(
+          (item) => item.companyId === current.id && sameLine(item, target),
+        ).length;
+        if (linked || quoted)
           throw new HttpError(
             409,
             'IN_USE',
-            `안건이 ${linked.length}건 있는 줄은 삭제할 수 없습니다. 실주로 마감하거나 안건을 먼저 정리해주세요.`,
+            `${[linked && `활동 ${linked}건`, quoted && `견적 ${quoted}건`].filter(Boolean).join('·')}이 있는 줄은 삭제할 수 없습니다. 실주로 마감하거나 활동·견적을 먼저 정리해주세요.`,
           );
         return draft.update(
           current.id,

@@ -64,7 +64,7 @@ Logibato-crm/
 │     │  ├─ companies/  업체 정보
 │     │  ├─ settings/   계정관리·내 계정·백업
 │     │  └─ auth/       로그인
-│     ├─ features/      도메인별 입력 팝업·편집(cases=활동, companies, pipeline, quotes, reports, weekly, news, accounts, auth)
+│     ├─ features/      도메인별 입력 팝업·편집(activities=활동, companies, pipeline, quotes, reports, weekly, news, accounts, auth)
 │     ├─ entities/crm/  자료 형태·표시 문구·조회 훅·목록 정렬·실적 집계
 │     ├─ design-system/ 공통 UI (수정 금지)
 │     └─ shared/        API 호출·파일·입력 칸·바텀시트·오른쪽 카드(panel)·선택 묶음(toggle)·요약 카드(board)·휴대폰 목록(mobile)

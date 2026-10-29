@@ -24,7 +24,7 @@ import {
 } from '../../entities/crm/model';
 import { pipelineForCase } from '../../entities/crm/pipelines';
 import { useCases, useCompanies, useSettings } from '../../entities/crm/queries';
-import { CaseDialog } from '../../features/cases/CaseDialog';
+import { CaseDialog } from '../../features/activities/CaseDialog';
 import { ReportGenerateMobile } from '../../features/weekly/ReportGenerateMobile';
 import { errorMessage, getCurrentUserId } from '../../shared/api/client';
 import { Expand } from '../../shared/expand/Expand';

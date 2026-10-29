@@ -35,7 +35,7 @@ import {
 } from '../../entities/crm/quotes';
 import { api, errorMessage } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
-import { OwnerInitial, TypePill } from '../../features/cases/ActivityMarks';
+import { OwnerInitial, TypePill } from '../../features/activities/ActivityMarks';
 import { Toggle } from '../../shared/toggle/Toggle';
 import '../../shared/board/board.css';
 import './dashboard.css';

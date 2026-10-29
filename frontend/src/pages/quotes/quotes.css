@@ -1,4 +1,4 @@
-/* 견적·계약 화면(QuotesPage·QuoteDetail)임. 오른쪽 카드 틀은 crm.css의 crm-side를 씀. */
+/* 견적·계약 화면(QuotesPage·QuoteDetail)임. 오른쪽 카드 틀은 shared/panel의 SidePanel(crm-side)을 씀. */
 .crm-quote-versions {
   display: flex;
   flex-direction: column;

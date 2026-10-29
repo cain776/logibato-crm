@@ -9,8 +9,8 @@ import {
 import { lineBusinesses } from '../../entities/crm/pipelines';
 import { useCases, useCompanies, useSettings } from '../../entities/crm/queries';
 import { matchesKeyword, useClientTable } from '../../entities/crm/table';
-import { CaseDialog } from '../../features/cases/CaseDialog';
-import { CaseForm } from '../../features/cases/CaseForm';
+import { CaseDialog } from '../../features/activities/CaseDialog';
+import { CaseForm } from '../../features/activities/CaseForm';
 import { errorMessage } from '../../shared/api/client';
 import { FilterDate } from '../../shared/form/FilterDate';
 import { downloadExcel, today } from '../../shared/lib/files';

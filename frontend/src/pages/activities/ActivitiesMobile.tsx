@@ -11,10 +11,10 @@ import {
   type CaseView,
 } from '../../entities/crm/model';
 import { useCases, useCompanies, useSettings } from '../../entities/crm/queries';
-import { CaseDialog } from '../../features/cases/CaseDialog';
+import { CaseDialog } from '../../features/activities/CaseDialog';
 import { errorMessage, getCurrentUserId } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
-import { OwnerInitial, TypePill } from '../../features/cases/ActivityMarks';
+import { OwnerInitial, TypePill } from '../../features/activities/ActivityMarks';
 import { useFollowUps, type PastEntry } from './ActivitySchedule';
 import '../../shared/mobile/mobile-list.css';
 import './activities.css';

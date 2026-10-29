@@ -575,31 +575,26 @@ v0.11(2026-10-27 확정)임. 영업 관리 그룹의 업체 점검 아래 메뉴
 
 ```text
 Logibato-crm/
-├─ frontend/                 React 19 + TypeScript + Vite. 관리자 프런트 복사본
+├─ frontend/                 React 19 + TypeScript + Vite. 관리자 공통 UI(design-system) 복사본 사용
 │  ├─ src/
-│  │  ├─ app/                진입·라우터
-│  │  ├─ pages/crm/          PipelinePage · CompaniesPage · WeeklyPage · DocumentsPage · SettingsPage
-│  │  ├─ features/           companies · cases · activities · weekly-report · documents
-│  │  ├─ entities/crm/       모델·컬럼·조회 함수
+│  │  ├─ app/                진입·라우터·메뉴·휴대폰 하단 탭·로그인 확인
+│  │  ├─ pages/              메뉴(도메인)별 화면: dashboard · pipeline · activities · quotes · reports · weekly · news · companies · settings · auth
+│  │  ├─ features/           도메인별 입력·편집: activities · companies · pipeline · quotes · reports · weekly · news · accounts · auth
+│  │  ├─ entities/crm/       자료 형태·표시 문구·조회 훅·실적 집계
 │  │  ├─ design-system/      관리자에서 동기화한 공통 UI (수정 금지)
-│  │  └─ shared/api/         openapi-fetch 클라이언트·생성 타입
+│  │  └─ shared/             API 호출·파일·입력 칸·바텀시트·오른쪽 카드(panel)·선택 묶음(toggle)·요약 카드(board)·휴대폰 목록(mobile)
 │  └─ tests/
-├─ server/                   Node 24 + TypeScript API 서버
+├─ server/                   Node 24 TypeScript API 서버(외부 의존성 없음)
 │  └─ src/
-│     ├─ app.ts              라우팅·에러 처리
-│     ├─ store.ts            JSON 컬렉션 읽기·쓰기·백업·쓰기 큐
-│     ├─ derived.ts          점검 횟수·최근 점검일·단계 계산
-│     ├─ report/             주간 보고 파서·생성기
-│     └─ routes/             companies · cases · activities · reports · documents · settings
-├─ data/                     JSON DB. Git 제외
-│  ├─ *.json · files/ · backups/
-│  └─ seed/                  초기 자료 (Git 추적)
-├─ docs/
-│  ├─ api/openapi.yaml
-│  └─ 기획서/
-├─ scripts/                  start-crm.ps1 · stop-crm.ps1 · sync-admin-base.ps1 · seed.mjs
-├─ AGENTS.md · README.md
-└─ 실행.bat · 종료.bat
+│     ├─ main.ts · http.ts   진입·라우터·입력 검사
+│     ├─ store.ts · db.ts    JSON 컬렉션 읽기·쓰기·백업·쓰기 큐·컬렉션 목록
+│     ├─ domain.ts · dates.ts 자료 형태·파생 값 · 한국 날짜·주차
+│     ├─ routes-*.ts         companies · pipelines · activities · weekly · quotes · targets · admin · auth (메뉴별 경로)
+│     ├─ news.ts · news-article.ts  업체 뉴스 수집·주요 기사
+│     └─ weekly-report.ts    주간 보고 해석·생성
+├─ data/                     JSON DB·백업. Git 제외
+├─ docs/기획서/
+└─ scripts/                  start-crm.ps1 · stop-crm.ps1
 ```
 
 ### 6.2 프런트

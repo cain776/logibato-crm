@@ -12,7 +12,7 @@ import {
 import { isoWeek, ownerOptions, type CaseView } from '../../entities/crm/model';
 import { useCases, useCompanies, useSettings } from '../../entities/crm/queries';
 import { useClientTable } from '../../entities/crm/table';
-import { CaseDialog } from '../../features/cases/CaseDialog';
+import { CaseDialog } from '../../features/activities/CaseDialog';
 import { ReportGenerate } from '../../features/weekly/ReportGenerate';
 import { ReportImport } from '../../features/weekly/ReportImport';
 import { errorMessage } from '../../shared/api/client';

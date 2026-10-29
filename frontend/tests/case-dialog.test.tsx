@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import type { CaseView, CompanyView } from '../src/entities/crm/model';
-import { CaseDialog } from '../src/features/cases/CaseDialog';
+import { CaseDialog } from '../src/features/activities/CaseDialog';
 
 const company: CompanyView = {
   id: 'CO-1',

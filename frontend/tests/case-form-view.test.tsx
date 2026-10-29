@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { Case } from '../src/entities/crm/model';
-import { CaseForm } from '../src/features/cases/CaseForm';
+import { CaseForm } from '../src/features/activities/CaseForm';
 
 const item = {
   id: 'CS-1',

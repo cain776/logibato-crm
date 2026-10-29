@@ -296,7 +296,7 @@
   display: block;
 }
 
-/* 월간 알약 색은 유형 알약(features/cases)과 같음. */
+/* 월간 알약 색은 유형 알약(features/activities)과 같음. */
 .crm-schedule-pill[data-tone='info'] {
   background: var(--lb-color-info-bg);
   color: var(--lb-color-info);

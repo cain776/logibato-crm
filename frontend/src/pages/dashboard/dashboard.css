@@ -1,4 +1,4 @@
-/* 대시보드(DashboardPage)임. 디자인 'CRM 개편' 대시보드 배치를 토큰으로 옮김. 화면 틀·카드 머리는 shared/board/board.css, 유형 알약·담당자 원은 features/cases, 선택 묶음은 shared/toggle/Toggle을 씀. */
+/* 대시보드(DashboardPage)임. 디자인 'CRM 개편' 대시보드 배치를 토큰으로 옮김. 화면 틀·카드 머리는 shared/board/board.css, 유형 알약·담당자 원은 features/activities, 선택 묶음은 shared/toggle/Toggle을 씀. */
 .crm-dash-date {
   color: var(--lb-color-text-secondary);
   white-space: nowrap;

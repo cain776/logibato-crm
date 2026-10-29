@@ -10,7 +10,7 @@ import {
   type CaseView,
 } from '../../entities/crm/model';
 import { useCases, useSave, useSettings } from '../../entities/crm/queries';
-import { OwnerInitial, TypePill } from '../../features/cases/ActivityMarks';
+import { OwnerInitial, TypePill } from '../../features/activities/ActivityMarks';
 import { api, errorMessage } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
 import { Toggle } from '../../shared/toggle/Toggle';

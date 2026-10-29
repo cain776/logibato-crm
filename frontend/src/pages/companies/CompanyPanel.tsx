@@ -8,7 +8,12 @@ import {
   companySalesItems,
   useCompanyEdit,
 } from './company-detail';
-import { PanelSection, ProfileFields, SidePanel, SidePanelState } from '../../shared/panel/SidePanel';
+import {
+  PanelSection,
+  ProfileFields,
+  SidePanel,
+  SidePanelState,
+} from '../../shared/panel/SidePanel';
 
 /**
  * 업체 정보 오른쪽 카드임. 업체 기본 정보만 보여주며 제목줄의 수정 → 저장으로 이 자리에서 고침.

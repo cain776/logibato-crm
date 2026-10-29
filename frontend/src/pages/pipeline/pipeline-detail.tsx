@@ -12,7 +12,7 @@ import {
   type Settings,
 } from '../../entities/crm/model';
 import { useSave, useSettings } from '../../entities/crm/queries';
-import { CaseForm } from '../../features/cases/CaseForm';
+import { CaseForm } from '../../features/activities/CaseForm';
 import {
   toPipelineDraft,
   toPipelinePayload,

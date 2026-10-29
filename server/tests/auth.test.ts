@@ -465,3 +465,19 @@ test('반복 로그인 실패를 제한함', async () => {
     429,
   );
 });
+
+test('화면 서버를 거친 로그인 시도는 실제 접속 주소별로 따로 셈', async () => {
+  const attempt = (address: string) =>
+    call(
+      'POST',
+      '/api/auth/login',
+      { username: 'proxied-user', password: 'wrong' },
+      undefined,
+      // 화면 서버(같은 PC)가 실제 접속 주소를 마지막에 붙임. 앞쪽 값은 접속한 쪽이 꾸민 값임.
+      { 'x-forwarded-for': `10.9.9.9, ${address}` },
+    );
+  for (let index = 0; index < 10; index++) assert.equal((await attempt('100.64.0.10')).status, 401);
+  assert.equal((await attempt('100.64.0.10')).status, 429);
+  // 다른 사람(다른 접속 주소)은 앞 사람의 실패에 막히지 않음.
+  assert.equal((await attempt('100.64.0.20')).status, 401);
+});

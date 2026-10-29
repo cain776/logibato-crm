@@ -162,11 +162,25 @@ type Attempts = { count: number; until: number };
 const attempts = new Map<string, Attempts>();
 const ATTEMPT_WINDOW_MS = 5 * 60 * 1000;
 
-/** 실제 연결 IP만 사용하며, IP 및 IP·아이디 조합의 시도를 제한함. */
+const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+
+/**
+ * 로그인 시도를 센 주소임. 같은 PC의 화면 서버(Vite, 5177)가 /api를 넘겨주면 연결 주소가 늘 127.0.0.1이라
+ * 모든 사람이 한 주소로 묶이므로, 연결이 같은 PC일 때만 화면 서버가 붙인 X-Forwarded-For의 마지막 값(실제 접속 주소)을 씀.
+ * 앞쪽 값은 접속한 쪽이 꾸밀 수 있어 쓰지 않음. API는 127.0.0.1에만 열려 있어 바깥에서 이 머리글을 직접 넣을 수 없음.
+ */
+export function clientAddress(request: IncomingMessage): string {
+  const socket = request.socket.remoteAddress ?? 'unknown';
+  const forwarded = request.headers['x-forwarded-for'];
+  const last = typeof forwarded === 'string' ? forwarded.split(',').at(-1)?.trim() : undefined;
+  return loopback.has(socket) && last ? last : socket;
+}
+
+/** 실제 접속 주소(clientAddress)로 주소별, 주소·아이디 조합별 시도를 제한함. */
 export function throttleLogin(request: IncomingMessage, login: unknown): () => void {
   const now = Date.now();
   for (const [key, value] of attempts) if (value.until <= now) attempts.delete(key);
-  const ip = request.socket.remoteAddress ?? 'unknown';
+  const ip = clientAddress(request);
   const pair = `${ip}|${String(login ?? '')
     .trim()
     .toLowerCase()

@@ -6,7 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const api = env.CRM_API_URL || 'http://127.0.0.1:5187';
-  const proxy = { '/api': { target: api } };
+  // xfwd: API가 로그인 시도 제한을 실제 접속 주소로 셀 수 있게 X-Forwarded-For를 붙임.
+  const proxy = { '/api': { target: api, xfwd: true } };
   return {
     plugins: [react(), tailwindcss()],
     server: {

@@ -280,46 +280,53 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
                 <h2>담당자별 실적</h2>
                 <small>수주·실주는 {quarter} 마감 · 이번 주 활동은 시작일 기준</small>
               </div>
-              <table className="lb-simple-table lb-simple-table--truncate crm-report-table">
-                <thead>
-                  <tr>
-                    <th>담당자</th>
-                    <th className="is-number">진행 중</th>
-                    <th className="is-number">수주</th>
-                    <th className="is-number">실주</th>
-                    <th className="is-number">수주율</th>
-                    <th className="is-number" data-wide>
-                      가중
-                    </th>
-                    <th className="is-number" data-wide>
-                      이번 주 활동
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.owners.map((row) => (
-                    <tr key={row.ownerId}>
-                      <th scope="row" title={row.name}>
-                        {row.name}
+              <div
+                className="crm-report-table-scroll"
+                role="region"
+                aria-label="담당자별 실적 목록"
+                tabIndex={0}
+              >
+                <table className="lb-simple-table lb-simple-table--truncate crm-report-table">
+                  <thead>
+                    <tr>
+                      <th>담당자</th>
+                      <th className="is-number">진행 중</th>
+                      <th className="is-number">수주</th>
+                      <th className="is-number">실주</th>
+                      <th className="is-number">수주율</th>
+                      <th className="is-number" data-wide>
+                        가중
                       </th>
-                      <td className="is-number">{row.open}</td>
-                      <td className="is-number" data-tone="won">
-                        {row.won}
-                      </td>
-                      <td className="is-number">{row.lost}</td>
-                      <td className="is-number">
-                        {row.winRate === undefined ? '-' : `${row.winRate}%`}
-                      </td>
-                      <td className="is-number" data-wide>
-                        {weight(row.weighted)}
-                      </td>
-                      <td className="is-number" data-wide>
-                        {row.weekActivities}
-                      </td>
+                      <th className="is-number" data-wide>
+                        이번 주 활동
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {report.owners.map((row) => (
+                      <tr key={row.ownerId}>
+                        <th scope="row" title={row.name}>
+                          {row.name}
+                        </th>
+                        <td className="is-number">{row.open}</td>
+                        <td className="is-number" data-tone="won">
+                          {row.won}
+                        </td>
+                        <td className="is-number">{row.lost}</td>
+                        <td className="is-number">
+                          {row.winRate === undefined ? '-' : `${row.winRate}%`}
+                        </td>
+                        <td className="is-number" data-wide>
+                          {weight(row.weighted)}
+                        </td>
+                        <td className="is-number" data-wide>
+                          {row.weekActivities}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Card>
           </div>
 
@@ -362,51 +369,58 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
               </div>
             </div>
             {report.forecast.rows.length ? (
-              <table className="lb-simple-table lb-simple-table--truncate crm-report-table crm-report-table--forecast">
-                <thead>
-                  <tr>
-                    <th>업체 · 사업</th>
-                    <th>개시 예정</th>
-                    <th data-stage>단계</th>
-                    <th className="is-number">확률</th>
-                    <th className="is-number" data-wide>
-                      가중 매출
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.forecast.rows.map((row) => {
-                    const [, , startAt, stage, probability, , weighted] = forecastCells(row);
-                    return (
-                      <tr key={row.line.rowId}>
-                        <th scope="row">
-                          <button
-                            type="button"
-                            className="crm-report-link"
-                            title={[row.line.name, lineName(row)].filter(Boolean).join(' ')}
-                            onClick={() =>
-                              onOpenLine(row.line.id, row.line.business, row.line.service)
-                            }
-                          >
-                            <strong>{row.line.name}</strong>
-                            <span>{lineName(row)}</span>
-                          </button>
-                        </th>
-                        <td title={startAt}>{startAt}</td>
-                        <td data-stage title={stage}>
-                          {stage}
-                        </td>
-                        <td className="is-number" title={probability}>
-                          {probability}
-                        </td>
-                        <td className="is-number" data-wide title={weighted || '-'}>
-                          {weighted || '-'}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <div
+                className="crm-report-table-scroll"
+                role="region"
+                aria-label="매출 예측 목록"
+                tabIndex={0}
+              >
+                <table className="lb-simple-table lb-simple-table--truncate crm-report-table crm-report-table--forecast">
+                  <thead>
+                    <tr>
+                      <th>업체 · 사업</th>
+                      <th>개시 예정</th>
+                      <th data-stage>단계</th>
+                      <th className="is-number">확률</th>
+                      <th className="is-number" data-wide>
+                        가중 매출
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.forecast.rows.map((row) => {
+                      const [, , startAt, stage, probability, , weighted] = forecastCells(row);
+                      return (
+                        <tr key={row.line.rowId}>
+                          <th scope="row">
+                            <button
+                              type="button"
+                              className="crm-report-link"
+                              title={[row.line.name, lineName(row)].filter(Boolean).join(' ')}
+                              onClick={() =>
+                                onOpenLine(row.line.id, row.line.business, row.line.service)
+                              }
+                            >
+                              <strong>{row.line.name}</strong>
+                              <span>{lineName(row)}</span>
+                            </button>
+                          </th>
+                          <td title={startAt}>{startAt}</td>
+                          <td data-stage title={stage}>
+                            {stage}
+                          </td>
+                          <td className="is-number" title={probability}>
+                            {probability}
+                          </td>
+                          <td className="is-number" data-wide title={weighted || '-'}>
+                            {weighted || '-'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             ) : (
               <p className="crm-board-empty">{quarter}에 개시 예정인 건이 없습니다.</p>
             )}

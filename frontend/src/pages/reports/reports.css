@@ -277,6 +277,50 @@
 .crm-report-forecast-card {
   container: report-forecast / inline-size;
 }
+/* 데스크톱은 셸의 남은 높이를 채워 두 열의 하단과 바깥 여백을 맞춤. */
+@media (min-width: 1201px) {
+  .crm-report-grid {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .crm-report-summary {
+    display: grid;
+    grid-template-rows: minmax(min-content, 1fr) minmax(min-content, 1.3fr) minmax(0, 1.4fr);
+    min-height: 0;
+  }
+  .crm-report-summary > .crm-board-card,
+  .crm-report-forecast-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .crm-report .crm-board-card-head,
+  .crm-report-forecast-card > .crm-report-body {
+    flex: none;
+  }
+  .crm-report-summary .crm-report-body {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .crm-report-stages {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .crm-report-table-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .crm-report-table-scroll > .crm-report-table {
+    height: 100%;
+  }
+  .crm-report-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: var(--lb-z-sticky);
+  }
+}
 @container report-forecast (max-width: 600px) {
   .crm-report-table--forecast [data-stage] {
     display: none;

@@ -336,33 +336,34 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
               <small>월 매출 × 수주 확률</small>
             </div>
             <div className="crm-report-body">
-              {report.forecast.months.map((item, _, all) => (
-                <div key={item.month} className="crm-report-forecast">
-                  <span>{monthLabel(item.month)}</span>
-                  <div className="crm-report-bar crm-report-bar--double" aria-hidden>
-                    <i
-                      data-kind="count"
-                      style={{
-                        width: percent(item.count, Math.max(1, ...all.map((x) => x.count))),
-                      }}
-                    />
-                    <i
-                      data-kind="weighted"
-                      style={{
-                        width: percent(item.weighted, Math.max(1, ...all.map((x) => x.count))),
-                      }}
-                    />
-                  </div>
-                  <span className="crm-report-forecast-value">
-                    <strong>{weight(item.weighted)}</strong>
-                    <small>
+              {/* 세 달이 같은 열(월 · 막대 · 가중 건수 · 개시 예정·금액)을 나눠 써서 막대 길이와 숫자 위치가 맞음. */}
+              <div className="crm-report-forecast-months">
+                {report.forecast.months.map((item, _, all) => (
+                  <div key={item.month} className="crm-report-forecast">
+                    <span>{monthLabel(item.month)}</span>
+                    <div className="crm-report-bar crm-report-bar--double" aria-hidden>
+                      <i
+                        data-kind="count"
+                        style={{
+                          width: percent(item.count, Math.max(1, ...all.map((x) => x.count))),
+                        }}
+                      />
+                      <i
+                        data-kind="weighted"
+                        style={{
+                          width: percent(item.weighted, Math.max(1, ...all.map((x) => x.count))),
+                        }}
+                      />
+                    </div>
+                    <strong className="crm-report-forecast-weight">{weight(item.weighted)}</strong>
+                    <small className="crm-report-forecast-detail">
                       {[`개시 예정 ${item.count}건`, moneyText(item.revenue)]
                         .filter(Boolean)
                         .join(' · ')}
                     </small>
-                  </span>
-                </div>
-              ))}
+                  </div>
+                ))}
+              </div>
               <div className="crm-report-legend">
                 <span data-kind="weighted">가중 건수</span>
                 <span data-kind="count">개시 예정 건수</span>

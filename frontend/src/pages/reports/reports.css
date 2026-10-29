@@ -215,11 +215,15 @@
 }
 
 /* 예측 월 막대: 연한 막대(개시 예정 줄 수) 위에 진한 막대(가중 건수)를 겹침. */
-.crm-report-forecast {
+.crm-report-forecast-months {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  gap: var(--lb-space-3);
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  gap: var(--lb-space-4) var(--lb-space-3);
   align-items: center;
+}
+/* 줄은 칸만 내놓고(contents) 열은 바깥 묶음이 정함. */
+.crm-report-forecast {
+  display: contents;
 }
 .crm-report-forecast > span:first-child {
   color: var(--lb-color-text-secondary);
@@ -235,17 +239,11 @@
 .crm-report-bar--double > i[data-kind='count'] {
   background: var(--lb-color-primary-soft);
 }
-.crm-report-forecast-value {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: var(--lb-space-1) var(--lb-space-2);
-  max-width: 260px;
-  min-width: 0;
+.crm-report-forecast-weight {
+  text-align: right;
+  white-space: nowrap;
 }
-.crm-report-forecast-value > small {
-  max-width: 100%;
+.crm-report-forecast-detail {
   overflow: hidden;
   color: var(--lb-color-text-muted);
   font-size: var(--lb-font-size-caption);
@@ -337,8 +335,14 @@
   .crm-report-table--forecast th:nth-child(5) {
     width: 24%;
   }
-  .crm-report-forecast-value {
-    max-width: 160px;
+  /* 좁으면 개시 예정·금액을 막대 아래 줄로 내림. */
+  .crm-report-forecast-months {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    row-gap: var(--lb-space-1);
+  }
+  .crm-report-forecast-detail {
+    grid-column: 2 / -1;
+    margin-bottom: var(--lb-space-2);
   }
 }
 /* 좁은 화면은 한 열로 쌓고, 휴대폰에서는 보조 열을 숨김. */
@@ -371,7 +375,7 @@
   .crm-report-stage {
     grid-template-columns: 112px minmax(0, 1fr) 28px;
   }
-  .crm-report-forecast {
-    gap: var(--lb-space-2);
+  .crm-report-forecast-months {
+    column-gap: var(--lb-space-2);
   }
 }

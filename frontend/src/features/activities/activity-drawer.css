@@ -1,0 +1,40 @@
+/* 활동 옆 창(ActivityDrawer)임. 맨 위 다음 연락 줄(이름 · 날짜·할 일·담당자 · 완료 버튼), 아래 활동 칸. */
+.crm-activity-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-4);
+}
+.crm-activity-drawer-next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--lb-space-3);
+  align-items: center;
+  padding: var(--lb-space-3) var(--lb-space-4);
+  border: 1px solid var(--lb-color-border-subtle);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg-subtle);
+}
+.crm-activity-drawer-next > span {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  white-space: nowrap;
+}
+.crm-activity-drawer-next > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--lb-color-text-strong);
+  font-weight: var(--lb-font-weight-medium);
+}
+.crm-activity-drawer-next[data-late] > p {
+  color: var(--lb-color-danger);
+}
+.crm-activity-drawer-next[data-done] > p {
+  color: var(--lb-color-text-muted);
+  text-decoration: line-through;
+}
+/* 옆 창 안에서는 활동 칸의 바깥 테두리를 빼고 창 여백을 그대로 씀. */
+.crm-drawer-body > .crm-case-form,
+.crm-activity-drawer > .crm-case-form {
+  padding: 0;
+  border: 0;
+}

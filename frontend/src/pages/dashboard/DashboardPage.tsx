@@ -35,6 +35,7 @@ import {
 } from '../../entities/crm/quotes';
 import { api, errorMessage } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
+import { ActivityDrawer } from '../../features/activities/ActivityDrawer';
 import { OwnerInitial, TypePill } from '../../features/activities/ActivityMarks';
 import { Toggle } from '../../shared/toggle/Toggle';
 import '../../shared/board/board.css';
@@ -87,6 +88,8 @@ export function DashboardPage({
   const [owner, setOwner] = useState('');
   const [notice, setNotice] = useState('');
   const [popup, setPopup] = useState(false);
+  // 후속 연락 줄을 누르면 메뉴를 옮기지 않고 옆 창(휴대폰은 아래 창)으로 활동을 엶.
+  const [opened, setOpened] = useState<string>();
   const done = useSave((item: CaseView) =>
     api('PUT', `/cases/${encodeURIComponent(item.id)}/next-action`, {
       done: true,
@@ -289,7 +292,7 @@ export function DashboardPage({
                         settings={settings.data}
                         busy={done.isPending}
                         onDone={() => complete(item)}
-                        onOpen={() => onOpenCase(item.companyId, item.id)}
+                        onOpen={() => setOpened(item.id)}
                       />
                     ))}
                   </section>
@@ -358,6 +361,14 @@ export function DashboardPage({
             setPopup(false);
             onOpenActivities('schedule');
           }}
+        />
+      )}
+      {opened && (
+        <ActivityDrawer
+          caseId={opened}
+          onClose={() => setOpened(undefined)}
+          onOpenPipeline={onOpenCase}
+          onNotice={setNotice}
         />
       )}
       {notice && <Toast message={notice} onClose={() => setNotice('')} />}

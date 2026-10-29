@@ -11,6 +11,7 @@ import {
   type CaseView,
 } from '../../entities/crm/model';
 import { useCases, useCompanies, useSettings } from '../../entities/crm/queries';
+import { ActivityDrawer } from '../../features/activities/ActivityDrawer';
 import { CaseDialog } from '../../features/activities/CaseDialog';
 import { errorMessage, getCurrentUserId } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
@@ -37,7 +38,7 @@ export function ActivitiesMobile({
   onNotice: (message: string) => void;
 }) {
   return tab === 'schedule' ? (
-    <ScheduleMobile onOpenCase={onOpenCase} />
+    <ScheduleMobile onOpenCase={onOpenCase} onNotice={onNotice} />
   ) : (
     <LogMobile onNotice={onNotice} />
   );
@@ -182,7 +183,15 @@ function LogMobile({ onNotice }: { onNotice: (message: string) => void }) {
  * 카드는 왼쪽 띠가 유형 색(지난 기한은 빨강, 지난 업무는 회색)이며 업체명·유형 알약·담당자 첫 글자·다음 할 일을 둠.
  * 위 줄의 주 이동·이번 주·칩은 모두 28px(size="sm")로 높이를 맞춤.
  */
-function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
+function ScheduleMobile({
+  onOpenCase,
+  onNotice,
+}: {
+  onOpenCase: OpenCase;
+  onNotice: (message: string) => void;
+}) {
+  // 카드를 누르면 메뉴를 옮기지 않고 아래 창으로 활동을 엶.
+  const [opened, setOpened] = useState<string>();
   const settings = useSettings();
   const now = today();
   const me = getCurrentUserId();
@@ -223,11 +232,7 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
       className="crm-m-card crm-m-sched-card"
       data-tone={late ? 'danger' : (activityTypeTone(row.type) ?? 'neutral')}
     >
-      <button
-        type="button"
-        className="crm-m-card-head"
-        onClick={() => onOpenCase(row.companyId, row.id)}
-      >
+      <button type="button" className="crm-m-card-head" onClick={() => setOpened(row.id)}>
         <span className="crm-m-card-title">
           <strong>{row.companyName}</strong>
           {row.type && <TypePill type={row.type} />}
@@ -248,11 +253,7 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
       key={`${entry.kind}:${entry.item.id}`}
       className="crm-m-card crm-m-sched-card crm-m-card--past"
     >
-      <button
-        type="button"
-        className="crm-m-card-head"
-        onClick={() => onOpenCase(entry.item.companyId, entry.item.id)}
-      >
+      <button type="button" className="crm-m-card-head" onClick={() => setOpened(entry.item.id)}>
         <span className="crm-m-card-title">
           <strong>{entry.item.companyName}</strong>
           {entry.kind === 'done' ? (
@@ -363,6 +364,14 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
           )}
         </div>
       </div>
+      {opened && (
+        <ActivityDrawer
+          caseId={opened}
+          onClose={() => setOpened(undefined)}
+          onOpenPipeline={onOpenCase}
+          onNotice={onNotice}
+        />
+      )}
     </div>
   );
 }

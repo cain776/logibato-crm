@@ -1,0 +1,82 @@
+/*
+ * 오른쪽 옆 창(Drawer)임. 화면 높이 전체를 쓰고 오른쪽에서 왼쪽으로 밀려 나옴. 뒤 배경은 서서히 어두워짐.
+ * 바텀시트(shared/sheet)와 같은 머리·여백 규칙을 씀.
+ */
+.crm-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(480px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-overlay);
+  color: var(--lb-color-text);
+}
+.crm-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  animation: crm-drawer-enter 220ms ease-out;
+}
+.crm-drawer::backdrop {
+  background: var(--lb-color-overlay);
+}
+.crm-drawer[open]::backdrop {
+  animation: crm-drawer-backdrop-enter 220ms ease-out;
+}
+@keyframes crm-drawer-enter {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes crm-drawer-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-drawer[open],
+  .crm-drawer[open]::backdrop {
+    animation: none;
+  }
+}
+.crm-drawer-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lb-space-2);
+  min-height: var(--lb-section-bar-height);
+  padding: var(--lb-space-1) var(--lb-space-2) var(--lb-space-1) var(--lb-space-5);
+  border-bottom: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg-card-header);
+}
+.crm-drawer-header h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-drawer-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lb-space-1);
+}
+.crm-drawer-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--lb-space-4);
+  min-height: 0;
+  padding: var(--lb-space-4) var(--lb-space-5);
+  overflow: auto;
+}

@@ -10,6 +10,7 @@ import {
   type CaseView,
 } from '../../entities/crm/model';
 import { useCases, useSave, useSettings } from '../../entities/crm/queries';
+import { ActivityDrawer } from '../../features/activities/ActivityDrawer';
 import { OwnerInitial, TypePill } from '../../features/activities/ActivityMarks';
 import { api, errorMessage } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
@@ -92,6 +93,8 @@ export function ActivitySchedule({
   const [owner, setOwner] = useState('');
   const [dropDate, setDropDate] = useState<string>();
   const [showPast, setShowPast] = useState(false);
+  // 카드를 누르면 메뉴를 옮기지 않고 오른쪽 창으로 활동을 엶.
+  const [opened, setOpened] = useState<string>();
   const { cases, dated, undatedCount, past } = useFollowUps(owner);
   const moveContact = useMoveContact(onNotice);
   const overdue = dated.filter((item) => item.nextContactAt! < now);
@@ -134,7 +137,7 @@ export function ActivitySchedule({
       className="crm-schedule-card"
       title={`${item.companyName ?? ''} · ${item.nextAction ?? ''}`}
       onDragStart={(event) => event.dataTransfer.setData('text/plain', item.id)}
-      onClick={() => onOpenCase(item.companyId, item.id)}
+      onClick={() => setOpened(item.id)}
     >
       <span className="crm-schedule-card-head">
         {item.type && <TypePill type={item.type} />}
@@ -151,7 +154,7 @@ export function ActivitySchedule({
       type="button"
       className="crm-schedule-card is-past"
       title={`${entry.item.companyName ?? ''} · ${entry.kind === 'done' ? entry.item.nextAction : entry.item.title}`}
-      onClick={() => onOpenCase(entry.item.companyId, entry.item.id)}
+      onClick={() => setOpened(entry.item.id)}
     >
       <span className="crm-schedule-card-head">
         {entry.kind === 'done' ? (
@@ -177,7 +180,7 @@ export function ActivitySchedule({
       type="button"
       className="crm-schedule-pill is-past"
       title={`${entry.item.companyName ?? ''} · ${entry.kind === 'done' ? entry.item.nextAction : entry.item.title}`}
-      onClick={() => onOpenCase(entry.item.companyId, entry.item.id)}
+      onClick={() => setOpened(entry.item.id)}
     >
       <b>
         {entry.kind === 'done' ? (
@@ -199,7 +202,7 @@ export function ActivitySchedule({
       data-tone={activityTypeTone(item.type) ?? 'neutral'}
       title={`${item.companyName ?? ''} · ${item.nextAction ?? ''}`}
       onDragStart={(event) => event.dataTransfer.setData('text/plain', item.id)}
-      onClick={() => onOpenCase(item.companyId, item.id)}
+      onClick={() => setOpened(item.id)}
     >
       <b>{Array.from(ownerName(settings.data, item.ownerId) || '-')[0]}</b>
       <span>{item.companyName}</span>
@@ -249,7 +252,7 @@ export function ActivitySchedule({
               key={item.id}
               type="button"
               className="crm-schedule-overdue-chip"
-              onClick={() => onOpenCase(item.companyId, item.id)}
+              onClick={() => setOpened(item.id)}
             >
               <span>{mmdd(item.nextContactAt!)}</span>
               {`${item.companyName} · ${item.nextAction}`}
@@ -304,6 +307,14 @@ export function ActivitySchedule({
             );
           })}
         </div>
+      )}
+      {opened && (
+        <ActivityDrawer
+          caseId={opened}
+          onClose={() => setOpened(undefined)}
+          onOpenPipeline={onOpenCase}
+          onNotice={onNotice}
+        />
       )}
     </Card>
   );

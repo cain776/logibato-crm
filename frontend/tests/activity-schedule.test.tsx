@@ -76,6 +76,7 @@ function show() {
   });
   client.setQueryData(['crm', 'cases'], { items: cases });
   client.setQueryData(['crm', 'settings'], settings);
+  client.setQueryData(['crm', 'companies'], { items: [] });
   const onOpen = vi.fn();
   const onNotice = vi.fn();
   render(
@@ -147,8 +148,20 @@ test('지난 업무 보기를 켜면 활동(시작일)과 완료한 할 일(다�
   expect(within(done).getByText('완료')).toBeInTheDocument();
 });
 
-test('카드를 누르면 파이프라인의 그 활동을 엶', () => {
+test('카드를 누르면 메뉴를 옮기지 않고 옆 창에 그 활동을 열고, 파이프라인에서 보기로만 이동함', () => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute('open');
+  };
   const { onOpen } = show();
   fireEvent.click(screen.getByTitle('가상사 · 회신 전화'));
+  expect(onOpen).not.toHaveBeenCalled();
+  const drawer = screen.getByRole('dialog', { name: '가상사' });
+  expect(within(drawer).getByText(/2026-10-28 · 회신 전화 · 담당자/)).toBeInTheDocument();
+  expect(within(drawer).getByRole('textbox', { name: '제목' })).toHaveValue('견적 회신');
+  expect(within(drawer).getByRole('textbox', { name: '제목' })).toBeDisabled();
+  fireEvent.click(within(drawer).getByRole('button', { name: '파이프라인에서 보기' }));
   expect(onOpen).toHaveBeenCalledWith('CO-1', 'CS-1');
 });

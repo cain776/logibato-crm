@@ -3,8 +3,8 @@ import path from 'node:path';
 import { weekMonday, type Case, type Company } from './domain.ts';
 import { cases, companies, selectionDefaults, settings, weeklyReports } from './db.ts';
 import { progressText, runMigrations, type LegacyCase } from './migrate.ts';
-import { parseReport } from './report.ts';
-import { recordActivities } from './routes-core.ts';
+import { recordActivities } from './routes-weekly.ts';
+import { parseReport } from './weekly-report.ts';
 import { dataRoot } from './store.ts';
 
 /**

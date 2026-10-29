@@ -116,7 +116,7 @@ before(async () => {
   const { Router, sendJson } = await import('../src/http.ts');
   const { authorizeRequest } = await import('../src/auth-session.ts');
   const { registerAuthRoutes } = await import('../src/routes-auth.ts');
-  const { registerExtraRoutes } = await import('../src/routes-extra.ts');
+  const { registerAdminRoutes } = await import('../src/routes-admin.ts');
   await settings.replace({
     users: [
       { id: 'US-01', name: '첫 관리자', active: true },
@@ -147,7 +147,7 @@ before(async () => {
   targetId = target.id;
   const router = new Router(authorizeRequest);
   registerAuthRoutes(router);
-  registerExtraRoutes(router);
+  registerAdminRoutes(router);
   server = createServer((request, response) => {
     if (request.headers['x-test-delayed-body'] === 'yes') {
       const iterator = request[Symbol.asyncIterator].bind(request);

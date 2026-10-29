@@ -7,8 +7,12 @@ import { Router, sendJson } from './http.ts';
 import { runMigrations } from './migrate.ts';
 import { registerNewsArticleRoutes } from './news-article.ts';
 import { registerNewsRoutes } from './news.ts';
-import { registerCoreRoutes } from './routes-core.ts';
-import { registerExtraRoutes } from './routes-extra.ts';
+import { registerActivityRoutes } from './routes-activities.ts';
+import { registerAdminRoutes } from './routes-admin.ts';
+import { registerCompanyRoutes } from './routes-companies.ts';
+import { registerPipelineRoutes } from './routes-pipelines.ts';
+import { registerTargetRoutes } from './routes-targets.ts';
+import { registerWeeklyRoutes } from './routes-weekly.ts';
 import { registerQuoteRoutes } from './routes-quotes.ts';
 import { registerAuthRoutes } from './routes-auth.ts';
 import { dataRoot } from './store.ts';
@@ -30,11 +34,16 @@ const mimeTypes: Record<string, string> = {
 
 const router = new Router(authorizeRequest);
 registerAuthRoutes(router);
-registerCoreRoutes(router);
-registerExtraRoutes(router);
+// 메뉴(도메인)별 경로임. 업체 정보 · 파이프라인 · 활동·일정 · 업체 점검 · 견적·계약 · 실적·예측 · 업체 뉴스 · 설정 순서임.
+registerCompanyRoutes(router);
+registerPipelineRoutes(router);
+registerActivityRoutes(router);
+registerWeeklyRoutes(router);
 registerQuoteRoutes(router);
+registerTargetRoutes(router);
 registerNewsRoutes(router);
 registerNewsArticleRoutes(router);
+registerAdminRoutes(router);
 
 /** 빌드한 프런트가 있으면 같은 포트에서 제공함. 개발 중에는 Vite(5177)가 /api를 이 서버로 넘김. */
 async function serveFrontend(url: string, response: import('node:http').ServerResponse) {

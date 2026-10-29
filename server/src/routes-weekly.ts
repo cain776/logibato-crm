@@ -1,19 +1,16 @@
-import { companyStatuses, shiftWeek, weekMonday } from './domain.ts';
 import {
-  activities,
-  cases,
-  companies,
-  quotes,
-  readSettings,
-  selectionDefaults,
-  settings,
-  targets,
-  weeklyReports,
-} from './db.ts';
-import { badRequest, text, type Request, type Router } from './http.ts';
-import { generateReport, normalizeName, parseReport, type Section } from './report.ts';
-import { activityInput, recordActivities, type ActivityInput } from './routes-core.ts';
-import { HttpError, listBackups } from './store.ts';
+  companyStatuses,
+  isoWeek,
+  normalizeName,
+  shiftWeek,
+  weekMonday,
+  type Activity,
+} from './domain.ts';
+import { activities, cases, companies, selectionDefaults, weeklyReports } from './db.ts';
+import { badRequest, date, text, type Request, type Router } from './http.ts';
+import { generateReport, parseReport, type Section } from './weekly-report.ts';
+
+// 업체 점검(주간 보고) 경로임. 주간 보고 원문 미리보기·가져오기, 보고 줄(activities) 저장, 주간 보고 생성·확정을 맡음.
 
 type Body = Record<string, unknown>;
 
@@ -23,7 +20,59 @@ function validWeek(value: unknown, field = '주차'): string {
   return week;
 }
 
-// ── 주간 보고 ─────────────────────────────────────────────
+// ── 보고 줄 저장 ──────────────────────────────────────────
+
+/** 주간 보고 가져오기의 한 줄임. 활동에 연결되며 주간 보고 생성에 쓰임. */
+export type ActivityInput = {
+  companyId: string;
+  caseId?: string;
+  occurredAt: string;
+  type: string;
+  summary: string;
+  section?: Activity['section'];
+  sourceReportId?: string;
+};
+
+export function activityInput(body: Body): ActivityInput {
+  return {
+    companyId: text(body.companyId, '업체', true, 50)!,
+    caseId: text(body.caseId, '활동', false, 50),
+    occurredAt: date(body.occurredAt, '일자', true)!,
+    type: text(body.type, '유형', true, 50)!,
+    summary: text(body.summary, '내용', true, 2000)!,
+  };
+}
+
+/** 주간 보고 줄을 저장함. 연결 활동이 같은 업체의 활동인지 먼저 확인함. */
+export async function recordActivities(inputs: ActivityInput[], user: string): Promise<Activity[]> {
+  const allCases = await cases.all();
+  for (const input of inputs) {
+    if (!input.caseId) continue;
+    const target = allCases.find((item) => item.id === input.caseId);
+    if (!target || target.companyId !== input.companyId)
+      throw badRequest('선택한 활동이 업체에 속하지 않습니다.');
+  }
+  return activities.transact((draft) =>
+    inputs.map((input) =>
+      draft.insert(
+        {
+          companyId: input.companyId,
+          caseId: input.caseId,
+          occurredAt: input.occurredAt,
+          week: isoWeek(input.occurredAt),
+          type: input.type,
+          summary: input.summary,
+          authorId: user,
+          section: input.section,
+          sourceReportId: input.sourceReportId,
+        },
+        user,
+      ),
+    ),
+  );
+}
+
+// ── 가져오기 ──────────────────────────────────────────────
 
 type ImportRow = {
   include?: boolean;
@@ -110,7 +159,7 @@ async function importReport(body: Body, user: string) {
     return byName.size;
   });
 
-  // 모든 줄을 안건에 연결된 보고 줄로 남김. 안건을 고르지 않은 업체는 업체명으로 새 안건을 한 번 만듦.
+  // 모든 줄을 활동에 연결된 보고 줄로 남김. 활동을 고르지 않은 업체는 업체명으로 새 활동을 한 번 만듦.
   // 'Case closed' 같은 마감 표현은 미리보기에 안내만 하고, 마감은 파이프라인의 업체 마감에서 함.
   const names = new Map((await companies.all()).map((item) => [item.id, item.name]));
   await cases.transact((draft) => {
@@ -159,7 +208,7 @@ async function importReport(body: Body, user: string) {
 
 // ── 경로 ─────────────────────────────────────────────────
 
-export function registerExtraRoutes(router: Router) {
+export function registerWeeklyRoutes(router: Router) {
   router
     .post('/api/weekly/parse', async (request: Request) => {
       const body = await request.json<Body>();
@@ -186,7 +235,7 @@ export function registerExtraRoutes(router: Router) {
         .map(({ rawText: _raw, ...item }) => ({ ...item, activityCount: item.activityIds.length }))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     }))
-    // 주간 보고는 관리자가 주간 점검 대상으로 체크한 안건에 연결된 보고 줄만 모음.
+    // 주간 보고는 관리자가 주간 점검 대상으로 체크한 활동에 연결된 보고 줄만 모음.
     .get('/api/weekly/reports/:week', async ({ params, query }) => {
       const week = validWeek(params.week);
       const [allCompanies, allCases, allActivities] = await Promise.all([
@@ -207,66 +256,5 @@ export function registerExtraRoutes(router: Router) {
           text(body.updatedAt, '수정 기준', true),
         ),
       );
-    })
-    // 분기 수주 건수 목표(기획 13.2). 처음 저장은 만들고, 이후 수정은 수정 기준이 같아야 함.
-    .get('/api/targets', async () => ({ items: await targets.all() }))
-    .put('/api/targets/:quarter', async (request: Request) => {
-      const quarter = request.params.quarter;
-      if (!/^\d{4}-Q[1-4]$/.test(quarter))
-        throw badRequest('분기 형식이 올바르지 않습니다. 예: 2026-Q4');
-      const body = await request.json<Body>();
-      const wonCount = body.wonCount;
-      if (
-        typeof wonCount !== 'number' ||
-        !Number.isInteger(wonCount) ||
-        wonCount < 0 ||
-        wonCount > 9999
-      )
-        throw badRequest('수주 건수 목표는 0 이상 9999 이하의 정수로 입력해주세요.');
-      const expectedUpdatedAt = text(body.updatedAt, '수정 기준', false);
-      return targets.transact((draft) => {
-        const current = draft.items.find((item) => item.quarter === quarter);
-        if (current) return draft.update(current.id, { wonCount }, expectedUpdatedAt ?? '-');
-        if (expectedUpdatedAt)
-          throw new HttpError(
-            409,
-            'CONFLICT',
-            '다른 사용자가 먼저 변경했습니다. 최신 내용을 다시 확인해주세요.',
-          );
-        return draft.insert({ quarter, wonCount }, request.user);
-      });
-    })
-    .get('/api/settings', readSettings)
-    .get('/api/backups', async () => ({ items: await listBackups() }))
-    .get('/api/export', async (_request, response) => {
-      const [a, b, c, e, f, g, h] = await Promise.all([
-        companies.all(),
-        cases.all(),
-        activities.all(),
-        weeklyReports.all(),
-        settings.read(),
-        quotes.all(),
-        targets.all(),
-      ]);
-      const body = JSON.stringify(
-        {
-          exportedAt: new Date().toISOString(),
-          companies: a,
-          cases: b,
-          activities: c,
-          quotes: g,
-          targets: h,
-          weeklyReports: e,
-          settings: f,
-        },
-        null,
-        2,
-      );
-      response.writeHead(200, {
-        'content-type': 'application/json; charset=utf-8',
-        'content-disposition': `attachment; filename="logibato-crm-${new Date().toISOString().slice(0, 10)}.json"`,
-      });
-      response.end(body);
-    })
-    .get('/api/health', () => ({ ok: true }));
+    });
 }

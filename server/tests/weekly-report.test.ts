@@ -3,14 +3,32 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { isoWeek, shiftWeek, weekMonday, type Case, type Company } from '../src/domain.ts';
-import { generateReport, matchCompany, parseReport, suggestType } from '../src/report.ts';
+import { generateReport, matchCompany, parseReport, suggestType } from '../src/weekly-report.ts';
 
-const base = { createdAt: '2026-10-26T00:00:00Z', updatedAt: '2026-10-26T00:00:00Z', createdBy: 'US-01' };
+const base = {
+  createdAt: '2026-10-26T00:00:00Z',
+  updatedAt: '2026-10-26T00:00:00Z',
+  createdBy: 'US-01',
+};
 const company = (id: string, name: string, aliases: string[] = []): Company => ({
-  ...base, id, name, aliases, category: '화주', services: [], status: 'active', ownerId: 'US-01', competitors: [], contacts: [],
+  ...base,
+  id,
+  name,
+  aliases,
+  category: '화주',
+  services: [],
+  status: 'active',
+  ownerId: 'US-01',
+  competitors: [],
+  contacts: [],
 });
 const openCase = (id: string, companyId: string, title: string): Case => ({
-  ...base, id, companyId, title, status: 'open', ownerId: 'US-01',
+  ...base,
+  id,
+  companyId,
+  title,
+  status: 'open',
+  ownerId: 'US-01',
 });
 const types = ['미팅', '통화', '메일', '견적', '제안', '계약', '입고', 'CS', '내부 검토', '메모'];
 
@@ -23,7 +41,10 @@ test('ISO 주차와 월요일을 계산함', () => {
 });
 
 test('괄호·별칭으로 업체를 찾음', () => {
-  const companies = [company('CO-1', '네이버/카카오 신규 채널', ['네이버/카카오']), company('CO-2', 'SNE Biz')];
+  const companies = [
+    company('CO-1', '네이버/카카오 신규 채널', ['네이버/카카오']),
+    company('CO-2', 'SNE Biz'),
+  ];
   assert.equal(matchCompany('기타(네이버/카카오)', companies)?.company.id, 'CO-1');
   assert.equal(matchCompany('sne biz', companies)?.matchedBy, 'name');
   assert.equal(matchCompany('없는 업체', companies), undefined);
@@ -37,7 +58,10 @@ test('유형 제안은 앞선 규칙을 우선함', () => {
 });
 
 test('제공된 2주 보고를 지난주·이번 주로 나누고 업체·안건·종료를 제안함', async () => {
-  const raw = await readFile(path.join(import.meta.dirname, '..', 'seed', 'weekly-2026-W44.txt'), 'utf8');
+  const raw = await readFile(
+    path.join(import.meta.dirname, '..', 'seed', 'weekly-2026-W44.txt'),
+    'utf8',
+  );
   const companies = [
     company('CO-1', '이공이공'),
     company('CO-2', '닷대시닷'),
@@ -50,7 +74,13 @@ test('제공된 2주 보고를 지난주·이번 주로 나누고 업체·안건
     openCase('CS-3', 'CO-3', '중-한 운송 입찰'),
     openCase('CS-4', 'CO-4', '중국발 물량'),
   ];
-  const result = parseReport(raw, { companies, cases, activities: [], activityTypes: types, reference: '2026-10-26' });
+  const result = parseReport(raw, {
+    companies,
+    cases,
+    activities: [],
+    activityTypes: types,
+    reference: '2026-10-26',
+  });
   assert.equal(result.department, 'Sales');
   assert.equal(result.lastWeek, '2026-W43');
   assert.equal(result.thisWeek, '2026-W44');
@@ -61,7 +91,10 @@ test('제공된 2주 보고를 지난주·이번 주로 나누고 업체·안건
   assert.equal(dot[1].caseId, 'CS-1');
   assert.equal(dot[0].caseOptions.length, 2);
   const daiso = result.rows.filter((row) => row.companyId === 'CO-3');
-  assert.deepEqual(daiso.map((row) => row.closingHint), [undefined, true]);
+  assert.deepEqual(
+    daiso.map((row) => row.closingHint),
+    [undefined, true],
+  );
   // '할증료 면제 종료'는 안건 종료가 아님.
   assert.equal(result.rows.find((row) => row.companyId === 'CO-4')?.closingHint, undefined);
   // 이공이공·닷대시닷·다이소 각 2줄, SNE Biz 1줄만 등록 업체임.
@@ -71,15 +104,30 @@ test('제공된 2주 보고를 지난주·이번 주로 나누고 업체·안건
 test('같은 주차·업체·내용은 중복으로 표시함', () => {
   const companies = [company('CO-1', '이공이공')];
   const activity = {
-    ...base, id: 'AC-1', companyId: 'CO-1', occurredAt: '2026-10-26', week: '2026-W44', type: '메모', summary: '입고 가능일 안내함.', authorId: 'US-01',
+    ...base,
+    id: 'AC-1',
+    companyId: 'CO-1',
+    occurredAt: '2026-10-26',
+    week: '2026-W44',
+    type: '메모',
+    summary: '입고 가능일 안내함.',
+    authorId: 'US-01',
   };
   const result = parseReport('이공이공: 입고 가능일 안내함.', {
-    week: '2026-W44', companies, cases: [], activities: [activity], activityTypes: types,
+    week: '2026-W44',
+    companies,
+    cases: [],
+    activities: [activity],
+    activityTypes: types,
   });
   assert.equal(result.rows[0].section, 'lastWeek');
   assert.equal(result.rows[0].duplicate, false);
   const current = parseReport('---\n이공이공: 입고 가능일 안내함.', {
-    week: '2026-W44', companies, cases: [], activities: [activity], activityTypes: types,
+    week: '2026-W44',
+    companies,
+    cases: [],
+    activities: [activity],
+    activityTypes: types,
   });
   assert.equal(current.rows[0].section, 'thisWeek');
   assert.equal(current.rows[0].duplicate, true);
@@ -88,7 +136,14 @@ test('같은 주차·업체·내용은 중복으로 표시함', () => {
 test('생성한 보고는 원문 형식과 업체 순서를 따름', () => {
   const companies = [company('CO-1', '이공이공'), company('CO-2', 'JDTC')];
   const make = (id: string, companyId: string, week: string, summary: string) => ({
-    ...base, id, companyId, occurredAt: weekMonday(week)!, week, type: '메모', summary, authorId: 'US-01',
+    ...base,
+    id,
+    companyId,
+    occurredAt: weekMonday(week)!,
+    week,
+    type: '메모',
+    summary,
+    authorId: 'US-01',
   });
   const report = generateReport('2026-W44', companies, [
     make('AC-1', 'CO-1', '2026-W43', '계약 예정'),

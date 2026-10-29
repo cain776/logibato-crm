@@ -2,6 +2,7 @@ import {
   addDays,
   isoWeek,
   isOpenCase,
+  normalizeName,
   shiftWeek,
   today,
   weekMonday,
@@ -43,14 +44,14 @@ export type ParseResult = {
 const ROW = /^(.+?)\s*[:：]\s*(.+)$/;
 const HEADER = /^(last|this)\s*week\s*\((\d{4})\s*[-~]\s*(\d{4})\)/i;
 
-export const normalizeName = (value: string) =>
-  value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-
 /** `기타(네이버/카카오)`는 전체·괄호 안·괄호 앞을 모두 후보로 봄. */
 function nameCandidates(name: string): string[] {
   const inner = /\(([^)]+)\)/.exec(name)?.[1];
   const outer = name.replace(/\([^)]*\)/g, '');
-  return [name, inner, outer].filter(Boolean).map((value) => normalizeName(value!)).filter(Boolean);
+  return [name, inner, outer]
+    .filter(Boolean)
+    .map((value) => normalizeName(value!))
+    .filter(Boolean);
 }
 
 export function matchCompany(name: string, companies: Company[]) {
@@ -81,7 +82,9 @@ const typeRules: [RegExp, string][] = [
 const closedRule = /case\s*closed|(케이스|안건|건)\s*종료/i;
 
 export function suggestType(summary: string, activeTypes: string[]): string {
-  const found = typeRules.find(([pattern, type]) => pattern.test(summary) && activeTypes.includes(type));
+  const found = typeRules.find(
+    ([pattern, type]) => pattern.test(summary) && activeTypes.includes(type),
+  );
   return found?.[1] ?? (activeTypes.includes('메모') ? '메모' : (activeTypes[0] ?? '메모'));
 }
 
@@ -98,9 +101,13 @@ function caseScore(item: Case, summary: string): number {
 /** `1019`를 기준일과 가장 가까운 연도의 날짜로 바꿈. */
 function monthDay(value: string, reference: string): string {
   const year = Number(reference.slice(0, 4));
-  const options = [year - 1, year, year + 1].map((y) => `${y}-${value.slice(0, 2)}-${value.slice(2)}`);
+  const options = [year - 1, year, year + 1].map(
+    (y) => `${y}-${value.slice(0, 2)}-${value.slice(2)}`,
+  );
   const distance = (date: string) =>
-    Math.abs(new Date(`${date}T00:00:00Z`).getTime() - new Date(`${reference}T00:00:00Z`).getTime());
+    Math.abs(
+      new Date(`${date}T00:00:00Z`).getTime() - new Date(`${reference}T00:00:00Z`).getTime(),
+    );
   return options.sort((a, b) => distance(a) - distance(b))[0];
 }
 
@@ -188,12 +195,14 @@ export function parseReport(
       caseOptions: openCases.map((entry) => ({ id: entry.id, title: entry.title })),
       type: suggestType(item.summary, context.activityTypes),
       closingHint: closedRule.test(item.summary) || undefined,
-      duplicate: !!match && context.activities.some(
-        (entry) =>
-          entry.companyId === match.company.id &&
-          entry.week === week &&
-          entry.summary.trim() === item.summary,
-      ),
+      duplicate:
+        !!match &&
+        context.activities.some(
+          (entry) =>
+            entry.companyId === match.company.id &&
+            entry.week === week &&
+            entry.summary.trim() === item.summary,
+        ),
     };
   });
   return { department: department || 'Sales', lastWeek, thisWeek, rows, skipped };

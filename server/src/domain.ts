@@ -244,6 +244,9 @@ export type SettingsView = Settings & { options: Record<SelectionGroup, string[]
 
 export const isOpenCase = (item: Case) => item.status === 'open';
 
+/** 업체명·브랜드 비교 키임. 대소문자·공백·문장부호를 무시함(업체 중복 확인·주간 보고 업체 찾기). */
+export const normalizeName = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
 export function today(now = new Date()): string {
   return new Date(now.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
 }

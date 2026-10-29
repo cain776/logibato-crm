@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { weekMonday, type Case, type Company } from './domain.ts';
+import { weekMonday } from './dates.ts';
+import { type Case, type Company } from './domain.ts';
 import { cases, companies, selectionDefaults, settings, weeklyReports } from './db.ts';
 import { progressText, runMigrations, type LegacyCase } from './migrate.ts';
 import { recordActivities } from './routes-weekly.ts';

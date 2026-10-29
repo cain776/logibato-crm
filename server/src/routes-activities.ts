@@ -1,4 +1,5 @@
-import { caseStatuses, today, type Case } from './domain.ts';
+import { today } from './dates.ts';
+import { caseStatuses, type Case } from './domain.ts';
 import { activities, cases, companies } from './db.ts';
 import { badRequest, date, oneOf, text, type Request, type Router } from './http.ts';
 import { HttpError } from './store.ts';

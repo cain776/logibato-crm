@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
-import { isoWeek, shiftWeek, weekMonday, type Case, type Company } from '../src/domain.ts';
+import { isoWeek, shiftWeek, weekMonday } from '../src/dates.ts';
+import { type Case, type Company } from '../src/domain.ts';
 import { generateReport, matchCompany, parseReport, suggestType } from '../src/weekly-report.ts';
 
 const base = {

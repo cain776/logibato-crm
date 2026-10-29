@@ -1,15 +1,5 @@
-import {
-  addDays,
-  isoWeek,
-  isOpenCase,
-  normalizeName,
-  shiftWeek,
-  today,
-  weekMonday,
-  type Activity,
-  type Case,
-  type Company,
-} from './domain.ts';
+import { addDays, isoWeek, shiftWeek, today, weekMonday } from './dates.ts';
+import { isOpenCase, normalizeName, type Activity, type Case, type Company } from './domain.ts';
 
 /**
  * 주간 보고 원문(`업체명: 내용` 줄) ↔ 점검 기록 변환임.

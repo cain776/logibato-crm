@@ -92,14 +92,18 @@ export function CompaniesPage({
   }
 
   const columns = useMemo(() => companyColumns(settings.data), [settings.data]);
+  // 기본 순서: 등록일 최신순, 같은 날은 업체명 가나다순. 업체명으로 먼저 늘어놓고 등록일(날짜)로 안정 정렬함.
   const rows = useMemo(
-    () => (companies.data ?? []).filter((row) => matchesFilters(row, filters)),
+    () =>
+      (companies.data ?? [])
+        .filter((row) => matchesFilters(row, filters))
+        .sort((a, b) => a.name.localeCompare(b.name, 'ko')),
     [companies.data, filters],
   );
   const { table, sorted, resetPage } = useClientTable(
     rows,
     columns,
-    [{ id: 'name', desc: false }],
+    [{ id: 'createdAt', desc: true }],
     {
       numbered: true,
     },

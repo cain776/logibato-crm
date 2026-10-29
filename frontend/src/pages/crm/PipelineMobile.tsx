@@ -18,9 +18,11 @@ import { transitionView } from '../../shared/lib/view-transition';
 import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import {
   changedFilterCount,
+  companyFilterOptions,
   emptyPipelineFilters,
   filterPipelines,
   quarterOf,
+  withCategory,
   type PipelineFilters,
 } from './pipeline-list';
 import type { PipelineTab } from './PipelinePanel';
@@ -336,13 +338,19 @@ function FilterSheet({
       </div>
       <div className="crm-m-sheet-grid">
         {select('quarter', '분기')}
-        {select('category', '분류')}
+        <Select
+          label="분류"
+          showLabel
+          value={draft.category}
+          options={options.category}
+          onValueChange={(category) => setDraft(withCategory(draft, category, pipelines))}
+        />
         <Select
           label="업체"
           showLabel
           searchable
           value={draft.company}
-          options={options.company}
+          options={companyFilterOptions(pipelines, draft.category)}
           onValueChange={(company) => change({ company })}
         />
         {select('stage', '단계')}

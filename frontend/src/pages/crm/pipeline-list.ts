@@ -38,7 +38,6 @@ export function pipelineFilterOptions(
   quarters: readonly string[],
   pipelines: readonly PipelineView[],
 ) {
-  const companies = new Map(pipelines.map((row) => [row.id, row.name]));
   return {
     status: [
       { value: 'open', label: '진행 중' },
@@ -47,12 +46,7 @@ export function pipelineFilterOptions(
     ],
     quarter: [allOption('전체 분기'), ...quarters.map((value) => ({ value, label: value }))],
     category: [allOption('전체 분류'), ...selectionOptions(settings, 'category')],
-    company: [
-      allOption('전체 업체'),
-      ...[...companies]
-        .sort((a, b) => a[1].localeCompare(b[1], 'ko'))
-        .map(([value, label]) => ({ value, label })),
-    ],
+    company: companyFilterOptions(pipelines, ''),
     stage: [allOption('전체 단계'), ...options(stageLabels, openPipelineStages)],
     service: [allOption('전체 사업'), ...selectionOptions(settings, 'serviceType')],
     owner: [allOption('전체 담당자'), ...ownerOptions(settings)],
@@ -63,6 +57,33 @@ export function pipelineFilterOptions(
       { value: '30', label: '30일 이상' },
     ],
   };
+}
+
+/** 업체 선택지임. 분류를 고르면 그 분류의 업체만 보임(파이프라인에 줄이 있는 업체, 이름순). */
+export function companyFilterOptions(pipelines: readonly PipelineView[], category: string) {
+  const companies = new Map(
+    pipelines
+      .filter((row) => !category || row.category === category)
+      .map((row) => [row.id, row.name]),
+  );
+  return [
+    allOption('전체 업체'),
+    ...[...companies]
+      .sort((a, b) => a[1].localeCompare(b[1], 'ko'))
+      .map(([value, label]) => ({ value, label })),
+  ];
+}
+
+/** 분류를 바꿀 때 고른 업체가 새 분류에 없으면 업체 선택을 비움. */
+export function withCategory(
+  filters: PipelineFilters,
+  category: string,
+  pipelines: readonly PipelineView[],
+): PipelineFilters {
+  const keeps =
+    !filters.company ||
+    pipelines.some((row) => row.id === filters.company && (!category || row.category === category));
+  return { ...filters, category, company: keeps ? filters.company : '' };
 }
 
 /** 담당자 기본 순서임. 목록에 없는 담당자는 이름순으로 그 뒤에 둠. */

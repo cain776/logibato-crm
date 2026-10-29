@@ -28,7 +28,9 @@ import { PipelinePanel, type PipelineTab } from './PipelinePanel';
 import {
   emptyPipelineFilters as empty,
   filterPipelines,
+  companyFilterOptions,
   pipelineFilterOptions,
+  withCategory,
 } from './pipeline-list';
 import { pipelineColumns } from './record-columns';
 import { ListToolbar } from './SidePanel';
@@ -298,14 +300,14 @@ export function PipelinePage({
           width="standard"
           value={draft.category}
           options={filterOptions.category}
-          onValueChange={(category) => setDraft({ ...draft, category })}
+          onValueChange={(category) => setDraft(withCategory(draft, category, pipelines))}
         />
         <Select
           label="업체"
           width="standard"
           searchable
           value={draft.company}
-          options={filterOptions.company}
+          options={companyFilterOptions(pipelines, draft.category)}
           onValueChange={(company) => setDraft({ ...draft, company })}
         />
         <Select

@@ -115,3 +115,8 @@ td.crm-empty-row {
     --lb-control-height: var(--lb-control-height-lg);
   }
 }
+
+/* 지난 기한·경고 글자색임. */
+.crm-text-danger {
+  color: var(--lb-color-danger);
+}

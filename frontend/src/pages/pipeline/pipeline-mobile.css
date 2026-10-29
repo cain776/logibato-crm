@@ -1,0 +1,37 @@
+/* ── 파이프라인 수정 화면 ────────────────────────────────── */
+.crm-m-edit {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.crm-m-edit-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: var(--lb-space-3) var(--lb-space-4) var(--lb-space-6);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.crm-m-edit-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3) var(--lb-space-4);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+.crm-m-note {
+  margin: 0;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  line-height: var(--lb-line-height-relaxed);
+}
+.crm-m-edit-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3) var(--lb-space-4);
+  border-top: 1px solid var(--lb-color-border);
+  background: var(--lb-color-bg);
+}

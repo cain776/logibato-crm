@@ -3,9 +3,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { CaseView, CompanyView, Settings } from '../src/entities/crm/model';
-import { CompaniesPage } from '../src/pages/crm/CompaniesPage';
-import { PipelinePage } from '../src/pages/crm/PipelinePage';
-import { WeeklyPage } from '../src/pages/crm/WeeklyPage';
+import { CompaniesPage } from '../src/pages/companies/CompaniesPage';
+import { PipelinePage } from '../src/pages/pipeline/PipelinePage';
+import { WeeklyPage } from '../src/pages/weekly/WeeklyPage';
 
 const base = {
   createdAt: '2026-10-26T00:00:00Z',

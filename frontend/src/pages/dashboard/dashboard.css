@@ -1,0 +1,262 @@
+/* 대시보드(DashboardPage)임. 디자인 'CRM 개편' 대시보드 배치를 토큰으로 옮김. 화면 틀·카드 머리는 shared/board/board.css, 유형 알약·담당자 원은 features/cases, 선택 묶음은 shared/toggle/Toggle을 씀. */
+.crm-dash-date {
+  color: var(--lb-color-text-secondary);
+  white-space: nowrap;
+}
+.crm-dash-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--lb-color-border);
+}
+.crm-board-bar > .crm-dash-today {
+  margin-left: auto;
+}
+
+/* 요약 타일 4개: 이름 + 건수(초록, 기한 초과는 빨강) · 오른쪽 보조 문구. 누르면 해당 화면으로 감. */
+.crm-dash-tiles {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--lb-space-3);
+}
+.crm-dash-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-3);
+  min-width: 0;
+  min-height: var(--lb-section-bar-height);
+  padding: 0 var(--lb-space-5);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius-lg);
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-dash-tile:hover:not(:disabled),
+.crm-dash-tile:focus-visible {
+  border-color: var(--lb-color-primary);
+  outline: none;
+}
+.crm-dash-tile:disabled {
+  cursor: default;
+}
+.crm-dash-tile > strong {
+  font-weight: var(--lb-font-weight-semibold);
+  white-space: nowrap;
+}
+.crm-dash-tile > strong > span {
+  margin-left: var(--lb-space-2);
+  color: var(--lb-color-primary);
+}
+.crm-dash-tile > strong > span[data-danger] {
+  color: var(--lb-color-danger);
+}
+.crm-dash-tile > small {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 본문 3:2 — 왼쪽 후속 연락, 오른쪽 장기 미접촉·계약 예정. */
+.crm-dash-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
+  gap: var(--lb-space-3);
+  align-items: start;
+}
+.crm-dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  min-width: 0;
+}
+.crm-dash-group {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-height: 32px;
+  margin: 0;
+  padding: 0 var(--lb-space-5);
+  border-top: 1px solid var(--lb-color-border-subtle);
+  background: var(--lb-color-bg-subtle);
+  color: var(--lb-color-text);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-dash-group[data-bucket='overdue'] {
+  color: var(--lb-color-danger);
+}
+.crm-dash-group[data-bucket='today'] {
+  color: var(--lb-color-primary);
+}
+.crm-dash-group[data-bucket='later'] {
+  color: var(--lb-color-text-muted);
+}
+.crm-dash-group > span {
+  color: var(--lb-color-text-muted);
+  font-weight: var(--lb-font-weight-medium);
+}
+
+/* 후속 연락 한 줄: 체크 28 · 날짜 64 · 유형 52 · 업체·할 일 · 담당자 28. */
+.crm-dash-follow {
+  display: grid;
+  grid-template-columns: 28px 64px 52px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: var(--lb-space-3);
+  min-height: var(--lb-control-height-lg);
+  padding: 0 var(--lb-space-5);
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-dash-follow:hover {
+  background: var(--lb-color-bg-subtle);
+}
+.crm-dash-follow-date {
+  font-variant-numeric: tabular-nums;
+}
+.crm-dash-follow-date[data-late] {
+  color: var(--lb-color-danger);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-dash-follow-date[data-today] {
+  color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-dash-follow-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr);
+  gap: var(--lb-space-3);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-dash-follow-company,
+.crm-dash-follow-action {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-dash-follow-company > strong {
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-dash-follow-company > span {
+  color: var(--lb-color-text-muted);
+}
+
+/* 파이프라인 줄(장기 미접촉·계약 예정): 업체·사업 · 단계 · 끝 칸 · 담당자. */
+.crm-dash-line {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-3);
+  width: 100%;
+  min-height: var(--lb-control-height-lg);
+  padding: 0 var(--lb-space-5);
+  border: 0;
+  border-top: 1px solid var(--lb-color-border-subtle);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-dash-line:first-of-type {
+  border-top: 0;
+}
+.crm-dash-line:hover,
+.crm-dash-line:focus-visible {
+  background: var(--lb-color-bg-subtle);
+  outline: none;
+}
+.crm-dash-line > .crm-dash-follow-company {
+  flex: 1;
+}
+.crm-dash-days,
+.crm-dash-money,
+.crm-dash-start {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.crm-dash-days {
+  color: var(--lb-color-warning);
+  font-weight: var(--lb-font-weight-medium);
+}
+.crm-dash-days[data-long] {
+  color: var(--lb-color-danger);
+}
+.crm-dash-start {
+  color: var(--lb-color-text-secondary);
+}
+
+/* 오늘 할 일 팝업 */
+.crm-dash-popup-summary {
+  margin: 0 0 var(--lb-space-2);
+  color: var(--lb-color-text-secondary);
+}
+.crm-dash-popup-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: var(--lb-space-3);
+  min-height: var(--lb-control-height-lg);
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-dash-popup-hide {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  margin-right: auto;
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+  cursor: pointer;
+}
+
+@media (max-width: 1200px) {
+  .crm-dash-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .crm-dash-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* 휴대폰: 타일은 이름·건수 위, 보조 문구 아래. 후속 연락 줄은 날짜·업체·할 일을 두 줄로. */
+@media (max-width: 600px) {
+  .crm-dash-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--lb-space-1);
+    padding: var(--lb-space-3);
+  }
+  .crm-dash-tile > small {
+    margin-left: 0;
+    max-width: 100%;
+  }
+  .crm-dash-follow {
+    grid-template-columns: 28px 48px minmax(0, 1fr) 28px;
+    padding: var(--lb-space-2) var(--lb-space-3);
+  }
+  .crm-dash-follow > span:nth-child(3) {
+    display: none;
+  }
+  .crm-dash-follow-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lb-space-0-5);
+  }
+  .crm-dash-line,
+  .crm-dash-group {
+    padding-right: var(--lb-space-3);
+    padding-left: var(--lb-space-3);
+  }
+}

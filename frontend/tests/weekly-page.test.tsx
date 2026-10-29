@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { readSearch } from '../src/app/search';
 import type { CaseView, CompanyView, Settings } from '../src/entities/crm/model';
-import { WeeklyPage } from '../src/pages/crm/WeeklyPage';
+import { WeeklyPage } from '../src/pages/weekly/WeeklyPage';
 
 // 실제 행 병합·선택을 검증하므로 Canvas 대역을 사용하지 않음.
 vi.unmock('../src/design-system/components/DataTable');

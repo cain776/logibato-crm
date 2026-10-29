@@ -52,17 +52,28 @@ node server/src/seed.ts --force                         # 초기 자료로 덮�
 Logibato-crm/
 ├─ frontend/            React 19 + TypeScript + Vite. 관리자 공통 UI(design-system) 복사본 사용
 │  └─ src/
-│     ├─ app/           라우터·AppShell·헤더 탭 (/crm/dashboard·pipeline·activities·weekly·news·companies·설정)
-│     ├─ pages/crm/     대시보드·파이프라인·활동·일정·업체 점검·업체 뉴스·업체 정보(목록·상세 분할)·설정
-│     ├─ features/      companies·cases·pipeline·weekly·news·accounts·auth 입력 팝업·편집
-│     ├─ entities/crm/  자료 형태·표시 문구·조회 훅·목록 정렬
+│     ├─ app/           라우터·AppShell·메뉴·휴대폰 하단 탭·로그인 확인
+│     ├─ pages/         메뉴(도메인)별 화면. 다른 메뉴 화면을 직접 가져다 쓰지 않음(구조 검사)
+│     │  ├─ dashboard/  대시보드
+│     │  ├─ pipeline/   파이프라인(목록·카드·휴대폰·활동 타임라인)
+│     │  ├─ activities/ 활동·일정(활동 기록·후속 일정 달력)
+│     │  ├─ quotes/     견적·계약
+│     │  ├─ reports/    실적·예측
+│     │  ├─ weekly/     업체 점검(활동 점검·주간 보고)
+│     │  ├─ news/       업체 뉴스(주요 기사 포함)
+│     │  ├─ companies/  업체 정보
+│     │  ├─ settings/   계정관리·내 계정·백업
+│     │  └─ auth/       로그인
+│     ├─ features/      도메인별 입력 팝업·편집(cases=활동, companies, pipeline, quotes, reports, weekly, news, accounts, auth)
+│     ├─ entities/crm/  자료 형태·표시 문구·조회 훅·목록 정렬·실적 집계
 │     ├─ design-system/ 공통 UI (수정 금지)
-│     └─ shared/        API 호출·파일 내려받기·여러 줄 입력
+│     └─ shared/        API 호출·파일·입력 칸·바텀시트·오른쪽 카드(panel)·선택 묶음(toggle)·요약 카드(board)·휴대폰 목록(mobile)
 ├─ server/              Node 24 TypeScript API (외부 의존성 없음)
-│  ├─ src/              main·http(라우터)·store(JSON 저장)·domain(파생 값)·report(주간 보고)·routes-*
+│  ├─ src/              main·http(라우터)·store(JSON 저장)·db·domain(자료 형태·파생 값)·dates(날짜·주차)
+│  │                    routes-companies·pipelines·activities·weekly·quotes·targets·admin·auth, news·news-article, weekly-report(주간 보고 해석·생성)
 │  ├─ seed/             초기 주간 보고 원문
 │  └─ tests/            파서 단위 테스트·실제 서버 API 테스트
-├─ data/                JSON DB·업로드 파일·백업 (Git 제외)
+├─ data/                JSON DB·백업 (Git 제외)
 ├─ docs/기획서/         CRM 기획서
 └─ scripts/             실행·종료 스크립트
 ```

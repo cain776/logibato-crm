@@ -8,7 +8,7 @@ import {
   type CompanyView,
   type Settings,
 } from '../src/entities/crm/model';
-import { pipelineColumns } from '../src/pages/crm/record-columns';
+import { pipelineColumns } from '../src/pages/pipeline/pipeline-columns';
 import { column, useClientTable } from '../src/entities/crm/table';
 import { CompanyBasicFields, toCompanyDraft } from '../src/features/companies/CompanyForm';
 

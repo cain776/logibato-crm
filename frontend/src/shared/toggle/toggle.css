@@ -1,0 +1,36 @@
+/* 가벼운 선택 묶음: 흰 바탕 틀 안에서 고른 칸만 연한 초록 알약. */
+.crm-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-1);
+  height: var(--lb-control-height);
+  padding: var(--lb-space-1);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+}
+.crm-toggle > button {
+  height: 100%;
+  padding: 0 var(--lb-space-3);
+  border: 0;
+  border-radius: var(--lb-radius);
+  background: transparent;
+  color: var(--lb-color-text-secondary);
+  font: inherit;
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.crm-toggle > button:hover {
+  background: var(--lb-color-bg-hover);
+}
+.crm-toggle > button[aria-pressed='true'] {
+  background: var(--lb-color-primary-selected);
+  color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-toggle > button:focus-visible {
+  outline: 2px solid var(--lb-color-primary);
+  outline-offset: -2px;
+}

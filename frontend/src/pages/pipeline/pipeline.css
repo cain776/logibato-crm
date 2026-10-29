@@ -1,0 +1,169 @@
+/* 파이프라인 화면임. */
+/* ── 파이프라인 카드의 활동 목록(타임라인) ───────────────── */
+/*
+ * 왼쪽 점·세로 줄로 이어지는 타임라인임(디자인 'CRM 개편'). 줄을 누르면 화면 전환 없이 그 줄 아래가 열림(아코디언).
+ * 맨 위에는 다음 연락 요약 한 줄을 둠.
+ */
+.crm-case-upcoming {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lb-space-1) var(--lb-space-2);
+  margin: 0 0 var(--lb-space-2);
+  padding: var(--lb-space-2) var(--lb-space-3);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg-subtle);
+  font-size: var(--lb-font-size-body);
+}
+.crm-case-upcoming > span {
+  color: var(--lb-color-text-muted);
+  font-weight: var(--lb-font-weight-medium);
+}
+.crm-case-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-case-list > li > button {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--lb-space-3);
+  width: 100%;
+  padding: var(--lb-space-3) var(--lb-space-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-case-list > li > button:hover {
+  background: var(--lb-color-bg);
+}
+/* 펼친 활동(제목 줄 + 입력 칸)은 옅은 초록 바탕으로 묶어 지금 작업 중인 활동임을 보임. */
+.crm-case-list > li.is-open {
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-primary-soft);
+}
+.crm-case-list > li.is-open > button,
+.crm-case-list > li.is-open > .crm-case-list-panel {
+  background: transparent;
+}
+/* 점(10px 원)과 아래로 이어지는 세로 줄. 마지막 줄은 세로 줄을 그리지 않음. */
+.crm-case-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+}
+.crm-case-rail::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: var(--lb-space-1-5);
+  border: 2px solid var(--lb-color-primary);
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-bg);
+}
+.crm-case-rail::after {
+  content: '';
+  flex: 1;
+  width: 1px;
+  margin-top: var(--lb-space-1);
+  background: var(--lb-color-border);
+}
+.crm-case-list > li:last-child .crm-case-rail::after {
+  visibility: hidden;
+}
+.crm-case-rail[data-dot='open']::before {
+  background: var(--lb-color-primary);
+}
+.crm-case-rail[data-dot='done']::before {
+  border-color: var(--lb-color-border-strong);
+}
+.crm-case-rail[data-dot='late']::before {
+  border-color: var(--lb-color-danger);
+}
+.crm-case-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1);
+  min-width: 0;
+}
+.crm-case-list-title {
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+.crm-case-list > li > button:focus-visible {
+  outline: 2px solid var(--lb-color-primary);
+  outline-offset: -2px;
+}
+.crm-case-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-2);
+}
+/* 안건 줄 글자: 안건명 title(14), 내용·다음 할 일·날짜 body(13). 보조 글자도 caption(12)보다 작게 두지 않음. */
+/* 유형 배지 옆의 시작일 · 담당자임. 화살표는 줄 오른쪽 끝에 둠. */
+.crm-case-list-date {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-case-list-chevron {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--lb-color-text-muted);
+  transition: transform 160ms ease;
+}
+.crm-case-list > li.is-open .crm-case-list-chevron {
+  transform: rotate(180deg);
+}
+.crm-case-list-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--lb-font-size-body);
+}
+.crm-case-list-next {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-body);
+}
+.crm-case-list-next.crm-text-danger {
+  color: var(--lb-color-danger);
+}
+.crm-case-list-panel {
+  padding: 0 var(--lb-space-2) var(--lb-space-3);
+  background: var(--lb-color-bg);
+  animation: crm-case-open 160ms ease-out;
+}
+.crm-case-list-panel--new {
+  margin-bottom: var(--lb-space-3);
+  padding-top: var(--lb-space-3);
+  border-radius: var(--lb-radius);
+}
+.crm-case-list-panel .crm-case-form {
+  padding: 0;
+  border: 0;
+}
+@keyframes crm-case-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-case-list-chevron {
+    transition: none;
+  }
+  .crm-case-list-panel {
+    animation: none;
+  }
+}

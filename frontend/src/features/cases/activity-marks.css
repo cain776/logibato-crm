@@ -1,0 +1,41 @@
+/* 활동 표시 부품(ActivityMarks)임. */
+/* 유형 알약(18px): 통화 파랑 · 미팅 초록 · 견적·제안·계약 노랑 · 그 밖 회색. */
+.crm-type-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 18px;
+  padding: 0 var(--lb-space-1-5);
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-bg-hover);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-sidebar-meta);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+}
+.crm-type-pill[data-tone='info'] {
+  background: var(--lb-color-info-bg);
+  color: var(--lb-color-info);
+}
+.crm-type-pill[data-tone='success'] {
+  background: var(--lb-color-success-bg);
+  color: var(--lb-color-success);
+}
+.crm-type-pill[data-tone='warning'] {
+  background: var(--lb-color-warning-bg);
+  color: var(--lb-color-warning);
+}
+
+/* 담당자 첫 글자 동그라미(20px)임. */
+.crm-owner-initial {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--lb-radius-full);
+  background: var(--lb-color-primary-soft);
+  color: var(--lb-color-primary);
+  font-size: var(--lb-font-size-sidebar-meta);
+  font-weight: var(--lb-font-weight-semibold);
+}

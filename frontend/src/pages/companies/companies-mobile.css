@@ -1,0 +1,81 @@
+/* ── 업체 정보 펼침(읽기 항목·상대 담당자) ───────────────── */
+.crm-m-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-2);
+}
+.crm-m-section > h3 {
+  margin: 0;
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-m-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lb-space-2) var(--lb-space-4);
+  margin: 0;
+}
+.crm-m-info > div {
+  display: grid;
+  gap: var(--lb-space-0-5);
+  min-width: 0;
+}
+.crm-m-info > .is-wide {
+  grid-column: 1 / -1;
+}
+.crm-m-info dt {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-m-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.crm-m-section > p {
+  margin: 0;
+}
+.crm-m-contacts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  list-style: none;
+}
+.crm-m-contacts > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-1) var(--lb-space-2);
+  min-height: var(--lb-control-height);
+  padding: var(--lb-space-2) var(--lb-space-3);
+}
+.crm-m-contacts > li + li {
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-m-contacts > li > strong {
+  flex: 1;
+  font-weight: var(--lb-font-weight-medium);
+}
+.crm-m-company {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-4);
+  padding: 0 var(--lb-space-4) var(--lb-space-4);
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-m-company-head {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-height: var(--lb-section-bar-height);
+}
+.crm-m-company-head > .crm-m-meta {
+  flex: 1;
+}
+.crm-m-company .crm-m-detail-actions {
+  padding: 0;
+}

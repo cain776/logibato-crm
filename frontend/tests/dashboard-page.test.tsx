@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import type { CaseView, CompanyView, Settings } from '../src/entities/crm/model';
-import { DashboardPage } from '../src/pages/crm/DashboardPage';
+import { DashboardPage } from '../src/pages/dashboard/DashboardPage';
 
 const base = {
   createdAt: '2026-10-01T00:00:00Z',

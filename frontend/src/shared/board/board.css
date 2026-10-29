@@ -1,0 +1,63 @@
+/* 요약 화면(대시보드·실적·예측)의 화면 틀·위 줄·카드 머리·빈 안내임. */
+.crm-board {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  min-height: 0;
+  overflow: auto;
+}
+.crm-board-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-3);
+}
+.crm-board-card {
+  min-width: 0;
+  overflow: hidden;
+}
+.crm-board-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lb-space-3);
+  min-height: var(--lb-control-height-lg);
+  padding: 0 var(--lb-space-5);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+  background: var(--lb-color-bg-card-header);
+}
+.crm-board-card-head > h2 {
+  margin: 0;
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+  letter-spacing: var(--lb-letter-spacing-tight);
+}
+.crm-board-card-head > h2 > span {
+  margin-left: var(--lb-space-1-5);
+  color: var(--lb-color-primary);
+}
+.crm-board-card-head > small {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-board-empty {
+  margin: 0;
+  padding: var(--lb-space-4) var(--lb-space-5);
+  color: var(--lb-color-text-muted);
+}
+
+/* 휴대폰: 카드 머리·빈 안내의 좌우 여백을 줄이고 머리는 줄바꿈함. */
+@media (max-width: 600px) {
+  .crm-board-card-head,
+  .crm-board-empty {
+    padding-right: var(--lb-space-3);
+    padding-left: var(--lb-space-3);
+  }
+  .crm-board-card-head {
+    flex-wrap: wrap;
+    padding-top: var(--lb-space-2);
+    padding-bottom: var(--lb-space-2);
+  }
+}

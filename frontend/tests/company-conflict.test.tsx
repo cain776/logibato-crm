@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { CompanyView } from '../src/entities/crm/model';
-import { CompanyPanel } from '../src/pages/crm/CompanyPanel';
+import { CompanyPanel } from '../src/pages/companies/CompanyPanel';
 
 const company = (updatedAt: string, memo: string): CompanyView =>
   ({

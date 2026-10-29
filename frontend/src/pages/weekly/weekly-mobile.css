@@ -1,0 +1,95 @@
+/* ── 업체 점검 카드(안건) ────────────────────────────────── */
+.crm-m-view {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3) var(--lb-space-4) 0;
+}
+.crm-m-view > .crm-m-filter {
+  flex: none;
+  margin-left: auto;
+}
+/* 묶음 머리: 업체별은 업체·사업 + 단계 배지, 일자별은 종료일(지남은 빨강) + 건수임. */
+.crm-m-group-head--case {
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+}
+.crm-m-group-head--case.crm-text-danger {
+  color: var(--lb-color-danger);
+}
+.crm-m-group-head--case > strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--lb-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-m-group-head--case > span {
+  font-size: var(--lb-font-size-caption);
+}
+.crm-m-card--tint[data-open='true'] {
+  background: var(--lb-color-bg-card-header);
+}
+.crm-m-case-head {
+  flex: 1;
+  min-width: 0;
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-m-case-title {
+  font-weight: var(--lb-font-weight-medium);
+}
+.crm-m-summary--two {
+  -webkit-line-clamp: 2;
+  color: var(--lb-color-text-secondary);
+}
+.crm-m-next {
+  color: var(--lb-color-text);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-m-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  padding: 0 var(--lb-space-4) var(--lb-space-3);
+}
+.crm-m-spacer {
+  flex: 1;
+}
+.crm-m-card-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lb-space-2);
+  width: 100%;
+  min-height: var(--lb-control-height);
+  padding: 0 var(--lb-space-4);
+  border: 0;
+  border-top: 1px solid var(--lb-color-border-subtle);
+  border-radius: 0 0 var(--lb-radius-lg) var(--lb-radius-lg);
+  background: transparent;
+  color: var(--lb-color-primary);
+  font: inherit;
+  font-weight: var(--lb-font-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease;
+}
+.crm-m-card-link:active {
+  background: var(--lb-color-bg-hover);
+}
+.crm-m-card-link:focus-visible {
+  outline: 2px solid var(--lb-color-primary);
+  outline-offset: -2px;
+}
+/* 주간 보고 탭은 카드 목록이 아니라 본문 그대로 스크롤함. */
+.crm-m-report {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}

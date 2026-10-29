@@ -9,7 +9,7 @@ import {
   companyFilterOptions,
   emptyPipelineFilters,
   withCategory,
-} from '../src/pages/crm/pipeline-list';
+} from '../src/pages/pipeline/pipeline-list';
 
 test('장기 미접촉은 마지막 활동(없으면 Creation Date)부터 세고 화면마다 같은 기준(14일 이상)을 씀', () => {
   const now = '2026-10-28';

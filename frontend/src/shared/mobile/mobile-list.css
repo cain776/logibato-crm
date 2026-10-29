@@ -1,0 +1,335 @@
+/*
+ * 휴대폰 카드 목록(파이프라인·업체 정보)임. 디자인 '파이프라인 모바일 · 최종안'(360×800)의 배치를 토큰으로 옮김.
+ * 본문 여백(.lb-main)을 걷어 좌우 16px로 맞추고, 컨트롤은 손가락 크기(44px)로 둠.
+ */
+.crm-m {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: calc(var(--lb-space-3) * -1) calc(var(--lb-space-3) * -1) 0;
+}
+.crm-m-screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ── 검색·빠른 칩·건수 ───────────────────────────────────── */
+.crm-m-search-row {
+  display: flex;
+  flex: none;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3) var(--lb-space-4) 0;
+}
+.crm-m-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--lb-space-2);
+  min-width: 0;
+  height: var(--lb-control-height);
+  padding: 0 var(--lb-space-3);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text-disabled);
+}
+.crm-m-search:focus-within {
+  border-color: var(--lb-color-primary);
+}
+.crm-m-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+}
+.crm-m-search-row > .crm-m-filter {
+  flex: none;
+}
+.crm-m-filter-count {
+  color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-m-chips {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  padding: var(--lb-space-2) var(--lb-space-4) 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.crm-m-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--lb-control-height-sm);
+  padding: 0 var(--lb-space-2);
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease;
+}
+.crm-m-chip:not([aria-pressed='true']):active {
+  background: var(--lb-color-bg-hover);
+}
+.crm-m-chip[aria-pressed='true'] {
+  border-color: var(--lb-color-primary-border);
+  background: var(--lb-color-primary-soft);
+  color: var(--lb-color-primary);
+}
+.crm-m-chip:focus-visible,
+.crm-m-card-head:focus-visible {
+  outline: 2px solid var(--lb-color-primary);
+  outline-offset: -2px;
+}
+.crm-m-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-2) var(--lb-space-4) 0;
+}
+.crm-m-toolbar--spaced {
+  padding-bottom: var(--lb-space-2);
+}
+.crm-m-toolbar > strong {
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-m-toolbar > strong > span {
+  margin-left: var(--lb-space-1-5);
+  color: var(--lb-color-primary);
+}
+.crm-m-toolbar > .crm-m-register {
+  margin-left: auto;
+}
+.crm-m-sort {
+  padding: 0 var(--lb-space-1) 0 var(--lb-space-2);
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-medium);
+  white-space: nowrap;
+}
+
+/* ── 묶음(파이프라인 분기)·카드 ──────────────────────────── */
+.crm-m-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--lb-space-4) var(--lb-space-6);
+  overflow: auto;
+  /* 목록 끝에서 바깥 화면까지 튕기지 않게 함. */
+  overscroll-behavior: contain;
+}
+.crm-m-group-head {
+  position: sticky;
+  top: 0;
+  z-index: var(--lb-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  margin: 0;
+  padding: var(--lb-space-2) 0;
+  background: var(--lb-color-bg-subtle);
+  color: var(--lb-color-text-secondary);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-m-group-head > span {
+  color: var(--lb-color-text-disabled);
+  font-weight: var(--lb-font-weight-medium);
+}
+.crm-m-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-2);
+  padding-bottom: var(--lb-space-2);
+}
+.crm-m-card {
+  flex: none;
+  border: 1px solid var(--lb-color-border);
+  border-radius: var(--lb-radius-lg);
+  background: var(--lb-color-bg);
+  box-shadow: var(--lb-shadow-card);
+  /* 펼친 카드를 맨 위로 옮길 때 분기 머리에 가리지 않게 함. */
+  scroll-margin-top: var(--lb-space-10);
+}
+.crm-m-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1-5);
+  width: 100%;
+  padding: var(--lb-space-3) var(--lb-space-4);
+  border: 0;
+  border-radius: var(--lb-radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease;
+}
+/* 누르는 동안 머리를 옅게 채움. 펼친 카드는 아래 상세와 이어지므로 아래 모서리를 각지게 둠. */
+.crm-m-card-head:active {
+  background: var(--lb-color-bg-hover);
+}
+.crm-m-card[data-open='true'] > .crm-m-card-head {
+  border-radius: var(--lb-radius-lg) var(--lb-radius-lg) 0 0;
+}
+.crm-m-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  width: 100%;
+}
+.crm-m-card-title > strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+  line-height: var(--lb-line-height-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-m-chevron {
+  flex: none;
+  color: var(--lb-color-text-muted);
+  transition: transform 160ms ease;
+}
+.crm-m-card[data-open='true'] .crm-m-card-head .crm-m-chevron {
+  transform: rotate(180deg);
+}
+.crm-m-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+}
+.crm-m-badge-strong {
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-m-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--lb-color-text);
+}
+.crm-m-summary.is-empty {
+  color: var(--lb-color-text-disabled);
+}
+.crm-m-meta {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+/* 업체 카드 둘째 줄(분류·국가·사업)임. 한 줄로 두고 넘치면 말줄임. */
+.crm-m-line {
+  width: 100%;
+  overflow: hidden;
+  color: var(--lb-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-m-meta.crm-text-danger {
+  color: var(--lb-color-danger);
+}
+
+/* ── 펼친 카드(기본 정보·안건) ───────────────────────────── */
+.crm-m-detail {
+  border-top: 1px solid var(--lb-color-border-subtle);
+}
+.crm-m-detail-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lb-space-2);
+  padding-right: var(--lb-space-2);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+.crm-m-detail-tabs > .lb-tabs {
+  min-width: 0;
+}
+.crm-m-detail-tabs > .lb-button {
+  flex: none;
+}
+.crm-m-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  padding: var(--lb-space-3) var(--lb-space-4);
+  overflow-wrap: anywhere;
+}
+/* 활동 목록(타임라인)은 카드 폭을 꽉 채우고 줄 여백을 카드 머리와 같은 16px로 둠. 맨 위에 다음 연락 요약이 있으면 그 아래에서 시작함. */
+.crm-m-detail-body > .crm-case-list {
+  margin: 0 calc(var(--lb-space-4) * -1);
+}
+.crm-m-detail-body > .crm-case-list:first-child {
+  margin-top: calc(var(--lb-space-3) * -1);
+}
+.crm-m-detail .crm-case-list > li > button {
+  min-height: var(--lb-control-height);
+  padding: var(--lb-space-3) var(--lb-space-4);
+}
+.crm-m-detail .crm-case-list-panel {
+  padding: 0 var(--lb-space-4) var(--lb-space-4);
+}
+.crm-m-detail .crm-case-list-panel--new {
+  margin: 0;
+  padding: 0;
+}
+/* 좁은 폭에서도 입력칸은 2열(사업·담당자, 시작일·종료일 등)로 둠. 넓은 항목은 한 줄 전체를 씀. */
+.crm-m .crm-profile-fields--three-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lb-space-3) var(--lb-space-2);
+}
+.crm-m .crm-profile-fields--three-columns > .crm-profile-field--span-2 {
+  grid-column: 1 / -1;
+}
+.crm-m-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-3) var(--lb-space-4) var(--lb-space-4);
+}
+.crm-m-detail-actions > .crm-m-grow {
+  flex: 1;
+}
+.crm-m-danger-icon {
+  color: var(--lb-color-danger);
+}
+
+/* ── 필터 바텀시트 ───────────────────────────────────────── */
+.crm-m-status .lb-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+.crm-m-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lb-space-3) var(--lb-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-m-chevron,
+  .crm-m-chip,
+  .crm-m-card-head,
+  .crm-m-card-link {
+    transition: none;
+  }
+}

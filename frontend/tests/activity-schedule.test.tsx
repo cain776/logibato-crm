@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { CaseView, Settings } from '../src/entities/crm/model';
-import { ActivitySchedule } from '../src/pages/crm/ActivitySchedule';
+import { ActivitySchedule } from '../src/pages/activities/ActivitySchedule';
 
 const base = {
   createdAt: '2026-10-26T00:00:00Z',

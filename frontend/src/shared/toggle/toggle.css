@@ -8,8 +8,13 @@
   border: 1px solid var(--lb-color-border);
   border-radius: var(--lb-radius);
   background: var(--lb-color-bg);
+  /* 칸이 많아 화면보다 넓으면 묶음 안에서 옆으로 밀어 봄(휴대폰). 바깥 화면은 넘치지 않음. */
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .crm-toggle > button {
+  flex: none;
   height: 100%;
   padding: 0 var(--lb-space-3);
   border: 0;

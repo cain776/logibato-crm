@@ -143,7 +143,7 @@ export function PipelinePage({
         }
       : undefined);
 
-  const filterOptions = pipelineFilterOptions(settings.data, quarters);
+  const filterOptions = pipelineFilterOptions(settings.data, quarters, pipelines);
   const selectedCases = (cases.data ?? []).filter(
     (row) =>
       row.companyId === selectedId &&
@@ -299,6 +299,14 @@ export function PipelinePage({
           value={draft.category}
           options={filterOptions.category}
           onValueChange={(category) => setDraft({ ...draft, category })}
+        />
+        <Select
+          label="업체"
+          width="standard"
+          searchable
+          value={draft.company}
+          options={filterOptions.company}
+          onValueChange={(company) => setDraft({ ...draft, company })}
         />
         <Select
           label="단계"

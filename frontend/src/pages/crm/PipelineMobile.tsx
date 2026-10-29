@@ -337,6 +337,14 @@ function FilterSheet({
       <div className="crm-m-sheet-grid">
         {select('quarter', '분기')}
         {select('category', '분류')}
+        <Select
+          label="업체"
+          showLabel
+          searchable
+          value={draft.company}
+          options={options.company}
+          onValueChange={(company) => change({ company })}
+        />
         {select('stage', '단계')}
         {select('service', '사업')}
         {select('owner', '담당자')}

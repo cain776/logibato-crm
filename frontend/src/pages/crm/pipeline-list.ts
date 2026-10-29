@@ -20,6 +20,7 @@ export const emptyPipelineFilters = {
   keyword: '',
   quarter: '',
   category: '',
+  company: '',
   stage: '',
   service: '',
   owner: '',
@@ -31,8 +32,13 @@ export type PipelineFilters = typeof emptyPipelineFilters;
 
 const allOption = (label: string) => ({ value: '', label });
 
-/** 검색 조건 Select의 선택지임. 웹 검색 조건과 모바일 필터 시트가 같은 값을 씀. */
-export function pipelineFilterOptions(settings: Settings | undefined, quarters: readonly string[]) {
+/** 검색 조건 Select의 선택지임. 웹 검색 조건과 모바일 필터 시트가 같은 값을 씀. 업체는 파이프라인에 줄이 있는 업체임. */
+export function pipelineFilterOptions(
+  settings: Settings | undefined,
+  quarters: readonly string[],
+  pipelines: readonly PipelineView[],
+) {
+  const companies = new Map(pipelines.map((row) => [row.id, row.name]));
   return {
     status: [
       { value: 'open', label: '진행 중' },
@@ -41,6 +47,12 @@ export function pipelineFilterOptions(settings: Settings | undefined, quarters: 
     ],
     quarter: [allOption('전체 분기'), ...quarters.map((value) => ({ value, label: value }))],
     category: [allOption('전체 분류'), ...selectionOptions(settings, 'category')],
+    company: [
+      allOption('전체 업체'),
+      ...[...companies]
+        .sort((a, b) => a[1].localeCompare(b[1], 'ko'))
+        .map(([value, label]) => ({ value, label })),
+    ],
     stage: [allOption('전체 단계'), ...options(stageLabels, openPipelineStages)],
     service: [allOption('전체 사업'), ...selectionOptions(settings, 'serviceType')],
     owner: [allOption('전체 담당자'), ...ownerOptions(settings)],
@@ -100,6 +112,7 @@ export function filterPipelines(
             : row.stage !== 'closed' || row.companyOpenCaseCount > 0)) &&
         (!filters.quarter || row.quarter === filters.quarter) &&
         (!filters.category || row.category === filters.category) &&
+        (!filters.company || row.id === filters.company) &&
         (!filters.stage || row.stage === filters.stage) &&
         (!filters.service || row.services.includes(filters.service)) &&
         (!filters.owner || row.ownerId === filters.owner) &&

@@ -6,14 +6,71 @@ import {
   type Prospect,
 } from '../../entities/crm/prospects';
 import { PanelSection, ProfileFields } from '../../shared/panel/SidePanel';
+import type { ProspectShop } from './prospect-views';
 
-export function ProspectDetails({ item, settings }: { item: Prospect; settings?: Settings }) {
+function ShopFields({ shop }: { shop: ProspectShop }) {
+  return (
+    <>
+      <ProfileFields
+        columns={2}
+        items={[
+          ['브랜드', shop.name],
+          ['다른 브랜드 표기', shop.aliases.join(' · ')],
+          ['샵명', shop.shopName],
+          ['판매사 원문', shop.legalName],
+          ['이메일', shop.email, 'multiline'],
+          ['이메일 유형', shop.emailType],
+          ['연락처', shop.phone],
+          ['담당자명', shop.contactName],
+          ['주소', shop.address, 'multiline'],
+          ['국제배송사', shop.carrier],
+          ['배송사 그룹', shop.carrierGroup],
+          ['발송국', shop.shippingOrigin],
+          ['일본 라스트마일', shop.lastMile],
+          ['韓ダッシュ 배송사', shop.dashCarrier],
+          ['해상', shop.seaShipping],
+          ['팔로워', shop.followers?.toLocaleString('ko-KR')],
+          ['등록 상품', shop.productCount?.toLocaleString('ko-KR')],
+          [
+            '만족도',
+            shop.satisfaction === undefined ? '' : `${Math.round(shop.satisfaction * 100)}%`,
+          ],
+          ['영업 인사이트', shop.insight, 'multiline'],
+        ]}
+      />
+      {shop.shopUrl && (
+        <a href={shop.shopUrl} target="_blank" rel="noopener noreferrer">
+          샵 열기 ↗
+        </a>
+      )}
+    </>
+  );
+}
+
+/** shopIndex는 브랜드별 보기에서 고른 샵이며 법인 상세 맨 위에 먼저 보임. */
+export function ProspectDetails({
+  item,
+  settings,
+  shopIndex,
+}: {
+  item: Prospect;
+  settings?: Settings;
+  shopIndex?: number;
+}) {
+  const focus = shopIndex === undefined ? undefined : item.shops?.[shopIndex];
   const fields = (keys: readonly string[]) =>
     prospectFields
       .filter(([key]) => keys.includes(key))
       .map(([key, label]) => [label, item[key]] as const);
   return (
     <>
+      {focus && (
+        <PanelSection title={`선택한 브랜드 · ${focus.name}`}>
+          <div className="crm-prospect-focus">
+            <ShopFields shop={focus} />
+          </div>
+        </PanelSection>
+      )}
       <PanelSection title="타겟 정보">
         <ProfileFields
           columns={2}
@@ -46,44 +103,14 @@ export function ProspectDetails({ item, settings }: { item: Prospect; settings?:
         <PanelSection title="브랜드·샵별 정보">
           <div className="crm-prospect-sources">
             {item.shops.map((shop, index) => (
-              <details key={`${shop.shopUrl}/${index}`}>
+              <details
+                key={`${shop.shopUrl}/${index}`}
+                data-current={index === shopIndex || undefined}
+              >
                 <summary>
                   {shop.name} · {shop.shopName}
                 </summary>
-                <ProfileFields
-                  columns={2}
-                  items={[
-                    ['브랜드', shop.name],
-                    ['다른 브랜드 표기', shop.aliases.join(' · ')],
-                    ['샵명', shop.shopName],
-                    ['판매사 원문', shop.legalName],
-                    ['이메일', shop.email, 'multiline'],
-                    ['이메일 유형', shop.emailType],
-                    ['연락처', shop.phone],
-                    ['담당자명', shop.contactName],
-                    ['주소', shop.address, 'multiline'],
-                    ['국제배송사', shop.carrier],
-                    ['배송사 그룹', shop.carrierGroup],
-                    ['발송국', shop.shippingOrigin],
-                    ['일본 라스트마일', shop.lastMile],
-                    ['韓ダッシュ 배송사', shop.dashCarrier],
-                    ['해상', shop.seaShipping],
-                    ['팔로워', shop.followers?.toLocaleString('ko-KR')],
-                    ['등록 상품', shop.productCount?.toLocaleString('ko-KR')],
-                    [
-                      '만족도',
-                      shop.satisfaction === undefined
-                        ? ''
-                        : `${Math.round(shop.satisfaction * 100)}%`,
-                    ],
-                    ['영업 인사이트', shop.insight, 'multiline'],
-                  ]}
-                />
-                {shop.shopUrl && (
-                  <a href={shop.shopUrl} target="_blank" rel="noopener noreferrer">
-                    샵 열기 ↗
-                  </a>
-                )}
+                <ShopFields shop={shop} />
               </details>
             ))}
           </div>

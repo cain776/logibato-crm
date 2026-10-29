@@ -143,3 +143,49 @@ test('조회 실패를 타겟 0건으로 표시하지 않고 다시 시도를 �
   expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument();
   expect(screen.queryByLabelText('타겟 현황')).not.toBeInTheDocument();
 });
+
+test('브랜드별 보기는 샵마다 한 행이고 검색어는 그 샵 값으로 맞추며 고른 브랜드를 상세 맨 위에 보임', async () => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (media) =>
+      ({
+        matches: media === '(max-width: 600px)',
+        media,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }) as unknown as MediaQueryList,
+  );
+  const shop = (name: string, email: string, followers: number) => ({
+    name,
+    aliases: [],
+    shopName: `${name} 샵`,
+    email,
+    followers,
+  });
+  const client = cache();
+  client.setQueryData(['crm', 'prospects'], {
+    items: [
+      {
+        ...item,
+        aliases: ['알파', '베타'],
+        shops: [shop('알파', 'alpha@example.com', 300), shop('베타', 'beta@example.com', 100)],
+      },
+    ],
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <ProspectsPage onOpenCompany={vi.fn()} />
+    </QueryClientProvider>,
+  );
+  expect(screen.getAllByRole('button', { name: /^브랜드 법인/ })).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: '브랜드별' }));
+  expect(screen.getByRole('button', { name: /^알파브랜드 법인/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^베타브랜드 법인/ })).toBeInTheDocument();
+
+  fireEvent.change(screen.getByLabelText('브랜드·법인·연락처·배송사'), {
+    target: { value: 'beta@' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: '조회' }));
+  expect(screen.queryByRole('button', { name: /^알파브랜드 법인/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /^베타브랜드 법인/ }));
+  expect(await screen.findByText('선택한 브랜드 · 베타')).toBeInTheDocument();
+});

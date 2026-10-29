@@ -10,7 +10,7 @@ import {
   Select,
   Toast,
 } from '../../design-system';
-import { ownerName, ownerOptions } from '../../entities/crm/model';
+import { ownerOptions } from '../../entities/crm/model';
 import {
   prospectGroupLabels,
   prospectStatusLabels,
@@ -18,7 +18,7 @@ import {
   type Prospect,
 } from '../../entities/crm/prospects';
 import { useCompanies, useSave, useSettings } from '../../entities/crm/queries';
-import { column, matchesKeyword, useClientTable } from '../../entities/crm/table';
+import { useClientTable } from '../../entities/crm/table';
 import { ConvertProspectDialog } from '../../features/prospects/ConvertProspectDialog';
 import { ProspectDialog } from '../../features/prospects/ProspectDialog';
 import { api, errorMessage } from '../../shared/api/client';
@@ -26,7 +26,17 @@ import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import { downloadExcel } from '../../shared/lib/files';
 import { useMobile } from '../../shared/lib/media';
 import { ListToolbar, SidePanel, SidePanelState } from '../../shared/panel/SidePanel';
+import { Toggle } from '../../shared/toggle/Toggle';
 import { ProspectDetails } from './ProspectDetails';
+import {
+  brandColumns,
+  brandName,
+  brandRows,
+  companyColumns,
+  companyKeywordMatches,
+  prospectViewOptions,
+  type ProspectView,
+} from './prospect-views';
 import './prospects.css';
 
 const empty = { keyword: '', status: 'unconverted', group: '', priority: '', owner: '' };
@@ -37,7 +47,14 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
   const mobile = useMobile();
   const [draft, setDraft] = useState(empty),
     [filters, setFilters] = useState(empty);
+  const [view, setView] = useState<ProspectView>('company');
+  // 브랜드 행을 고르면 법인 ID와 샵 순번을 함께 둠. 상세·수정·이관은 법인 단위임.
   const [selectedId, setSelectedId] = useState('');
+  const [selectedShop, setSelectedShop] = useState<number>();
+  const select = (id: string, shop?: number) => {
+    setSelectedId(id);
+    setSelectedShop(shop);
+  };
   const [editing, setEditing] = useState<Prospect | 'new'>();
   const [converting, setConverting] = useState<Prospect>();
   const [notice, setNotice] = useState('');
@@ -53,54 +70,50 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
             : !filters.status || row.status === filters.status) &&
           (!filters.group || row.group === filters.group) &&
           (!filters.priority || row.priority === filters.priority) &&
-          (!filters.owner || row.ownerId === filters.owner) &&
-          matchesKeyword(filters.keyword, [
-            row.name,
-            ...row.aliases,
-            row.legalName,
-            row.shopName,
-            row.email,
-            row.phone,
-            row.carrier,
-            row.carrierGroup,
-            row.memo,
-            ...(row.shops ?? []).flatMap((shop) => [
-              shop.name,
-              shop.shopName,
-              shop.email,
-              shop.phone,
-              shop.carrier,
-            ]),
-          ]),
+          (!filters.owner || row.ownerId === filters.owner),
       ),
     [query.data, filters],
   );
-  const columns = useMemo(
-    () => [
-      column<Prospect>('name', '법인·업체명', 200, (row) => row.name, { grow: 1 }),
-      column<Prospect>('brands', '브랜드', 220, (row) => row.aliases.join(' · '), {
-        grow: 1,
-      }),
-      column<Prospect>('priority', '우선', 64, (row) => row.priority ?? ''),
-      column<Prospect>('status', '컨택 상태', 88, (row) => prospectStatusLabels[row.status]),
-      column<Prospect>('category', '카테고리', 110, (row) => row.category ?? ''),
-      column<Prospect>('carrier', '배송사', 110, (row) => row.carrierGroup || row.carrier || ''),
-      column<Prospect>(
-        'followers',
-        '샵 팔로워 합계',
-        100,
-        (row) => row.followers?.toLocaleString('ko-KR') ?? '',
-        { contentAlign: 'right' },
-      ),
-      column<Prospect>('owner', '담당자', 88, (row) => ownerName(settings.data, row.ownerId)),
-    ],
-    [settings.data],
+  const companyList = useMemo(
+    () => rows.filter((row) => companyKeywordMatches(filters.keyword, row)),
+    [rows, filters.keyword],
   );
-  const { table, sorted, resetPage } = useClientTable(
-    rows,
-    columns,
-    [{ id: 'followers', desc: true }],
-    { numbered: true },
+  const brandList = useMemo(() => brandRows(rows, filters.keyword), [rows, filters.keyword]);
+  const columns = useMemo(() => companyColumns(settings.data), [settings.data]);
+  const brandCols = useMemo(() => brandColumns(settings.data), [settings.data]);
+  const companyTable = useClientTable(companyList, columns, [{ id: 'followers', desc: true }], {
+    numbered: true,
+  });
+  const brandTable = useClientTable(brandList, brandCols, [{ id: 'followers', desc: true }], {
+    numbered: true,
+  });
+  const count = view === 'brand' ? brandTable.sorted.length : companyTable.sorted.length;
+  const pagination = view === 'brand' ? brandTable.table.pagination : companyTable.table.pagination;
+  const resetPage = () => {
+    companyTable.resetPage();
+    brandTable.resetPage();
+  };
+  // 보고 있는 단위의 열·행 그대로 내려받음.
+  const download = () =>
+    (view === 'brand'
+      ? downloadExcel(
+          '영업 타겟팅 브랜드',
+          brandCols.map((col) => ({ title: col.title, width: col.width })),
+          brandTable.sorted.map((row) => brandCols.map((col) => col.getText(row))),
+        )
+      : downloadExcel(
+          '영업 타겟팅 업체',
+          columns.map((col) => ({ title: col.title, width: col.width })),
+          companyTable.sorted.map((row) => columns.map((col) => col.getText(row))),
+        )
+    ).catch((error) => setNotice(errorMessage(error)));
+  const viewToggle = (
+    <Toggle
+      label="보기 단위"
+      value={view}
+      options={prospectViewOptions}
+      onChange={(next) => setView(next as ProspectView)}
+    />
   );
   const selected = query.data?.find((row) => row.id === selectedId);
   const failure = query.error || settings.error || companies.error;
@@ -119,7 +132,7 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
       return;
     try {
       await remove.mutateAsync(selected);
-      setSelectedId('');
+      select('');
       setNotice('타겟 업체를 삭제했습니다.');
     } catch (error) {
       setNotice(errorMessage(error));
@@ -227,44 +240,55 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
       <div className={mobile ? 'crm-prospect-mobile' : 'crm-split crm-split--wide-panel'}>
         {mobile ? (
           <>
-            <ListToolbar title="조회 결과" count={sorted.length}>
+            <ListToolbar title="조회 결과" count={count}>
+              {viewToggle}
               <Button variant="primary" onClick={() => setEditing('new')}>
                 타겟 등록
               </Button>
             </ListToolbar>
             <div className="crm-prospect-mobile-list">
-              {!sorted.length && <EmptyState title="조건에 맞는 타겟 업체가 없습니다." />}
-              {table.rows.map((row) => (
-                <button
-                  key={row.id}
-                  type="button"
-                  className="crm-prospect-mobile-row"
-                  onClick={() => setSelectedId(row.id)}
-                >
-                  <strong>{row.name}</strong>
-                  <span>{row.aliases.join(' · ')}</span>
-                  <span>
-                    {row.priority ? `${row.priority} · ` : ''}
-                    {prospectStatusLabels[row.status]} · 팔로워{' '}
-                    {row.followers?.toLocaleString('ko-KR') ?? '-'}
-                  </span>
-                </button>
-              ))}
+              {!count && <EmptyState title="조건에 맞는 타겟 업체가 없습니다." />}
+              {view === 'brand'
+                ? brandTable.table.rows.map((row) => (
+                    <button
+                      key={row.key}
+                      type="button"
+                      className="crm-prospect-mobile-row"
+                      onClick={() => select(row.prospect.id, row.index)}
+                    >
+                      <strong>{brandName(row)}</strong>
+                      <span>{row.prospect.name}</span>
+                      <span>
+                        {row.prospect.priority ? `${row.prospect.priority} · ` : ''}
+                        {prospectStatusLabels[row.prospect.status]} · 팔로워{' '}
+                        {(row.shop ?? row.prospect).followers?.toLocaleString('ko-KR') ?? '-'}
+                      </span>
+                    </button>
+                  ))
+                : companyTable.table.rows.map((row) => (
+                    <button
+                      key={row.id}
+                      type="button"
+                      className="crm-prospect-mobile-row"
+                      onClick={() => select(row.id)}
+                    >
+                      <strong>{row.name}</strong>
+                      <span>{row.aliases.join(' · ')}</span>
+                      <span>
+                        {row.priority ? `${row.priority} · ` : ''}
+                        {prospectStatusLabels[row.status]} · 팔로워{' '}
+                        {row.followers?.toLocaleString('ko-KR') ?? '-'}
+                      </span>
+                    </button>
+                  ))}
             </div>
-            {table.pagination && <Pagination {...table.pagination} />}
+            {pagination && <Pagination {...pagination} />}
           </>
         ) : (
-          <DataTable
-            label="영업 타겟팅 업체 목록"
-            {...table}
-            getRowId={(row) => row.id}
-            selectionMode="none"
-            activateOnClick
-            onRowActivate={(row) => setSelectedId(row.id)}
-            isHighlightedRow={(row) => row.id === selectedId}
-            emptyDescription="조건에 맞는 타겟 업체가 없습니다."
-            toolbar={
-              <ListToolbar title="조회 결과" count={sorted.length}>
+          (() => {
+            const toolbar = (
+              <ListToolbar title="조회 결과" count={count}>
+                {viewToggle}
                 <Button variant="primary" onClick={() => setEditing('new')}>
                   타겟 등록
                 </Button>
@@ -275,26 +299,50 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
                 >
                   삭제
                 </Button>
-                <Button
-                  disabled={!sorted.length}
-                  onClick={() =>
-                    void downloadExcel(
-                      '영업 타겟팅 업체',
-                      columns.map((col) => ({ title: col.title, width: col.width })),
-                      sorted.map((row) => columns.map((col) => col.getText(row))),
-                    ).catch((error) => setNotice(errorMessage(error)))
-                  }
-                >
+                <Button disabled={!count} onClick={() => void download()}>
                   XLSX 내려받기
                 </Button>
               </ListToolbar>
-            }
-          />
+            );
+            return view === 'brand' ? (
+              <DataTable
+                key="brand"
+                label="영업 타겟팅 브랜드 목록"
+                {...brandTable.table}
+                getRowId={(row) => row.key}
+                selectionMode="none"
+                activateOnClick
+                onRowActivate={(row) => select(row.prospect.id, row.index)}
+                isHighlightedRow={(row) =>
+                  row.prospect.id === selectedId && row.index === selectedShop
+                }
+                emptyDescription="조건에 맞는 브랜드가 없습니다."
+                toolbar={toolbar}
+              />
+            ) : (
+              <DataTable
+                key="company"
+                label="영업 타겟팅 업체 목록"
+                {...companyTable.table}
+                getRowId={(row) => row.id}
+                selectionMode="none"
+                activateOnClick
+                onRowActivate={(row) => select(row.id)}
+                isHighlightedRow={(row) => row.id === selectedId}
+                emptyDescription="조건에 맞는 타겟 업체가 없습니다."
+                toolbar={toolbar}
+              />
+            );
+          })()
         )}
         {!mobile &&
           (selected ? (
             <SidePanel label="타겟 업체 상세" title={selected.name} actions={actions}>
-              <ProspectDetails item={selected} settings={settings.data} />
+              <ProspectDetails
+                item={selected}
+                settings={settings.data}
+                shopIndex={view === 'brand' ? selectedShop : undefined}
+              />
             </SidePanel>
           ) : (
             <SidePanelState
@@ -305,8 +353,12 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
           ))}
       </div>
       {mobile && selected && (
-        <BottomSheet title={selected.name} onClose={() => setSelectedId('')} footer={actions}>
-          <ProspectDetails item={selected} settings={settings.data} />
+        <BottomSheet title={selected.name} onClose={() => select('')} footer={actions}>
+          <ProspectDetails
+            item={selected}
+            settings={settings.data}
+            shopIndex={view === 'brand' ? selectedShop : undefined}
+          />
           {selected.status !== 'converted' && (
             <Button variant="danger" disabled={remove.isPending} onClick={() => void destroy()}>
               타겟 삭제
@@ -319,7 +371,7 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
           item={editing === 'new' ? undefined : editing}
           onClose={() => setEditing(undefined)}
           onSaved={(row) => {
-            setSelectedId(row.id);
+            select(row.id, row.id === selectedId ? selectedShop : undefined);
             setNotice('타겟 업체를 저장했습니다.');
           }}
         />
@@ -329,7 +381,7 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
           item={converting}
           onClose={() => setConverting(undefined)}
           onSaved={(result) => {
-            setSelectedId(result.prospect.id);
+            select(result.prospect.id, selectedShop);
             setNotice(`${result.company.name} 관리 업체에 이관했습니다.`);
           }}
         />

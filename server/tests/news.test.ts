@@ -10,6 +10,7 @@ import {
   readPeriod,
   titleSimilarity,
 } from '../src/news.ts';
+import { readArticle } from '../src/news-article.ts';
 
 const article = (
   title: string,
@@ -200,4 +201,55 @@ test('유사 제목 정리는 수집 대상 업체끼리만 해 종료 업체의
     saved.changed.map((group) => [group.id, group.articles.map((item) => item.link)]),
     [['CO-open', ['https://b.com/2']]],
   );
+});
+
+test('원문 페이지에서 og 제목·이중 이스케이프된 요약·날짜 칸의 일자를 읽음', () => {
+  const html = `<html><head><title>사이트 이름</title>
+    <meta property="og:title" content="일본 화장품 유통 구조와 온&amp;middot;오프라인 통합 트렌드" />
+    <meta property="description" content="&amp;#39;수입 벤더-도매상&amp;#39;을 거치는 유통구조" /></head>
+    <body><ul><li class="date">
+      2026-10-01
+    </li></ul></body></html>`;
+  assert.deepEqual(readArticle(html), {
+    title: '일본 화장품 유통 구조와 온·오프라인 통합 트렌드',
+    summary: "'수입 벤더-도매상'을 거치는 유통구조",
+    publishedAt: '2026-10-01',
+  });
+  // 게시 일시 메타가 있으면 그 시각을 한국 날짜로 씀.
+  assert.equal(
+    readArticle('<meta property="article:published_time" content="2026-10-21T20:00:00Z" />')
+      .publishedAt,
+    '2026-10-22',
+  );
+});
+
+test('주요 기사는 달별 5건 정리·유사 제목 정리에서 지우지 않고, 다시 수집돼도 주요 표시를 유지함', () => {
+  const article = (id: string, publishedAt: string, title = `기사 ${id}`, important?: boolean) => ({
+    id,
+    title,
+    summary: '',
+    source: 'example.com',
+    publishedAt,
+    link: `https://example.com/${id}`,
+    ...(important ? { important } : {}),
+  });
+  const october = Array.from({ length: 6 }, (_, index) =>
+    article(`n${index}`, `2026-10-2${index}T00:00:00Z`, `서로 다른 제목 ${'가나다라마바'[index]}`),
+  );
+  const pinned = article('old', '2026-10-01T00:00:00Z', '주요 기사 제목', true);
+  const kept = capMonthly([...october, pinned]).map((item) => item.id);
+  assert.equal(kept.includes('old'), true);
+  assert.equal(kept.length, 6);
+
+  const groups = dropSimilar([
+    { articles: [article('new', '2026-10-09T00:00:00Z', '물류센터 신규 개소 발표')] },
+    { articles: [article('pin', '2026-10-01T00:00:00Z', '물류센터 신규 개소 발표', true)] },
+  ]);
+  assert.deepEqual(
+    groups.map((group) => group.articles.map((item) => item.id)),
+    [[], ['pin']],
+  );
+
+  const merged = mergeNews([pinned], [{ ...pinned }]);
+  assert.equal(merged[0].important, true);
 });

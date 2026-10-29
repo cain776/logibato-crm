@@ -2,7 +2,12 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseEnv } from 'node:util';
-import type { CompanyNews, ExcludedArticle, NewsArticle } from './domain.ts';
+import {
+  GENERAL_NEWS_ID,
+  type CompanyNews,
+  type ExcludedArticle,
+  type NewsArticle,
+} from './domain.ts';
 import { companies, companyNews } from './db.ts';
 import { badRequest, date, type Request, type Router } from './http.ts';
 import { HttpError, serialize } from './store.ts';
@@ -93,10 +98,18 @@ const entities: Record<string, string> = {
   quot: '"',
   apos: "'",
   nbsp: ' ',
+  middot: '·',
+  hellip: '…',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”',
+  ndash: '–',
+  mdash: '—',
 };
 
 /** `<b>` 강조를 지우고 문자 참조를 풂. 연속 공백은 하나로 줄임. */
-function clean(value = '') {
+export function clean(value = '') {
   return value
     .replace(/<[^>]*>/g, '')
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
@@ -109,7 +122,7 @@ function clean(value = '') {
     .trim();
 }
 
-function httpLink(value: string | undefined) {
+export function httpLink(value: string | undefined) {
   if (!value) return undefined;
   try {
     const url = new URL(value);
@@ -184,23 +197,50 @@ export function mergeNews(
 ) {
   const keysOf = (article: ExcludedArticle) => [article.link, titleKey(article.title)];
   const seen = new Set(excluded.flatMap(keysOf));
-  return [...fresh, ...previous].sort(newestFirst).filter((article) => {
-    const keys = keysOf(article);
-    if (keys.some((key) => seen.has(key))) return false;
-    keys.forEach((key) => seen.add(key));
-    return true;
-  });
+  // 저장 기사의 주요 표시·직접 등록 값은 같은 기사를 다시 수집해도 유지함.
+  const flags = new Map<string, Pick<NewsArticle, 'important' | 'manual'>>();
+  for (const article of previous)
+    if (article.important || article.manual)
+      keysOf(article).forEach((key) =>
+        flags.set(key, { important: article.important, manual: article.manual }),
+      );
+  return [...fresh, ...previous]
+    .sort(newestFirst)
+    .filter((article) => {
+      const keys = keysOf(article);
+      if (keys.some((key) => seen.has(key))) return false;
+      keys.forEach((key) => seen.add(key));
+      return true;
+    })
+    .map((article) => {
+      const flag = keysOf(article)
+        .map((key) => flags.get(key))
+        .find(Boolean);
+      return flag ? { ...article, ...flag } : article;
+    });
 }
 
-/** 업체와 관계없이 제목이 60% 이상 같은 기사는 최신 1건만 남김. 같은 일시면 앞의 업체가 남음. */
+/**
+ * 업체와 관계없이 제목이 60% 이상 같은 기사는 최신 1건만 남김. 같은 일시면 앞의 업체가 남음.
+ * 주요 기사는 늘 남기고, 주요 기사와 비슷한 다른 기사를 지움.
+ */
 export function dropSimilar<T extends { articles: NewsArticle[] }>(groups: T[]): T[] {
   const all = groups
     .flatMap((group, order) => group.articles.map((article) => ({ article, order })))
-    .sort((a, b) => newestFirst(a.article, b.article) || a.order - b.order);
+    .sort(
+      (a, b) =>
+        Number(!!b.article.important) - Number(!!a.article.important) ||
+        newestFirst(a.article, b.article) ||
+        a.order - b.order,
+    );
   const kept: string[] = [];
   const keep = new Set<NewsArticle>();
   for (const { article } of all) {
-    if (kept.some((title) => titleSimilarity(title, article.title) >= SIMILAR)) continue;
+    if (
+      !article.important &&
+      kept.some((title) => titleSimilarity(title, article.title) >= SIMILAR)
+    )
+      continue;
     kept.push(article.title);
     keep.add(article);
   }
@@ -210,10 +250,11 @@ export function dropSimilar<T extends { articles: NewsArticle[] }>(groups: T[]):
   }));
 }
 
-/** 업체 한 곳의 기사를 한국 기준 달마다 최신 5건만 남김. */
+/** 업체 한 곳의 기사를 한국 기준 달마다 최신 5건만 남김. 주요 기사는 세지 않고 늘 남김. */
 export function capMonthly(articles: NewsArticle[]) {
   const perMonth = new Map<string, number>();
   return [...articles].sort(newestFirst).filter((article) => {
+    if (article.important) return true;
     const month = kstDate(Date.parse(article.publishedAt)).slice(0, 7);
     const count = perMonth.get(month) ?? 0;
     perMonth.set(month, count + 1);
@@ -360,15 +401,17 @@ export function collectNews(user: string, period: NewsPeriod, now = new Date()) 
   });
 }
 
-/** 기사 한 건을 한 줄로 펼침. 종료 업체의 예전 기사는 보여주지 않음. */
+/** 기사 한 건을 한 줄로 펼침. 종료 업체의 예전 기사는 보여주지 않음. 업체 없음 기사(GENERAL)는 업체명을 비움. */
 async function newsList() {
   const [allCompanies, allNews] = await Promise.all([companies.all(), companyNews.all()]);
   const open = new Map(
     allCompanies.filter((item) => item.status !== 'closed').map((item) => [item.id, item.name]),
   );
+  open.set(GENERAL_NEWS_ID, '');
   const shown = allNews.filter((news) => open.has(news.id));
   return {
     collectedAt: shown
+      .filter((news) => news.id !== GENERAL_NEWS_ID)
       .map((news) => news.collectedAt)
       .sort()
       .at(-1),

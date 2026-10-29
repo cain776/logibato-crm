@@ -97,7 +97,13 @@ export type NewsArticle = {
   source: string;
   publishedAt: string;
   link: string;
+  /** 주요 기사(기획 5.9). 수집 정리에서 지우지 않음. */
+  important?: boolean;
+  /** 원문 주소로 직접 등록한 기사. */
+  manual?: boolean;
 };
+/** 업체와 관계없이 등록한 기사의 업체 칸 값임(서버 GENERAL_NEWS_ID). */
+export const GENERAL_NEWS_ID = 'GENERAL';
 /** 뉴스 수집 결과임. added는 새로 넣은 기사, removed는 유사 제목·달별 5건 정리로 빠진 기존 기사 수임. */
 export type NewsCollectResult = {
   from: string;

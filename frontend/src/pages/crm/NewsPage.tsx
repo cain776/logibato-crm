@@ -1,8 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Button, DataTable, FilterPanel, LoadingPopup, Select, Toast } from '../../design-system';
-import type { NewsArticle, NewsCollectResult } from '../../entities/crm/model';
+import {
+  GENERAL_NEWS_ID,
+  type NewsArticle,
+  type NewsCollectResult,
+} from '../../entities/crm/model';
 import { useCompanies, useNews, useSave } from '../../entities/crm/queries';
 import { useClientTable } from '../../entities/crm/table';
+import { ArticleDialog } from '../../features/news/ArticleDialog';
 import { NewsCollectDialog, type NewsPeriod } from '../../features/news/NewsCollectDialog';
 import { api, errorMessage } from '../../shared/api/client';
 import { koreanDate, koreanDateTime } from '../../shared/lib/files';
@@ -16,6 +21,8 @@ import './crm.css';
  * 업체 뉴스(기획 5.9)임. 한 줄이 기사 한 건이며 행을 누르면 오른쪽에 요약·원문 링크를 보여줌.
  * 뉴스 수집은 종료 업체를 뺀 전체 업체를 서버가 한 번에 수집함. 선택 기사는 URL(article)에 둠.
  * 업체와 관계없는 기사는 지울 수 있으며, 지운 기사는 서버가 제외 목록에 남겨 다시 수집해도 넣지 않음.
+ * 주요 기사: 오른쪽 카드에서 주요로 표시하고(제목 앞 ★), '주요 기사만'으로 거름. '기사 등록'으로 원문 주소를 직접 넣으며
+ * 업체를 비우면 업체 없음 기사로 같은 표에 보임.
  * 휴대폰(600px 이하)에서는 날짜별 카드 목록으로 보여주고 카드를 제자리에서 펼침(NewsMobile).
  */
 export function NewsPage({
@@ -30,10 +37,20 @@ export function NewsPage({
   const news = useNews();
   const [draft, setDraft] = useState('');
   const [companyId, setCompanyId] = useState('');
+  const [importantDraft, setImportantDraft] = useState('');
+  const [important, setImportant] = useState('');
+  const [registering, setRegistering] = useState(false);
   const [notice, setNotice] = useState('');
   const [choosing, setChoosing] = useState(false);
   const collect = useSave((period: NewsPeriod) =>
     api<NewsCollectResult>('POST', '/news/collect', period),
+  );
+  const mark = useSave((row: NewsArticle) =>
+    api<NewsArticle>(
+      'PUT',
+      `/news/${encodeURIComponent(row.companyId)}/articles/${encodeURIComponent(row.id)}/important`,
+      { important: !row.important },
+    ),
   );
   const remove = useSave((row: NewsArticle) =>
     api(
@@ -44,20 +61,29 @@ export function NewsPage({
 
   // 업체 목록을 못 불러오면 업체 선택지가 '전체 업체' 하나뿐이 되므로 기사 목록과 함께 오류로 보임.
   const newsFailure = news.error ?? companies.error ?? undefined;
-  const companyOptions = useMemo(
-    () => [
-      { value: '', label: '전체 업체' },
-      ...(companies.data ?? [])
+  const openCompanies = useMemo(
+    () =>
+      (companies.data ?? [])
         .filter((item) => item.status !== 'closed')
         .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
         .map((item) => ({ value: item.id, label: item.name })),
-    ],
     [companies.data],
+  );
+  const companyOptions = useMemo(
+    () => [
+      { value: '', label: '전체 업체' },
+      { value: GENERAL_NEWS_ID, label: '업체 없음' },
+      ...openCompanies,
+    ],
+    [openCompanies],
   );
   const columns = useMemo(() => newsColumns(), []);
   const rows = useMemo(
-    () => (news.data?.items ?? []).filter((row) => !companyId || row.companyId === companyId),
-    [news.data, companyId],
+    () =>
+      (news.data?.items ?? []).filter(
+        (row) => (!companyId || row.companyId === companyId) && (!important || row.important),
+      ),
+    [news.data, companyId, important],
   );
   const { table, sorted, resetPage } = useClientTable(
     rows,
@@ -83,6 +109,15 @@ export function NewsPage({
     });
   }
 
+  /** 주요 표시를 켜고 끔. */
+  function toggleImportant(row: NewsArticle) {
+    mark.mutate(row, {
+      onSuccess: () =>
+        setNotice(row.important ? '주요 기사에서 뺐습니다.' : '주요 기사로 표시했습니다.'),
+      onError: (failure) => setNotice(errorMessage(failure)),
+    });
+  }
+
   /** 기사 한 건을 지움. 보고 있던 기사를 지우면 오른쪽 카드를 비움. */
   function destroy(row: NewsArticle) {
     if (
@@ -103,6 +138,16 @@ export function NewsPage({
   const overlays = (
     <>
       {choosing && <NewsCollectDialog onClose={() => setChoosing(false)} onSubmit={run} />}
+      {registering && (
+        <ArticleDialog
+          companyOptions={openCompanies}
+          onClose={() => setRegistering(false)}
+          onSaved={(article) => {
+            setNotice('기사를 주요 기사로 등록했습니다.');
+            onSelect(article.id);
+          }}
+        />
+      )}
       {/* 전체 업체 수집은 10초~2분 걸리므로 화면을 덮어 처리 중임을 알림. */}
       {collect.isPending && <LoadingPopup message="뉴스를 수집하고 있습니다." />}
       {notice && <Toast message={notice} onClose={() => setNotice('')} />}
@@ -120,6 +165,14 @@ export function NewsPage({
             setDraft(next);
             setCompanyId(next);
           }}
+          important={important}
+          onImportantChange={(next) => {
+            setImportantDraft(next);
+            setImportant(next);
+          }}
+          onRegister={() => setRegistering(true)}
+          onToggleImportant={toggleImportant}
+          marking={mark.isPending}
           collectedAt={news.data?.collectedAt}
           loading={news.isPending}
           error={newsFailure ? errorMessage(newsFailure) : undefined}
@@ -144,11 +197,14 @@ export function NewsPage({
         onReset={() => {
           setDraft('');
           setCompanyId('');
+          setImportantDraft('');
+          setImportant('');
           resetPage();
         }}
         onSearch={(event) => {
           event.preventDefault();
           setCompanyId(draft);
+          setImportant(importantDraft);
           resetPage();
         }}
       >
@@ -158,6 +214,12 @@ export function NewsPage({
           value={draft}
           options={companyOptions}
           onValueChange={setDraft}
+        />
+        <Select
+          label="주요 기사"
+          value={importantDraft}
+          options={importantOptions}
+          onValueChange={setImportantDraft}
         />
       </FilterPanel>
       <div className="crm-split">
@@ -188,6 +250,7 @@ export function NewsPage({
                   최근 수집 {koreanDateTime(news.data.collectedAt)}
                 </span>
               )}
+              <Button onClick={() => setRegistering(true)}>기사 등록</Button>
               <Button
                 variant="primary"
                 disabled={collect.isPending}
@@ -205,12 +268,19 @@ export function NewsPage({
           failed={news.isError}
           deleting={remove.isPending}
           onDelete={destroy}
+          marking={mark.isPending}
+          onToggleImportant={toggleImportant}
         />
       </div>
       {overlays}
     </div>
   );
 }
+
+const importantOptions = [
+  { value: '', label: '전체 기사' },
+  { value: 'only', label: '주요 기사만' },
+];
 
 /** 고른 기사의 상세 카드임. 제목줄의 삭제는 확인 뒤 지우고, 자세히 보기와 본문의 원문 링크는 같은 원문을 새 탭으로 엶. */
 function ArticlePanel({
@@ -220,6 +290,8 @@ function ArticlePanel({
   failed,
   deleting,
   onDelete,
+  marking,
+  onToggleImportant,
 }: {
   articleId?: string;
   article?: NewsArticle;
@@ -227,6 +299,8 @@ function ArticlePanel({
   failed: boolean;
   deleting: boolean;
   onDelete: (article: NewsArticle) => void;
+  marking: boolean;
+  onToggleImportant: (article: NewsArticle) => void;
 }) {
   const label = '기사 상세';
   if (!articleId)
@@ -252,10 +326,17 @@ function ArticlePanel({
   return (
     <SidePanel
       label={label}
-      title={article.companyName}
-      heading={article.title}
+      title={article.companyName || '업체 없음'}
+      heading={`${article.important ? '★ ' : ''}${article.title}`}
       actions={
         <>
+          <Button
+            aria-pressed={!!article.important}
+            disabled={marking}
+            onClick={() => onToggleImportant(article)}
+          >
+            {article.important ? '주요 해제' : '주요'}
+          </Button>
           <Button variant="danger" disabled={deleting} onClick={() => onDelete(article)}>
             삭제
           </Button>

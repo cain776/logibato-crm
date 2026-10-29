@@ -1408,3 +1408,63 @@ test('주간 보고 가져오기는 모든 행을 먼저 검사해 실패하면 
   assert.equal(names.includes('새로운검사상사'), false);
   assert.equal((await call('GET', '/api/cases')).body.items.length, before);
 });
+
+test('기사를 원문 주소로 직접 등록하면 주요 기사로 들어가고, 업체를 비우면 업체 없음 기사가 됨', async () => {
+  const company = await call('POST', '/api/companies', {
+    name: '주요기사상사',
+    category: '화주',
+    ownerId: 'US-01',
+  });
+  const general = await call('POST', '/api/news/articles', {
+    link: 'https://dream.kotra.or.kr/news?id=1',
+    title: '일본 화장품 시장 진출 전략',
+    summary: '유통 구조 요약',
+    publishedAt: '2026-10-01',
+  });
+  assert.equal(general.status, 201);
+  assert.deepEqual(
+    [general.body.companyId, general.body.important, general.body.manual, general.body.source],
+    ['GENERAL', true, true, 'dream.kotra.or.kr'],
+  );
+  const own = await call('POST', '/api/news/articles', {
+    link: 'https://news.example.com/2',
+    title: '주요기사상사 투자 유치',
+    publishedAt: '2026-10-02',
+    companyId: company.body.id,
+  });
+  assert.equal(own.body.companyName, '주요기사상사');
+  const duplicate = await call('POST', '/api/news/articles', {
+    link: 'https://dream.kotra.or.kr/news?id=1',
+    title: '같은 기사',
+    publishedAt: '2026-10-01',
+  });
+  assert.deepEqual([duplicate.status, duplicate.body.code], [409, 'DUPLICATE']);
+  assert.equal(
+    (
+      await call('POST', '/api/news/articles', {
+        link: 'ftp://x/1',
+        title: 'x',
+        publishedAt: '2026-10-01',
+      })
+    ).status,
+    400,
+  );
+
+  const list = (await call('GET', '/api/news')).body.items;
+  const row = list.find((item: any) => item.id === general.body.id);
+  assert.deepEqual([row.companyId, row.companyName, row.important], ['GENERAL', '', true]);
+
+  const off = await call('PUT', `/api/news/GENERAL/articles/${general.body.id}/important`, {
+    important: false,
+  });
+  assert.equal(off.body.important, undefined);
+  assert.equal(
+    (await call('PUT', `/api/news/GENERAL/articles/none/important`, { important: true })).status,
+    404,
+  );
+  // 원문 불러오기는 내부망·로컬 주소를 대신 받지 않음.
+  const local = await call('POST', '/api/news/preview', {
+    link: 'http://127.0.0.1:5187/api/health',
+  });
+  assert.equal(local.status, 400);
+});

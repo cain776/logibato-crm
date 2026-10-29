@@ -15,7 +15,14 @@ export type NewsArticle = {
   source: string;
   publishedAt: string;
   link: string;
+  /** 주요 기사(기획 5.9). 수집 정리(유사 제목·달별 5건)에서 지우지 않음. */
+  important?: boolean;
+  /** 원문 주소로 직접 등록한 기사. */
+  manual?: boolean;
 };
+
+/** 업체와 관계없이 등록한 기사를 모아 두는 업체 뉴스 건의 ID임. */
+export const GENERAL_NEWS_ID = 'GENERAL';
 
 /** 삭제한 기사임. 지난 기간도 다시 수집할 수 있어 기한 없이 남기며, 같은 링크·같은 제목은 다시 넣지 않음. */
 export type ExcludedArticle = Pick<NewsArticle, 'title' | 'link' | 'publishedAt'>;

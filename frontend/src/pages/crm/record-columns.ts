@@ -212,8 +212,17 @@ export function companyColumns(settings: Settings | undefined) {
 export function newsColumns() {
   return [
     column<NewsArticle>('publishedAt', '기사일자', 100, (row) => koreanDate(row.publishedAt)),
-    column<NewsArticle>('companyName', '업체명', 140, (row) => row.companyName),
-    column<NewsArticle>('title', '기사제목', 360, (row) => row.title, { grow: 1 }),
+    column<NewsArticle>('companyName', '업체명', 140, (row) => row.companyName || '업체 없음'),
+    // 주요 기사는 제목 앞에 ★를 붙임.
+    column<NewsArticle>(
+      'title',
+      '기사제목',
+      360,
+      (row) => `${row.important ? '★ ' : ''}${row.title}`,
+      {
+        grow: 1,
+      },
+    ),
   ];
 }
 

@@ -28,11 +28,22 @@ export function NewsMobile({
   collecting,
   onDelete,
   deleting,
+  important,
+  onImportantChange,
+  onRegister,
+  onToggleImportant,
+  marking,
 }: {
   rows: readonly NewsArticle[];
   companyOptions: readonly SelectOption[];
   companyId: string;
   onCompanyChange: (companyId: string) => void;
+  /** 'only'면 주요 기사만 봄. */
+  important: string;
+  onImportantChange: (important: string) => void;
+  onRegister: () => void;
+  onToggleImportant: (article: NewsArticle) => void;
+  marking: boolean;
   collectedAt?: string;
   loading: boolean;
   error?: string;
@@ -68,6 +79,7 @@ export function NewsMobile({
     else groups.push({ date, rows: [row] });
   }
   const companyLabel = companyOptions.find((option) => option.value === companyId)?.label;
+  const filterCount = (companyId ? 1 : 0) + (important ? 1 : 0);
 
   return (
     <div className="crm-m">
@@ -85,37 +97,49 @@ export function NewsMobile({
           </label>
           <Button
             className="crm-m-filter"
-            aria-label={companyId ? `필터 1개 적용 (${companyLabel})` : '필터'}
+            aria-label={filterCount ? `필터 ${filterCount}개 적용` : '필터'}
             onClick={() => setFiltering(true)}
           >
             <Icon name="settings" aria-hidden />
             필터
-            {companyId && <span className="crm-m-filter-count">1</span>}
+            {filterCount > 0 && <span className="crm-m-filter-count">{filterCount}</span>}
           </Button>
         </div>
-        {companyId && (
+        {filterCount > 0 && (
           <div className="crm-m-chips" role="group" aria-label="적용한 조건">
-            <button
-              type="button"
-              className="crm-m-chip"
-              aria-pressed
-              onClick={() => onCompanyChange('')}
-            >
-              {companyLabel}
-              <Icon name="close" size="sm" aria-hidden />
-            </button>
+            {companyId && (
+              <button
+                type="button"
+                className="crm-m-chip"
+                aria-pressed
+                onClick={() => onCompanyChange('')}
+              >
+                {companyLabel}
+                <Icon name="close" size="sm" aria-hidden />
+              </button>
+            )}
+            {important && (
+              <button
+                type="button"
+                className="crm-m-chip"
+                aria-pressed
+                onClick={() => onImportantChange('')}
+              >
+                주요 기사만
+                <Icon name="close" size="sm" aria-hidden />
+              </button>
+            )}
           </div>
         )}
         <div className="crm-m-toolbar crm-m-toolbar--spaced">
           <strong>
             조회 결과 <span>{filtered.length.toLocaleString('ko-KR')}건</span>
           </strong>
-          <Button
-            variant="primary"
-            className="crm-m-register"
-            disabled={collecting}
-            onClick={onCollect}
-          >
+          <Button className="crm-m-register" onClick={onRegister}>
+            기사 등록
+          </Button>
+          {/* 오른쪽 끝에 기사 등록 · 뉴스 수집을 나란히 둠(앞 버튼만 밀어 붙임). */}
+          <Button variant="primary" disabled={collecting} onClick={onCollect}>
             {collecting ? '수집 중' : '뉴스 수집'}
           </Button>
         </div>
@@ -155,12 +179,12 @@ export function NewsMobile({
                           onClick={() => onToggle(row.id)}
                         >
                           <span className="crm-m-card-title">
-                            <strong>{row.companyName}</strong>
+                            <strong>{row.companyName || '업체 없음'}</strong>
                             <span className="crm-m-meta">{row.source}</span>
                             <Icon name="chevron" size="sm" className="crm-m-chevron" aria-hidden />
                           </span>
                           <span className={`crm-m-news-title${open ? ' is-open' : ''}`}>
-                            {row.title}
+                            {row.important ? `★ ${row.title}` : row.title}
                           </span>
                         </button>
                         <Expand open={open}>
@@ -184,6 +208,13 @@ export function NewsMobile({
                                   onClick={() => openArticle(row)}
                                 >
                                   자세히 보기
+                                </Button>
+                                <Button
+                                  aria-pressed={!!row.important}
+                                  disabled={marking}
+                                  onClick={() => onToggleImportant(row)}
+                                >
+                                  {row.important ? '주요 해제' : '주요'}
                                 </Button>
                                 <Button
                                   variant="ghost"
@@ -212,8 +243,10 @@ export function NewsMobile({
         <CompanySheet
           options={companyOptions}
           value={companyId}
-          onApply={(next) => {
+          important={important}
+          onApply={(next, nextImportant) => {
             onCompanyChange(next);
+            onImportantChange(nextImportant);
             setFiltering(false);
           }}
           onClose={() => setFiltering(false)}
@@ -223,27 +256,37 @@ export function NewsMobile({
   );
 }
 
-/** 필터 바텀시트임. 웹 검색 조건과 같은 업체 선택 하나임. */
+/** 필터 바텀시트임. 웹 검색 조건과 같은 업체·주요 기사 선택임. */
 function CompanySheet({
   options,
   value,
+  important,
   onApply,
   onClose,
 }: {
   options: readonly SelectOption[];
   value: string;
-  onApply: (companyId: string) => void;
+  important: string;
+  onApply: (companyId: string, important: string) => void;
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState(value);
+  const [importantDraft, setImportantDraft] = useState(important);
   return (
     <BottomSheet
       title="검색 조건"
       onClose={onClose}
       footer={
         <>
-          <Button onClick={() => setDraft('')}>초기화</Button>
-          <Button variant="primary" onClick={() => onApply(draft)}>
+          <Button
+            onClick={() => {
+              setDraft('');
+              setImportantDraft('');
+            }}
+          >
+            초기화
+          </Button>
+          <Button variant="primary" onClick={() => onApply(draft, importantDraft)}>
             조회
           </Button>
         </>
@@ -256,6 +299,16 @@ function CompanySheet({
         value={draft}
         options={options}
         onValueChange={setDraft}
+      />
+      <Select
+        label="주요 기사"
+        showLabel
+        value={importantDraft}
+        options={[
+          { value: '', label: '전체 기사' },
+          { value: 'only', label: '주요 기사만' },
+        ]}
+        onValueChange={setImportantDraft}
       />
     </BottomSheet>
   );

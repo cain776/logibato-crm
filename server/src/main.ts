@@ -5,6 +5,7 @@ import path from 'node:path';
 import { authorizeRequest } from './auth-session.ts';
 import { Router, sendJson } from './http.ts';
 import { runMigrations } from './migrate.ts';
+import { registerNewsArticleRoutes } from './news-article.ts';
 import { registerNewsRoutes } from './news.ts';
 import { registerCoreRoutes } from './routes-core.ts';
 import { registerExtraRoutes } from './routes-extra.ts';
@@ -33,6 +34,7 @@ registerCoreRoutes(router);
 registerExtraRoutes(router);
 registerQuoteRoutes(router);
 registerNewsRoutes(router);
+registerNewsArticleRoutes(router);
 
 /** 빌드한 프런트가 있으면 같은 포트에서 제공함. 개발 중에는 Vite(5177)가 /api를 이 서버로 넘김. */
 async function serveFrontend(url: string, response: import('node:http').ServerResponse) {

@@ -16,3 +16,22 @@
   align-items: center;
   gap: var(--lb-space-2);
 }
+
+/* ── 주요 기사 등록 팝업 ─────────────────────────────── */
+.crm-news-article-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+}
+/* 원문 주소 칸 오른쪽 끝에 불러오기 버튼을 붙임. */
+.crm-news-article-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--lb-space-2);
+  align-items: end;
+}
+.crm-news-article-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lb-space-3);
+}

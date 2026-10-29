@@ -179,12 +179,17 @@ export function NewsMobile({
                           onClick={() => onToggle(row.id)}
                         >
                           <span className="crm-m-card-title">
-                            <strong>{row.companyName || '업체 없음'}</strong>
+                            <strong>{row.companyName || '업계 동향'}</strong>
+                            {row.important && (
+                              <span className="crm-news-stars" aria-label="주요 기사">
+                                ★★★
+                              </span>
+                            )}
                             <span className="crm-m-meta">{row.source}</span>
                             <Icon name="chevron" size="sm" className="crm-m-chevron" aria-hidden />
                           </span>
                           <span className={`crm-m-news-title${open ? ' is-open' : ''}`}>
-                            {row.important ? `★ ${row.title}` : row.title}
+                            {row.title}
                           </span>
                         </button>
                         <Expand open={open}>

@@ -21,8 +21,8 @@ import './crm.css';
  * 업체 뉴스(기획 5.9)임. 한 줄이 기사 한 건이며 행을 누르면 오른쪽에 요약·원문 링크를 보여줌.
  * 뉴스 수집은 종료 업체를 뺀 전체 업체를 서버가 한 번에 수집함. 선택 기사는 URL(article)에 둠.
  * 업체와 관계없는 기사는 지울 수 있으며, 지운 기사는 서버가 제외 목록에 남겨 다시 수집해도 넣지 않음.
- * 주요 기사: 오른쪽 카드에서 주요로 표시하고(제목 앞 ★), '주요 기사만'으로 거름. '기사 등록'으로 원문 주소를 직접 넣으며
- * 업체를 비우면 업체 없음 기사로 같은 표에 보임.
+ * 주요 기사: 오른쪽 카드에서 주요로 표시하고(초록 ★★★), '주요 기사만'으로 거름. '기사 등록'으로 원문 주소를 직접 넣으며
+ * 업체를 비우면 업계 동향 기사로 같은 표에 보임.
  * 휴대폰(600px 이하)에서는 날짜별 카드 목록으로 보여주고 카드를 제자리에서 펼침(NewsMobile).
  */
 export function NewsPage({
@@ -72,7 +72,7 @@ export function NewsPage({
   const companyOptions = useMemo(
     () => [
       { value: '', label: '전체 업체' },
-      { value: GENERAL_NEWS_ID, label: '업체 없음' },
+      { value: GENERAL_NEWS_ID, label: '업계 동향' },
       ...openCompanies,
     ],
     [openCompanies],
@@ -326,8 +326,15 @@ function ArticlePanel({
   return (
     <SidePanel
       label={label}
-      title={article.companyName || '업체 없음'}
-      heading={`${article.important ? '★ ' : ''}${article.title}`}
+      title={article.companyName || '업계 동향'}
+      heading={article.title}
+      badges={
+        article.important ? (
+          <span className="crm-news-stars" aria-label="주요 기사">
+            ★★★
+          </span>
+        ) : undefined
+      }
       actions={
         <>
           <Button

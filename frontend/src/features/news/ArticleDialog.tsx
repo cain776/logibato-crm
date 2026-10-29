@@ -47,14 +47,14 @@ function Frame({
 
 /**
  * 주요 기사 등록 창임(기획 5.9). 원문 주소를 붙여 넣고 '불러오기'로 제목·요약·언론사·기사일자를 채운 뒤 고쳐서 등록함.
- * 업체는 고르거나 비워 둠(비우면 업체 없음 기사). 등록한 기사는 주요 기사로 시작함.
+ * 업체는 고르거나 비워 둠(비우면 업계 동향 기사). 등록한 기사는 주요 기사로 시작함.
  */
 export function ArticleDialog({
   companyOptions,
   onClose,
   onSaved,
 }: {
-  /** '업체 없음'은 빈 값이며 이 창이 맨 앞에 더함. */
+  /** '업계 동향'(업체 없음)은 빈 값이며 이 창이 맨 앞에 더함. */
   companyOptions: readonly SelectOption[];
   onClose: () => void;
   onSaved: (article: NewsArticle) => void;
@@ -167,11 +167,11 @@ export function ArticleDialog({
           showLabel
           searchable
           value={draft.companyId}
-          options={[{ value: '', label: '업체 없음' }, ...companyOptions]}
+          options={[{ value: '', label: '업계 동향 (업체 없음)' }, ...companyOptions]}
           onValueChange={(companyId) => change({ companyId })}
         />
         <p className="lb-help-text lb-help-text--plain">
-          등록한 기사는 주요 기사로 표시됩니다. 업체를 비우면 업체와 관계없는 기사로 함께 보입니다.
+          등록한 기사는 주요 기사로 표시됩니다. 업체를 비우면 업계 동향 기사로 함께 보입니다.
         </p>
         {error && <InlineMessage>{error}</InlineMessage>}
       </div>

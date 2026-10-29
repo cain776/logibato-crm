@@ -16,12 +16,14 @@ import { TextArea } from '../../shared/form/TextArea';
 import { useMobile } from '../../shared/lib/media';
 import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import { AddressSearchButton } from './address-search/AddressSearchButton';
+import { BrandEditor } from './BrandEditor';
 import { ContactCardsEditor } from './ContactCardsEditor';
 import './companies.css';
 
 export type CompanyDraft = {
   name: string;
-  aliases: string;
+  /** 업체가 가진 브랜드(저장 값 aliases). 주간 보고 가져오기에서 업체를 찾을 때도 씀. */
+  aliases: string[];
   category: string;
   country: string;
   industry: string;
@@ -50,7 +52,7 @@ const splitList = (value: string) =>
 export function toCompanyDraft(company?: Company): CompanyDraft {
   return {
     name: company?.name ?? '',
-    aliases: joinList(company?.aliases),
+    aliases: company?.aliases ?? [],
     category: company?.category ?? '',
     country: company?.country ?? '',
     industry: company?.industry ?? '',
@@ -72,7 +74,6 @@ export function toCompanyDraft(company?: Company): CompanyDraft {
 
 export const toCompanyPayload = (draft: CompanyDraft) => ({
   ...draft,
-  aliases: splitList(draft.aliases),
   competitors: splitList(draft.competitors),
   contacts: draft.contacts.filter((contact) => contact.name.trim()),
 });
@@ -164,15 +165,6 @@ export function CompanyBasicFields({
           onValueChange={(status) => onChange({ status: status as CompanyStatus })}
         />
       </FieldRow>
-      <FieldRow layout={layout} label="별칭">
-        <TextInput
-          label="별칭"
-          showLabel={stacked}
-          placeholder="쉼표로 구분 · 주간 보고의 다른 표기"
-          value={draft.aliases}
-          onChange={(event) => onChange({ aliases: event.target.value })}
-        />
-      </FieldRow>
       <FieldRow layout={layout} label="국가">
         <TextInput
           label="국가"
@@ -206,6 +198,15 @@ export function CompanyBasicFields({
           showLabel={stacked}
           value={draft.website}
           onChange={(event) => onChange({ website: event.target.value })}
+        />
+      </FieldRow>
+      {/* 브랜드는 주소 위 한 줄 전체를 씀. 추가·삭제로 관리함. */}
+      <FieldRow layout={layout} label="브랜드" wide>
+        <BrandEditor
+          brands={draft.aliases}
+          onChange={(aliases) => onChange({ aliases })}
+          showLabel={stacked}
+          className={stacked ? 'crm-form-wide' : undefined}
         />
       </FieldRow>
       {/* 주소는 관리자·WMS 회사정보와 같이 우편번호(찾기)·기본주소·상세주소로 나눔. 해외 주소는 직접 입력함. */}

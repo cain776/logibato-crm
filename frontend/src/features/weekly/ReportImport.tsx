@@ -250,7 +250,9 @@ export function ReportImport({
                         )}
                         <span className="crm-preview-badges">
                           {row.duplicate && <StatusBadge tone="danger">중복</StatusBadge>}
-                          {row.matchedBy === 'alias' && <StatusBadge tone="info">별칭</StatusBadge>}
+                          {row.matchedBy === 'alias' && (
+                            <StatusBadge tone="info">브랜드</StatusBadge>
+                          )}
                           {!row.companyId && <StatusBadge>신규</StatusBadge>}
                         </span>
                       </div>

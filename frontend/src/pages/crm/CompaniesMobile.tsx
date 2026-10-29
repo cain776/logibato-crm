@@ -119,8 +119,8 @@ export function CompaniesMobile({
             <Icon name="search" aria-hidden />
             <input
               type="search"
-              placeholder="업체명·별칭"
-              aria-label="업체명·별칭·상대 담당자"
+              placeholder="업체명·브랜드"
+              aria-label="업체명·브랜드·상대 담당자"
               value={filters.keyword}
               onChange={(event) => set({ keyword: event.target.value })}
             />

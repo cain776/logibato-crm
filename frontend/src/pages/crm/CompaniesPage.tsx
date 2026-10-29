@@ -230,7 +230,7 @@ export function CompaniesPage({
           onValueChange={(owner) => setDraft({ ...draft, owner })}
         />
         <KeywordSearch
-          label="업체명·별칭·상대 담당자"
+          label="업체명·브랜드·상대 담당자"
           value={draft.keyword}
           onChange={(keyword) => setDraft({ ...draft, keyword })}
         />

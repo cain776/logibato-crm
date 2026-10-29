@@ -46,7 +46,7 @@ function contacts(value: unknown): Contact[] {
 function companyInput(body: Body): Omit<Company, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'> {
   return {
     name: text(body.name, '업체명', true, 100)!,
-    aliases: list(body.aliases, '별칭'),
+    aliases: list(body.aliases, '브랜드'),
     category: text(body.category, '분류', true, 50)!,
     country: text(body.country, '국가', false, 20),
     industry: text(body.industry, '업종', false, 100),

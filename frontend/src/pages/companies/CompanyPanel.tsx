@@ -34,7 +34,7 @@ export function CompanyPanel({
   const edit = useCompanyEdit(companyId, onNotice);
   useDirtyGuard(edit.dirty, onDirtyChange);
 
-  const label = '업체 정보';
+  const label = '관리 업체 정보';
   if (!companyId)
     return (
       <SidePanelState

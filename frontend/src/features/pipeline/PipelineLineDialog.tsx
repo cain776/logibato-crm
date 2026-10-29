@@ -111,7 +111,9 @@ export function PipelineLineDialog({
           searchable
           className="crm-pipeline-wide"
           value={draft.companyId}
-          placeholder={companies.length ? '업체 선택' : '업체 정보에서 업체를 먼저 등록해주세요.'}
+          placeholder={
+            companies.length ? '업체 선택' : '관리 업체 정보에서 업체를 먼저 등록해주세요.'
+          }
           options={companies.map((item) => ({ value: item.id, label: item.name }))}
           onValueChange={(companyId) => {
             const picked = companies.find((item) => item.id === companyId);
@@ -195,7 +197,7 @@ export function PipelineLineDialog({
   return mobile ? (
     <BottomSheet
       title="파이프라인 등록"
-      intro="업체 정보에 등록된 업체를 골라 사업·서비스 한 줄을 만듭니다. 같은 업체·사업·서비스 줄이 있으면 등록할 수 없습니다."
+      intro="관리 업체 정보에 등록된 업체를 골라 사업·서비스 한 줄을 만듭니다. 같은 업체·사업·서비스 줄이 있으면 등록할 수 없습니다."
       footer={footer}
       onClose={onClose}
     >

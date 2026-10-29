@@ -111,7 +111,7 @@ export function CompaniesPage({
 
   function exportRows() {
     void downloadExcel(
-      '업체정보',
+      '관리 업체 정보',
       columns.map((col) => ({ title: col.title, width: col.width })),
       sorted.map((row) => columns.map((col) => col.getText(row))),
     ).catch((failure) => setNotice(errorMessage(failure)));

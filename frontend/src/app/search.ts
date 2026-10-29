@@ -8,7 +8,7 @@ export const menus = [
   { id: 'reports', title: '실적·예측', group: 'sales' },
   { id: 'weekly', title: '업체 점검', group: 'sales' },
   { id: 'news', title: '업체 뉴스', group: 'sales' },
-  { id: 'companies', title: '업체 정보', group: 'master' },
+  { id: 'companies', title: '관리 업체 정보', group: 'master' },
   { id: 'accounts', title: '계정관리', group: 'settings' },
   { id: 'profile', title: '내 계정', group: 'settings' },
   { id: 'backup', title: '백업', group: 'settings' },

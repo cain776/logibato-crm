@@ -209,7 +209,7 @@ export function PipelineMobileDetail({
           파이프라인 수정
         </Button>
         <Button variant="link" onClick={() => onOpenCompany(row.id)}>
-          업체 정보
+          관리 업체 정보
         </Button>
         <Button
           variant="ghost"

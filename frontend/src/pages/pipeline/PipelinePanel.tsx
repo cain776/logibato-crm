@@ -120,7 +120,7 @@ export function PipelinePanel({
         label={label}
         actions={actions}
         message="목록에서 업체를 선택해주세요."
-        description="행을 누르면 고객화 정보와 활동을 이곳에 보여줍니다. 업체 정보에서 등록한 업체는 New Lead로 목록에 올라옵니다."
+        description="행을 누르면 고객화 정보와 활동을 이곳에 보여줍니다. 관리 업체 정보에서 등록한 업체는 New Lead로 목록에 올라옵니다."
       />
     );
 
@@ -147,7 +147,7 @@ export function PipelinePanel({
             <StatusBadge tone="success">{statusLabels.operating}</StatusBadge>
           )}
           <Button variant="link" onClick={() => onOpenCompany(company.id)}>
-            업체 정보
+            관리 업체 정보
           </Button>
         </>
       }

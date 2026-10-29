@@ -170,7 +170,7 @@ export function CaseDialog({
           </>
         ) : !item && !companies.length ? (
           <InlineMessage>
-            등록된 업체가 없습니다. 업체 정보에서 업체를 먼저 등록해주세요.
+            등록된 업체가 없습니다. 관리 업체 정보에서 업체를 먼저 등록해주세요.
           </InlineMessage>
         ) : companyId && (item || company) ? (
           <CaseForm

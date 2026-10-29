@@ -7,7 +7,7 @@ const tabs: { id: MenuId; label: string; icon: IconName }[] = [
   { id: 'pipeline', label: '파이프라인', icon: 'list' },
   { id: 'activities', label: '활동·일정', icon: 'clock' },
   { id: 'weekly', label: '업체 점검', icon: 'calendar' },
-  { id: 'companies', label: '업체 정보', icon: 'store' },
+  { id: 'companies', label: '관리 업체 정보', icon: 'store' },
 ];
 
 /**
@@ -26,13 +26,14 @@ export function MobileTabBar({
       {tabs.map((tab) => (
         <button
           key={tab.id}
+          data-menu={tab.id}
           type="button"
           aria-current={tab.id === active ? 'page' : undefined}
           onClick={() => onNavigate(tab.id)}
         >
           <span className="crm-tabbar-item">
             <Icon name={tab.icon} size="lg" aria-hidden />
-            {tab.label}
+            <span className="crm-tabbar-label">{tab.label}</span>
           </span>
         </button>
       ))}

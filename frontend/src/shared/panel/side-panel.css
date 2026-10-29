@@ -1,5 +1,5 @@
 /* 목록·상세 분할 화면과 오른쪽 카드(SidePanel)임. 여러 메뉴가 함께 씀. */
-/* 목록·상세 분할 화면(파이프라인 7:3, 업체 정보 6:4)임. 기준은 WMS 공지사항 화면임. */
+/* 목록·상세 분할 화면(파이프라인 7:3, 관리 업체 정보·영업 타겟팅 업체 66:34)임. 기준은 WMS 공지사항 화면임. */
 .crm-split {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(360px, 3fr);
@@ -9,7 +9,7 @@
   min-height: 360px;
 }
 .crm-split--wide-panel {
-  grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
+  grid-template-columns: minmax(0, 33fr) minmax(360px, 17fr);
 }
 .crm-split > * {
   min-width: 0;

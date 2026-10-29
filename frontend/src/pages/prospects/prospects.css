@@ -1,0 +1,66 @@
+.crm-prospect-summary,
+.crm-prospect-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lb-space-2) var(--lb-space-5);
+}
+.crm-prospect-summary {
+  color: var(--lb-color-text-secondary);
+}
+.crm-prospect-summary strong {
+  color: var(--lb-color-primary);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-prospect-links a {
+  color: var(--lb-color-primary);
+}
+.crm-prospect-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  overflow-wrap: anywhere;
+}
+.crm-prospect-sources summary {
+  cursor: pointer;
+  color: var(--lb-color-primary);
+}
+.crm-prospect-sources dl > div {
+  padding-block: var(--lb-space-2);
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+}
+.crm-prospect-sources dt {
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+}
+.crm-prospect-sources dd {
+  margin: var(--lb-space-1) 0 0;
+  white-space: pre-wrap;
+}
+.crm-prospect-mobile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.crm-prospect-mobile-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.crm-prospect-mobile-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-1);
+  width: 100%;
+  padding: var(--lb-space-3);
+  border: 0;
+  border-bottom: 1px solid var(--lb-color-border-subtle);
+  background: var(--lb-color-bg);
+  color: var(--lb-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-prospect-mobile-row > span {
+  color: var(--lb-color-text-secondary);
+}

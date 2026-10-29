@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, Icon, TextInput } from '../../design-system';
+import './brand-editor.css';
 
 /**
  * 업체가 가진 브랜드 목록 편집임(저장 값은 업체의 aliases). 이름을 적고 추가하며 칩의 ×로 지움.

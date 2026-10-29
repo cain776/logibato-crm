@@ -96,6 +96,24 @@ export function CompanyPanel({
           <PanelSection title="영업 정보">
             <ProfileFields columns={2} items={companySalesItems(company, settings.data)} />
           </PanelSection>
+          {!!detail.data.prospects?.length && (
+            <PanelSection title="영업 타겟 이관 이력">
+              {detail.data.prospects.map((item) => (
+                <ProfileFields
+                  key={item.id}
+                  columns={2}
+                  items={[
+                    ['브랜드·타겟', item.name],
+                    ['샵명', item.shopName],
+                    ['컨택일', item.contactedAt],
+                    ['원문 이메일', item.email],
+                    ['원문 연락처', item.phone],
+                    ['컨택 내용', item.contactNote, 'multiline'],
+                  ]}
+                />
+              ))}
+            </PanelSection>
+          )}
           {/* 담당자가 없어도 표 머리는 유지하고 빈 목록 안내를 표 안에 둠. */}
           <PanelSection title="상대 담당자">
             <table className="lb-simple-table">

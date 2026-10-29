@@ -16,7 +16,7 @@ import { TextArea } from '../../shared/form/TextArea';
 import { useMobile } from '../../shared/lib/media';
 import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import { AddressSearchButton } from './address-search/AddressSearchButton';
-import { BrandEditor } from './BrandEditor';
+import { BrandEditor } from '../../shared/form/BrandEditor';
 import { ContactCardsEditor } from './ContactCardsEditor';
 import './companies.css';
 

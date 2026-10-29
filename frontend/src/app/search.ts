@@ -2,6 +2,7 @@
 
 export const menus = [
   { id: 'dashboard', title: '대시보드', group: 'sales' },
+  { id: 'prospects', title: '영업 타겟팅 업체', group: 'sales' },
   { id: 'pipeline', title: '파이프라인', group: 'sales' },
   { id: 'activities', title: '활동·일정', group: 'sales' },
   { id: 'quotes', title: '견적·계약', group: 'sales' },

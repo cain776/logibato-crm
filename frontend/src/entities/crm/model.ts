@@ -53,6 +53,7 @@ export type BusinessPipelineView = BusinessPipeline & {
 
 export type Company = Base &
   Pipeline & {
+    prospectIds?: string[];
     businessPipelines?: BusinessPipeline[];
     name: string;
     aliases: string[];

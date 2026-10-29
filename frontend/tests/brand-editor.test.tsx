@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, test } from 'vitest';
-import { BrandEditor } from '../src/features/companies/BrandEditor';
+import { BrandEditor } from '../src/shared/form/BrandEditor';
 
 function Harness({ initial }: { initial: string[] }) {
   const [brands, setBrands] = useState(initial);

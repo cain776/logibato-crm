@@ -8,6 +8,7 @@ import './settings.css';
 
 const collectionLabels: Record<string, string> = {
   companies: '업체',
+  prospects: '영업 타겟팅 업체',
   cases: '활동',
   activities: '진행 업데이트',
   'weekly-reports': '주간 보고',

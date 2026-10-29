@@ -1,5 +1,5 @@
 // CRM 저장 자료의 형태와 파생 값 계산임. 날짜 계산은 dates.ts, 화면 표시 문구는 프런트 entities가 소유함.
-import { today } from './dates.ts';
+import { today } from "./dates.ts";
 
 export type Base = {
   id: string;
@@ -23,10 +23,13 @@ export type NewsArticle = {
 };
 
 /** 업체와 관계없이 등록한 기사를 모아 두는 업체 뉴스 건의 ID임. */
-export const GENERAL_NEWS_ID = 'GENERAL';
+export const GENERAL_NEWS_ID = "GENERAL";
 
 /** 삭제한 기사임. 지난 기간도 다시 수집할 수 있어 기한 없이 남기며, 같은 링크·같은 제목은 다시 넣지 않음. */
-export type ExcludedArticle = Pick<NewsArticle, 'title' | 'link' | 'publishedAt'>;
+export type ExcludedArticle = Pick<
+  NewsArticle,
+  "title" | "link" | "publishedAt"
+>;
 
 /** 업체별 수집 뉴스임. id는 업체 ID이며 기사는 지우기 전까지 쌓고 한국 기준 달마다 최신 5건만 남김. excluded는 삭제한 기사임. */
 export type CompanyNews = Base & {
@@ -45,16 +48,27 @@ export type Contact = {
   memo?: string;
 };
 
-export const companyStatuses = ['active', 'operating', 'dormant', 'closed'] as const;
+export const companyStatuses = [
+  "active",
+  "operating",
+  "dormant",
+  "closed",
+] as const;
 export type CompanyStatus = (typeof companyStatuses)[number];
 
 /**
  * 파이프라인 단계임(v0.6). 파이프라인은 업체를 고객으로 만드는 과정이며 단계는 업체에 하나만 둠.
  * New Lead → Qualified → Proposal Presented → In Negotiation → 마감(수주 Won / 실주 Lost).
  */
-export const pipelineStages = ['lead', 'contact', 'proposal', 'negotiation', 'closed'] as const;
+export const pipelineStages = [
+  "lead",
+  "contact",
+  "proposal",
+  "negotiation",
+  "closed",
+] as const;
 export type PipelineStage = (typeof pipelineStages)[number];
-export const closeOutcomes = ['won', 'lost'] as const;
+export const closeOutcomes = ["won", "lost"] as const;
 export type CloseOutcome = (typeof closeOutcomes)[number];
 
 /** 업체의 고객화(파이프라인) 값임. stage가 있으면 파이프라인에 올라온 업체임. 업체 정보 수정은 이 값을 건드리지 않음. */
@@ -80,18 +94,18 @@ export type Pipeline = {
   closedAt?: string;
 };
 export const pipelineKeys = [
-  'stage',
-  'quarter',
-  'probability',
-  'routes',
-  'expectedVolume',
-  'expectedRevenue',
-  'revenueCurrency',
-  'expectedStartAt',
-  'openedAt',
-  'remark',
-  'closeOutcome',
-  'closedAt',
+  "stage",
+  "quarter",
+  "probability",
+  "routes",
+  "expectedVolume",
+  "expectedRevenue",
+  "revenueCurrency",
+  "expectedStartAt",
+  "openedAt",
+  "remark",
+  "closeOutcome",
+  "closedAt",
 ] as const satisfies readonly (keyof Pipeline)[];
 
 /** 한 업체 안에서 사업별로 독립 저장하는 고객화 값임. 원문 진행 정보는 연결 안건이 없을 때 표시함. */
@@ -108,6 +122,8 @@ export type BusinessPipeline = Pipeline & {
 
 export type Company = Base &
   Pipeline & {
+    /** 영업 타겟 이관 출처임. 업체 생성 후 타겟 저장이 중단된 경우의 재시도에도 사용함. */
+    prospectIds?: string[];
     businessPipelines?: BusinessPipeline[];
     name: string;
     aliases: string[];
@@ -133,7 +149,7 @@ export type Company = Base &
   };
 
 /** 활동 상태임(v0.12 화면 이름 진행 중·종료). 활동은 고객화를 위한 영업 행위·이슈 하나임. 저장 이름은 예전 안건 그대로 둠. */
-export const caseStatuses = ['open', 'resolved'] as const;
+export const caseStatuses = ["open", "resolved"] as const;
 export type CaseStatus = (typeof caseStatuses)[number];
 
 export type Case = Base & {
@@ -173,12 +189,17 @@ export type Activity = Base & {
   summary: string;
   /** Next Action과 그 일자. 일자가 없으면 화면에 '미정'으로 보임. */
   authorId: string;
-  section?: 'lastWeek' | 'thisWeek';
+  section?: "lastWeek" | "thisWeek";
   sourceReportId?: string;
 };
 
 /** 견적 상태임(기획 12.2). 만료는 저장하지 않고 유효기간으로 화면에서 계산함. */
-export const quoteStatuses = ['draft', 'sent', 'negotiating', 'accepted'] as const;
+export const quoteStatuses = [
+  "draft",
+  "sent",
+  "negotiating",
+  "accepted",
+] as const;
 export type QuoteStatus = (typeof quoteStatuses)[number];
 export type QuoteVersion = {
   version: number;
@@ -203,7 +224,11 @@ export type QuoteContract = {
   link?: string;
   memo?: string;
 };
-export type QuoteHandoverItem = { label: string; done?: boolean; doneAt?: string };
+export type QuoteHandoverItem = {
+  label: string;
+  done?: boolean;
+  doneAt?: string;
+};
 /** 견적·계약(기획 12장)임. 파이프라인 한 줄(업체 × 사업 × 서비스)에 붙는 제안 하나이며 버전이 쌓임. */
 export type Quote = Base & {
   companyId: string;
@@ -232,21 +257,30 @@ export type WeeklyReport = Base & {
   department: string;
   rawText: string;
   activityIds: string[];
-  status: 'draft' | 'confirmed';
+  status: "draft" | "confirmed";
 };
 
-export type SelectionGroup = 'category' | 'serviceType' | 'route' | 'activityType' | 'source';
-export type User = { id: string; name: string; email?: string; active: boolean };
+export type SelectionGroup =
+  "category" | "serviceType" | "route" | "activityType" | "source";
+export type User = {
+  id: string;
+  name: string;
+  email?: string;
+  active: boolean;
+};
 export type Settings = {
   updatedAt: string;
   users: User[];
 };
-export type SettingsView = Settings & { options: Record<SelectionGroup, string[]> };
+export type SettingsView = Settings & {
+  options: Record<SelectionGroup, string[]>;
+};
 
-export const isOpenCase = (item: Case) => item.status === 'open';
+export const isOpenCase = (item: Case) => item.status === "open";
 
 /** 업체명·브랜드 비교 키임. 대소문자·공백·문장부호를 무시함(업체 중복 확인·주간 보고 업체 찾기). */
-export const normalizeName = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+export const normalizeName = (value: string) =>
+  value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
 // ── 파생 값 ───────────────────────────────────────────────
 
@@ -255,7 +289,7 @@ export const normalizeName = (value: string) => value.toLowerCase().replace(/[^\
  * 진행 상황은 시작일이 가장 최근인 안건의 내용(없으면 안건명), 최근 업데이트는 그 안건의 수정일(한국 날짜)임.
  * 다음 할 일은 진행 중 안건 중 기한이 가장 빠른 것임.
  */
-export type CompanyView = Omit<Company, 'businessPipelines'> & {
+export type CompanyView = Omit<Company, "businessPipelines"> & {
   businessPipelines?: BusinessPipelineView[];
   lastUpdatedAt?: string;
   lastSummary?: string;
@@ -281,11 +315,19 @@ export function businessPipelines(company: Company): BusinessPipeline[] {
 
 /** 예전 방식: 업체 공통 값을 사업별 기본값으로 읽고, 저장된 사업은 저장 값을 씀. */
 export function legacyBusinessPipelines(company: Company): BusinessPipeline[] {
-  const defaults = Object.fromEntries(pipelineKeys.map((key) => [key, company[key]]));
-  const businesses = [...new Set(company.services.length ? company.services : [''])];
+  const defaults = Object.fromEntries(
+    pipelineKeys.map((key) => [key, company[key]]),
+  );
+  const businesses = [
+    ...new Set(company.services.length ? company.services : [""]),
+  ];
   return businesses.flatMap((business) => {
-    const saved = company.businessPipelines?.filter((item) => item.business === business) ?? [];
-    return saved.length ? saved : [{ ...defaults, business, ownerId: company.ownerId }];
+    const saved =
+      company.businessPipelines?.filter((item) => item.business === business) ??
+      [];
+    return saved.length
+      ? saved
+      : [{ ...defaults, business, ownerId: company.ownerId }];
   });
 }
 
@@ -293,18 +335,27 @@ export function legacyBusinessPipelines(company: Company): BusinessPipeline[] {
 export const sameLine = (
   a: { business: string; service?: string },
   b: { business: string; service?: string },
-) => a.business === b.business && (a.service ?? '') === (b.service ?? '');
+) => a.business === b.business && (a.service ?? "") === (b.service ?? "");
 
 /** 사업이 하나인 예전 안건만 자동 연결함. 사업이 여러 개면 임의로 추측하지 않음. */
 export function caseBusiness(item: Case, company: Company): string {
-  return item.business ?? (company.services.length === 1 ? company.services[0] : '');
+  return (
+    item.business ?? (company.services.length === 1 ? company.services[0] : "")
+  );
 }
 
 /** 안건이 붙는 파이프라인 줄(사업·서비스)임. 서비스가 없거나 맞는 줄이 없으면 그 사업의 첫 줄에 붙음. */
-export function caseLine(item: Case, company: Company): { business: string; service?: string } {
+export function caseLine(
+  item: Case,
+  company: Company,
+): { business: string; service?: string } {
   const business = caseBusiness(item, company);
-  const lines = businessPipelines(company).filter((pipeline) => pipeline.business === business);
-  const service = lines.some((line) => (line.service ?? '') === (item.service ?? ''))
+  const lines = businessPipelines(company).filter(
+    (pipeline) => pipeline.business === business,
+  );
+  const service = lines.some(
+    (line) => (line.service ?? "") === (item.service ?? ""),
+  )
     ? item.service
     : lines[0]?.service;
   return { business, service: service || undefined };
@@ -324,13 +375,16 @@ function groupBy<T>(items: T[], key: (item: T) => string | undefined) {
 function latestStartedCase(items: readonly Case[]): Case | undefined {
   return [...items].sort(
     (a, b) =>
-      (b.startedAt ?? '').localeCompare(a.startedAt ?? '') ||
+      (b.startedAt ?? "").localeCompare(a.startedAt ?? "") ||
       b.updatedAt.localeCompare(a.updatedAt) ||
       b.id.localeCompare(a.id),
   )[0];
 }
 
-export function companyViews(companies: Company[], cases: Case[]): CompanyView[] {
+export function companyViews(
+  companies: Company[],
+  cases: Case[],
+): CompanyView[] {
   const casesByCompany = groupBy(cases, (item) => item.companyId);
   return companies.map((company) => {
     const own = casesByCompany.get(company.id) ?? [];
@@ -342,17 +396,25 @@ export function companyViews(companies: Company[], cases: Case[]): CompanyView[]
     return {
       ...company,
       businessPipelines: businessPipelines(company).map((pipeline) => {
-        const related = own.filter((item) => sameLine(caseLine(item, company), pipeline));
+        const related = own.filter((item) =>
+          sameLine(caseLine(item, company), pipeline),
+        );
         const active = related.filter(isOpenCase);
         const recent = latestStartedCase(related);
         const action = [...active]
-          .sort((a, b) => (a.nextActionAt ?? '9999').localeCompare(b.nextActionAt ?? '9999'))
+          .sort((a, b) =>
+            (a.nextActionAt ?? "9999").localeCompare(b.nextActionAt ?? "9999"),
+          )
           .find((item) => item.nextAction || item.nextActionAt);
         return {
           ...pipeline,
           openCaseCount: active.length,
-          lastSummary: recent ? recent.content || recent.title : pipeline.summary,
-          lastUpdatedAt: recent ? today(new Date(recent.updatedAt)) : pipeline.sourceDate,
+          lastSummary: recent
+            ? recent.content || recent.title
+            : pipeline.summary,
+          lastUpdatedAt: recent
+            ? today(new Date(recent.updatedAt))
+            : pipeline.sourceDate,
           nextAction: action?.nextAction ?? pipeline.nextAction,
           nextActionAt: action?.nextActionAt ?? pipeline.nextActionAt,
         };
@@ -360,7 +422,8 @@ export function companyViews(companies: Company[], cases: Case[]): CompanyView[]
       lastUpdatedAt: last ? today(new Date(last.updatedAt)) : undefined,
       lastSummary: last ? last.content || last.title : undefined,
       openCaseCount: open.length,
-      nextAction: next?.nextAction ?? open.find((item) => item.nextAction)?.nextAction,
+      nextAction:
+        next?.nextAction ?? open.find((item) => item.nextAction)?.nextAction,
       nextActionAt: next?.nextActionAt,
     };
   });

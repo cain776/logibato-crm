@@ -3,6 +3,7 @@ import { EmptyState, ErrorBoundary } from '../design-system';
 import { ActivitiesPage } from '../pages/activities/ActivitiesPage';
 import { DashboardPage } from '../pages/dashboard/DashboardPage';
 import { CompaniesPage } from '../pages/companies/CompaniesPage';
+import { ProspectsPage } from '../pages/prospects/ProspectsPage';
 import { NewsPage } from '../pages/news/NewsPage';
 import { PipelinePage } from '../pages/pipeline/PipelinePage';
 import { QuotesPage } from '../pages/quotes/QuotesPage';
@@ -75,6 +76,8 @@ function CrmRoute() {
   const openCompany = (id: string) => go('companies', { company: id });
   // 같은 화면에서 행만 바꾸면 방문 기록을 쌓지 않음. id가 없으면 선택을 비움.
   const select = (id?: string) => go(menuId, id ? { company: id } : {}, true);
+
+  if (menuId === 'prospects') return <ProspectsPage onOpenCompany={openCompany} />;
 
   if (menuId === 'pipeline')
     return (

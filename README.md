@@ -55,6 +55,7 @@ Logibato-crm/
 │     ├─ app/           라우터·AppShell·메뉴·휴대폰 하단 탭·로그인 확인
 │     ├─ pages/         메뉴(도메인)별 화면. 다른 메뉴 화면을 직접 가져다 쓰지 않음(구조 검사)
 │     │  ├─ dashboard/  대시보드
+│     │  ├─ prospects/  영업 타겟팅 업체(법인·브랜드·샵 원문·컨택 후 관리 업체 이관)
 │     │  ├─ pipeline/   파이프라인(목록·카드·휴대폰·활동 타임라인)
 │     │  ├─ activities/ 활동·일정(활동 기록·후속 일정 달력)
 │     │  ├─ quotes/     견적·계약
@@ -84,9 +85,26 @@ Logibato-crm/
 
 주간 점검 마크는 안건 점검에서 한 행을 선택한 뒤 툴바의 주간 점검 표시·해제 버튼으로 제어함. 표와 파이프라인 안건 목록에 같은 마크를 표시하며 표시한 안건이 주간 보고 대상임. 2026-10-26 기존 마크 22건을 전부 해제했으며 안건 내용·점검 기록·보고서는 보존함.
 
+## 영업 타겟팅 업체
+
+영업 관리 › 영업 타겟팅 업체에서 법인별 후보와 브랜드·샵별 원문 연락처·물류 정보를 확인함. 같은 법인을 한 행으로 합치고 브랜드를 목록에 등록함. 실제 컨택 후 **관리 업체로 이관**에서 컨택일·내용을 적고 새 업체 등록 또는 기존 관리 업체 연결을 고름. 이관 전 후보는 관리 업체·파이프라인 집계에 넣지 않음. 이관 완료 자료는 이력으로 남음.
+
+2026-10-29 Qoo10 두 엑셀의 본 목록 200행과 추가 후보 31행을 같은 샵 기준 186개로 합치고, 법인 표기 기준으로 166곳(주요 142곳·추가 후보 24곳)으로 묶음. 브랜드를 법인에 등록하고 186개 샵과 두 원문 파일명·시트·행·값을 모두 보존함. 원문 파일과 연락처 자료는 Git에 넣지 않음.
+
+다시 가져올 때는 아래 순서로 실행함. 준비 스크립트는 Python 표준 라이브러리만 쓰며 엑셀을 수정하지 않음. 두 파일의 순서는 원문 브랜드 표기를 유지할 기본 파일, 연락처·물류 최신값을 우선할 파일 순임. 같은 법인·원문을 재실행하면 기존 타겟을 건너뛰어 담당자·컨택 이력을 유지함.
+
+```powershell
+python -X utf8 scripts/prepare-qoo10-prospects.py "첫 번째.xlsx" "두 번째.xlsx" -o .local/imports/qoo10-prospects.json
+pwsh -File scripts/stop-crm.ps1
+node server/src/import-prospects.ts .local/imports/qoo10-prospects.json
+pwsh -File scripts/start-crm.ps1 -Background -Tailscale
+```
+
+타겟은 `data/prospects.json`에 저장하고 업무 JSON 내보내기·직전 파일 백업에 포함함. 이관 시 업체에 출처 ID를 먼저 기록하므로 중간 실패 후 다시 이관해도 같은 관리 업체에 연결함.
+
 ## 자료 저장
 
-- `data/{companies,cases,activities,weekly-reports,company-news}.json`과 `data/settings.json`임. 파일 하나가 컬렉션 하나임.
+- `data/{companies,prospects,cases,activities,weekly-reports,company-news,targets}.json`과 `data/settings.json`임. 파일 하나가 컬렉션 하나임.
 - 로그인 계정은 `data/auth-accounts.json`에 별도로 저장함. `data/` 전체가 Git 제외 대상임.
 - 영업 관리 > 업체 뉴스의 기사는 `data/company-news.json`에 업체별로 저장함. 표 툴바의 뉴스 수집에서 조회기간(기본 최근 30일, 최대 1년)을 정할 때만 종료 업체를 뺀 전체 업체를 NAVER API HUB 뉴스 검색(관련도순)으로 찾음. 기사는 지우기 전까지 쌓으며, 업체와 관계없이 제목이 60% 이상 같은 기사는 최신 1건만 남기고 업체마다 달별 최신 5건만 남김. 업체와 관계없는 기사는 화면에서 지울 수 있으며 지운 기사는 업체별 제외 목록에 남겨 다시 수집해도 넣지 않음. 다시 수집할 수 있는 값이라 업무 JSON 내보내기에는 넣지 않음.
 - 네이버 API 키는 Git 제외 파일 `.local/naver-news.env`에 `CRM_NAVER_API_KEY_ID`·`CRM_NAVER_API_KEY`로 둠(같은 이름의 환경 변수가 있으면 그 값이 앞섬). 수집할 때마다 읽으므로 키를 재발급하면 파일만 바꾸면 됨. 키는 네이버 클라우드 플랫폼 콘솔 > NAVER API HUB > Application의 인증 정보에서 확인함.

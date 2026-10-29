@@ -10,6 +10,7 @@ import type {
 } from './model';
 import type { QuoteView } from './quotes';
 import type { Target } from './reports';
+import type { Prospect } from './prospects';
 
 // 모든 CRM 조회는 ['crm', ...] 키를 씀. 저장 후 전체를 다시 조회해 목록·상세·파생 값을 맞춤.
 const key = (...parts: unknown[]) => ['crm', ...parts];
@@ -25,6 +26,7 @@ export const useCompanies = () =>
 export type CompanyDetail = {
   company: CompanyView;
   cases: CaseView[];
+  prospects?: Prospect[];
 };
 export const useCompanyDetail = (id: string | undefined) =>
   useQuery({

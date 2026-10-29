@@ -1433,6 +1433,15 @@ test('기사를 원문 주소로 직접 등록하면 주요 기사로 들어가�
     companyId: company.body.id,
   });
   assert.equal(own.body.companyName, '주요기사상사');
+  // 주요 기사로 표시를 끄고 등록하면 일반 기사임.
+  const plain = await call('POST', '/api/news/articles', {
+    link: 'https://news.example.com/3',
+    title: '주요기사상사 일반 기사',
+    publishedAt: '2026-10-03',
+    companyId: company.body.id,
+    important: false,
+  });
+  assert.deepEqual([plain.body.important, plain.body.manual], [undefined, true]);
   const duplicate = await call('POST', '/api/news/articles', {
     link: 'https://dream.kotra.or.kr/news?id=1',
     title: '같은 기사',

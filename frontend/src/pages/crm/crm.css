@@ -322,10 +322,3 @@
   color: var(--lb-color-primary);
   font-size: var(--lb-font-size-body);
 }
-
-/* 주요 기사 표시(업체 뉴스)임. 표의 초록 배지와 같은 초록 별 세 개. */
-.crm-news-stars {
-  flex: none;
-  color: var(--lb-color-success);
-  letter-spacing: var(--lb-letter-spacing-tight);
-}

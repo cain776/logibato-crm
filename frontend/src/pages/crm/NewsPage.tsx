@@ -143,7 +143,9 @@ export function NewsPage({
           companyOptions={openCompanies}
           onClose={() => setRegistering(false)}
           onSaved={(article) => {
-            setNotice('기사를 주요 기사로 등록했습니다.');
+            setNotice(
+              article.important ? '기사를 주요 기사로 등록했습니다.' : '기사를 등록했습니다.',
+            );
             onSelect(article.id);
           }}
         />

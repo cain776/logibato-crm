@@ -200,7 +200,7 @@ async function preview(body: Body) {
   return { link: link.href, source: sourceOf(link), ...found };
 }
 
-/** 기사 한 건을 직접 등록함. 업체를 비우면 업체 없음(GENERAL) 기사이며 직접 등록한 기사는 주요로 시작함. */
+/** 기사 한 건을 직접 등록함. 업체를 비우면 업계 동향(GENERAL) 기사임. 주요 여부(important)를 보내지 않으면 주요로 등록함. */
 async function register(body: Body, user: string) {
   const link = readLink(body.link);
   const companyId = text(body.companyId, '업체', false, 50);
@@ -212,7 +212,7 @@ async function register(body: Body, user: string) {
     source: text(body.source, '언론사', false, 100) ?? sourceOf(link),
     publishedAt: new Date(`${day}T00:00:00+09:00`).toISOString(),
     link: link.href,
-    important: true,
+    important: body.important === false ? undefined : true,
     manual: true,
   };
   const company = companyId

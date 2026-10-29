@@ -61,5 +61,6 @@ test('원문 주소로 제목·요약·일자를 불러와 업체 없이 주요 
     summary: '유통 구조 요약',
     source: 'dream.kotra.or.kr',
     publishedAt: '2026-10-01',
+    important: true,
   });
 });

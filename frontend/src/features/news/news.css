@@ -35,3 +35,21 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--lb-space-3);
 }
+/* 주요 기사 선택(체크 + 초록 별 세 개)임. */
+.crm-news-article-important {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-2);
+  color: var(--lb-color-text-secondary);
+  cursor: pointer;
+}
+.crm-news-article-important > input {
+  margin: 0;
+}
+
+/* 주요 기사 표시(업체 뉴스)임. 표의 초록 배지와 같은 초록 별 세 개. */
+.crm-news-stars {
+  flex: none;
+  color: var(--lb-color-success);
+  letter-spacing: var(--lb-letter-spacing-tight);
+}

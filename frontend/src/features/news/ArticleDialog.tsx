@@ -22,7 +22,15 @@ type Preview = {
   source: string;
   publishedAt: string;
 };
-const empty = { link: '', title: '', summary: '', source: '', publishedAt: '', companyId: '' };
+const empty = {
+  link: '',
+  title: '',
+  summary: '',
+  source: '',
+  publishedAt: '',
+  companyId: '',
+  important: true,
+};
 
 /** 휴대폰은 바텀시트, 웹은 팝업으로 엶. */
 function Frame({
@@ -47,7 +55,7 @@ function Frame({
 
 /**
  * 주요 기사 등록 창임(기획 5.9). 원문 주소를 붙여 넣고 '불러오기'로 제목·요약·언론사·기사일자를 채운 뒤 고쳐서 등록함.
- * 업체는 고르거나 비워 둠(비우면 업계 동향 기사). 등록한 기사는 주요 기사로 시작함.
+ * 업체는 고르거나 비워 둠(비우면 업계 동향 기사). '주요 기사'(초록 ★★★)는 켜 둔 채 시작하며 끄면 일반 기사로 등록함.
  */
 export function ArticleDialog({
   companyOptions,
@@ -170,8 +178,19 @@ export function ArticleDialog({
           options={[{ value: '', label: '업계 동향 (업체 없음)' }, ...companyOptions]}
           onValueChange={(companyId) => change({ companyId })}
         />
+        <label className="crm-news-article-important">
+          <input
+            type="checkbox"
+            checked={draft.important}
+            onChange={(event) => change({ important: event.target.checked })}
+          />
+          <span className="crm-news-stars" aria-hidden>
+            ★★★
+          </span>
+          주요 기사로 표시
+        </label>
         <p className="lb-help-text lb-help-text--plain">
-          등록한 기사는 주요 기사로 표시됩니다. 업체를 비우면 업계 동향 기사로 함께 보입니다.
+          업체를 비우면 업계 동향 기사로 함께 보입니다.
         </p>
         {error && <InlineMessage>{error}</InlineMessage>}
       </div>

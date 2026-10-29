@@ -1,4 +1,4 @@
-/* 실적·예측(ReportsPage, 기획 13장)임. 디자인 'CRM 개편' 실적·예측의 2×2 배치를 토큰으로 옮김. 위 줄·카드 머리는 shared/board/board.css를 씀. */
+/* 실적·예측임. 왼쪽에 목표·단계·담당자를 쌓고 오른쪽에 예측을 둠. */
 .crm-report-quarter {
   width: 120px;
 }
@@ -9,15 +9,29 @@
 }
 .crm-report-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: var(--lb-space-3);
   align-items: start;
+}
+.crm-report-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lb-space-3);
+  min-width: 0;
+}
+.crm-report .crm-board-card-head {
+  flex-wrap: wrap;
+  gap: var(--lb-space-1) var(--lb-space-3);
+  padding: var(--lb-space-2) var(--lb-space-4);
+}
+.crm-report .crm-board-card-head > h2 {
+  white-space: nowrap;
 }
 .crm-report-body {
   display: flex;
   flex-direction: column;
-  gap: var(--lb-space-4);
-  padding: var(--lb-space-4) var(--lb-space-5);
+  gap: var(--lb-space-2);
+  padding: var(--lb-space-2) var(--lb-space-4);
 }
 .crm-report-note {
   margin: 0;
@@ -25,22 +39,27 @@
   font-size: var(--lb-font-size-caption);
 }
 
-/* 큰 숫자 칸: 이름 · 숫자 · 보조 문구. 강조 칸은 초록 숫자. */
+/* 이름과 숫자는 가로로 묶음. 공간이 부족하면 지표 단위로 다음 줄에 둠. */
 .crm-report-figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--lb-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--lb-space-2) var(--lb-space-4);
 }
 .crm-report-figures--two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding-top: var(--lb-space-4);
+  padding-top: var(--lb-space-3);
   border-top: 1px solid var(--lb-color-border-subtle);
 }
 .crm-report-figure {
   display: flex;
-  flex-direction: column;
-  gap: var(--lb-space-1);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lb-space-1) var(--lb-space-2);
   min-width: 0;
+}
+.crm-report-figure > span,
+.crm-report-figure > strong {
+  white-space: nowrap;
 }
 .crm-report-figure > span,
 .crm-report-figure > small {
@@ -48,7 +67,7 @@
   font-size: var(--lb-font-size-caption);
 }
 .crm-report-figure > strong {
-  font-size: var(--lb-font-size-metric);
+  font-size: var(--lb-font-size-heading);
   font-weight: var(--lb-font-weight-semibold);
   letter-spacing: var(--lb-letter-spacing-tight);
 }
@@ -91,7 +110,7 @@
   grid-template-columns: auto 1fr;
   gap: var(--lb-space-1-5) var(--lb-space-2);
   align-items: baseline;
-  padding: var(--lb-space-3);
+  padding: var(--lb-space-2);
   border: 1px solid var(--lb-color-border-subtle);
   border-radius: var(--lb-radius);
 }
@@ -110,7 +129,7 @@
 .crm-report-stages {
   display: flex;
   flex-direction: column;
-  gap: var(--lb-space-2);
+  gap: var(--lb-space-1);
 }
 .crm-report-stage {
   display: grid;
@@ -152,30 +171,42 @@
 .crm-report-table--forecast {
   border-top: 1px solid var(--lb-color-border-subtle);
 }
+.crm-report-table th:first-child {
+  width: 22%;
+}
 .crm-report-table--forecast th:first-child {
-  width: 40%;
+  width: 32%;
+}
+.crm-report-table--forecast th:nth-child(2) {
+  width: 18%;
+}
+.crm-report-table--forecast th:nth-child(3) {
+  width: 24%;
+}
+.crm-report-table--forecast th:nth-child(4) {
+  width: 9%;
+}
+.crm-report-table--forecast th:nth-child(5) {
+  width: 17%;
 }
 .crm-report-link {
-  display: flex;
-  flex-direction: column;
+  display: block;
+  width: 100%;
   min-width: 0;
+  overflow: hidden;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: pointer;
-}
-.crm-report-link > strong,
-.crm-report-link > span {
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
 }
 .crm-report-link > span {
+  margin-left: var(--lb-space-1);
   color: var(--lb-color-text-muted);
-  font-size: var(--lb-font-size-caption);
   font-weight: var(--lb-font-weight-regular);
 }
 .crm-report-link:hover > strong,
@@ -186,7 +217,7 @@
 /* 예측 월 막대: 연한 막대(개시 예정 줄 수) 위에 진한 막대(가중 건수)를 겹침. */
 .crm-report-forecast {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 180px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   gap: var(--lb-space-3);
   align-items: center;
 }
@@ -206,8 +237,11 @@
 }
 .crm-report-forecast-value {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--lb-space-1) var(--lb-space-2);
+  max-width: 260px;
   min-width: 0;
 }
 .crm-report-forecast-value > small {
@@ -220,6 +254,7 @@
 }
 .crm-report-legend {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--lb-space-4);
   color: var(--lb-color-text-muted);
   font-size: var(--lb-font-size-caption);
@@ -238,6 +273,30 @@
   background: var(--lb-color-primary-soft);
 }
 
+/* 예측 카드 자체가 좁으면 단계 열을 접어 업체·사업과 날짜를 가로로 유지함. */
+.crm-report-forecast-card {
+  container: report-forecast / inline-size;
+}
+@container report-forecast (max-width: 600px) {
+  .crm-report-table--forecast [data-stage] {
+    display: none;
+  }
+  .crm-report-table--forecast th:first-child {
+    width: 40%;
+  }
+  .crm-report-table--forecast th:nth-child(2) {
+    width: 24%;
+  }
+  .crm-report-table--forecast th:nth-child(4) {
+    width: 12%;
+  }
+  .crm-report-table--forecast th:nth-child(5) {
+    width: 24%;
+  }
+  .crm-report-forecast-value {
+    max-width: 160px;
+  }
+}
 /* 좁은 화면은 한 열로 쌓고, 휴대폰에서는 보조 열을 숨김. */
 @media (max-width: 1200px) {
   .crm-report-grid {
@@ -251,6 +310,15 @@
   .crm-report-table [data-wide] {
     display: none;
   }
+  .crm-report-table--forecast th:first-child {
+    width: 48%;
+  }
+  .crm-report-table--forecast th:nth-child(2) {
+    width: 32%;
+  }
+  .crm-report-table--forecast th:nth-child(4) {
+    width: 20%;
+  }
   /* 담당자 이름이 두 줄로 꺾이지 않게 첫 열을 넓힘. */
   .crm-report-table:not(.crm-report-table--forecast) th:first-child {
     width: 32%;
@@ -260,9 +328,6 @@
     grid-template-columns: 112px minmax(0, 1fr) 28px;
   }
   .crm-report-forecast {
-    grid-template-columns: 32px minmax(0, 1fr) 120px;
-  }
-  .crm-report-months > div {
-    padding: var(--lb-space-2);
+    gap: var(--lb-space-2);
   }
 }

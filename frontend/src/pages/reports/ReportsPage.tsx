@@ -158,165 +158,172 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
         </Card>
       ) : (
         <div className="crm-report-grid">
-          <Card className="crm-board-card" aria-label="분기 목표">
-            <div className="crm-board-card-head">
-              <h2>분기 목표 달성 · 신규 수주 건수</h2>
-              <small>{quarter} · 팀 전체</small>
-            </div>
-            <div className="crm-report-body">
-              <div className="crm-report-figures">
-                <Figure label="수주" value={`${report.goal.won}건`} />
-                <Figure label="목표" value={target?.wonCount ? `${target.wonCount}건` : '미설정'} />
-                <Figure
-                  label="달성률"
-                  value={
-                    target?.wonCount
-                      ? `${Math.round((report.goal.won / target.wonCount) * 100)}%`
-                      : '-'
-                  }
-                  strong
-                />
+          <div className="crm-report-summary">
+            <Card className="crm-board-card" aria-label="분기 목표">
+              <div className="crm-board-card-head">
+                <h2>분기 목표 달성 · 신규 수주 건수</h2>
+                <small>{quarter} · 팀 전체</small>
               </div>
-              <div className="crm-report-progress" aria-hidden>
-                <i
-                  style={{
-                    width: target?.wonCount ? percent(report.goal.won, target.wonCount) : '0%',
-                  }}
-                />
-                {report.goal.pace > 0 && report.goal.pace < 1 && (
-                  <b
-                    title="오늘 기준 기대 진도"
-                    style={{ left: `${Math.round(report.goal.pace * 100)}%` }}
+              <div className="crm-report-body">
+                <div className="crm-report-figures">
+                  <Figure label="수주" value={`${report.goal.won}건`} />
+                  <Figure
+                    label="목표"
+                    value={target?.wonCount ? `${target.wonCount}건` : '미설정'}
                   />
+                  <Figure
+                    label="달성률"
+                    value={
+                      target?.wonCount
+                        ? `${Math.round((report.goal.won / target.wonCount) * 100)}%`
+                        : '-'
+                    }
+                    strong
+                  />
+                </div>
+                <div className="crm-report-progress" aria-hidden>
+                  <i
+                    style={{
+                      width: target?.wonCount ? percent(report.goal.won, target.wonCount) : '0%',
+                    }}
+                  />
+                  {report.goal.pace > 0 && report.goal.pace < 1 && (
+                    <b
+                      title="오늘 기준 기대 진도"
+                      style={{ left: `${Math.round(report.goal.pace * 100)}%` }}
+                    />
+                  )}
+                </div>
+                {!target?.wonCount && (
+                  <p className="crm-report-note">
+                    {mobile
+                      ? '이 분기 목표가 없습니다. 목표는 웹에서 정합니다.'
+                      : '이 분기 목표가 없습니다. 목표 설정에서 팀 수주 건수를 정해주세요.'}
+                  </p>
                 )}
-              </div>
-              {!target?.wonCount && (
-                <p className="crm-report-note">
-                  {mobile
-                    ? '이 분기 목표가 없습니다. 목표는 웹에서 정합니다.'
-                    : '이 분기 목표가 없습니다. 목표 설정에서 팀 수주 건수를 정해주세요.'}
-                </p>
-              )}
-              <div className="crm-report-months">
-                {report.goal.months.map((item) => (
-                  <div key={item.month}>
-                    <span>{monthLabel(item.month)}</span>
-                    <strong>{item.won}건</strong>
-                    <div className="crm-report-bar" aria-hidden>
-                      <i
-                        style={{
-                          width: percent(
-                            item.won,
-                            Math.max(1, ...report.goal.months.map((m) => m.won)),
-                          ),
-                        }}
-                      />
+                <div className="crm-report-months">
+                  {report.goal.months.map((item) => (
+                    <div key={item.month}>
+                      <span>{monthLabel(item.month)}</span>
+                      <strong>{item.won}건</strong>
+                      <div className="crm-report-bar" aria-hidden>
+                        <i
+                          style={{
+                            width: percent(
+                              item.won,
+                              Math.max(1, ...report.goal.months.map((m) => m.won)),
+                            ),
+                          }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          </Card>
+            </Card>
 
-          <Card className="crm-board-card" aria-label="단계 분포 · 수주율">
-            <div className="crm-board-card-head">
-              <h2>단계 분포 · 수주율</h2>
-              <small>
-                진행 중 {report.funnel.open}건 · 마감은 {quarter} 기준
-              </small>
-            </div>
-            <div className="crm-report-body crm-report-funnel">
-              <div className="crm-report-stages">
-                {[
-                  ...report.funnel.stages.map((item) => ({
-                    key: item.stage,
-                    label: stageLabels[item.stage],
-                    count: item.count,
-                  })),
-                  { key: 'won', label: '수주(Won)', count: report.funnel.won },
-                  { key: 'lost', label: '실주(Lost)', count: report.funnel.lost },
-                ].map((item, _, all) => (
-                  <div key={item.key} className="crm-report-stage" data-stage={item.key}>
-                    <span>{item.label}</span>
-                    <div className="crm-report-bar" aria-hidden>
-                      <i
-                        style={{
-                          width: percent(item.count, Math.max(1, ...all.map((x) => x.count))),
-                        }}
-                      />
+            <Card className="crm-board-card" aria-label="단계 분포 · 수주율">
+              <div className="crm-board-card-head">
+                <h2>단계 분포 · 수주율</h2>
+                <small>
+                  진행 중 {report.funnel.open}건 · 마감은 {quarter} 기준
+                </small>
+              </div>
+              <div className="crm-report-body crm-report-funnel">
+                <div className="crm-report-stages">
+                  {[
+                    ...report.funnel.stages.map((item) => ({
+                      key: item.stage,
+                      label: stageLabels[item.stage],
+                      count: item.count,
+                    })),
+                    { key: 'won', label: '수주(Won)', count: report.funnel.won },
+                    { key: 'lost', label: '실주(Lost)', count: report.funnel.lost },
+                  ].map((item, _, all) => (
+                    <div key={item.key} className="crm-report-stage" data-stage={item.key}>
+                      <span>{item.label}</span>
+                      <div className="crm-report-bar" aria-hidden>
+                        <i
+                          style={{
+                            width: percent(item.count, Math.max(1, ...all.map((x) => x.count))),
+                          }}
+                        />
+                      </div>
+                      <strong>{item.count}</strong>
                     </div>
-                    <strong>{item.count}</strong>
-                  </div>
-                ))}
+                  ))}
+                </div>
+                <div className="crm-report-figures crm-report-figures--two">
+                  <Figure
+                    label="수주율"
+                    value={report.funnel.winRate === undefined ? '-' : `${report.funnel.winRate}%`}
+                    sub={`수주 ${report.funnel.won} / 마감 ${report.funnel.won + report.funnel.lost}`}
+                    strong
+                  />
+                  <Figure
+                    label="진행 중"
+                    value={`${report.funnel.open}건`}
+                    sub={[
+                      `가중 ${weight(report.funnel.weighted)}`,
+                      moneyText(report.funnel.revenue) &&
+                        `가중 월 매출 ${moneyText(report.funnel.revenue)}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  />
+                </div>
               </div>
-              <div className="crm-report-figures crm-report-figures--two">
-                <Figure
-                  label="수주율"
-                  value={report.funnel.winRate === undefined ? '-' : `${report.funnel.winRate}%`}
-                  sub={`수주 ${report.funnel.won} / 마감 ${report.funnel.won + report.funnel.lost}`}
-                  strong
-                />
-                <Figure
-                  label="진행 중"
-                  value={`${report.funnel.open}건`}
-                  sub={[
-                    `가중 ${weight(report.funnel.weighted)}`,
-                    moneyText(report.funnel.revenue) &&
-                      `가중 월 매출 ${moneyText(report.funnel.revenue)}`,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                />
-              </div>
-            </div>
-          </Card>
+            </Card>
 
-          <Card className="crm-board-card" aria-label="담당자별 실적">
-            <div className="crm-board-card-head">
-              <h2>담당자별 실적</h2>
-              <small>수주·실주는 {quarter} 마감 · 이번 주 활동은 시작일 기준</small>
-            </div>
-            <table className="lb-simple-table crm-report-table">
-              <thead>
-                <tr>
-                  <th>담당자</th>
-                  <th className="is-number">진행 중</th>
-                  <th className="is-number">수주</th>
-                  <th className="is-number">실주</th>
-                  <th className="is-number">수주율</th>
-                  <th className="is-number" data-wide>
-                    가중
-                  </th>
-                  <th className="is-number" data-wide>
-                    이번 주 활동
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.owners.map((row) => (
-                  <tr key={row.ownerId}>
-                    <th scope="row">{row.name}</th>
-                    <td className="is-number">{row.open}</td>
-                    <td className="is-number" data-tone="won">
-                      {row.won}
-                    </td>
-                    <td className="is-number">{row.lost}</td>
-                    <td className="is-number">
-                      {row.winRate === undefined ? '-' : `${row.winRate}%`}
-                    </td>
-                    <td className="is-number" data-wide>
-                      {weight(row.weighted)}
-                    </td>
-                    <td className="is-number" data-wide>
-                      {row.weekActivities}
-                    </td>
+            <Card className="crm-board-card" aria-label="담당자별 실적">
+              <div className="crm-board-card-head">
+                <h2>담당자별 실적</h2>
+                <small>수주·실주는 {quarter} 마감 · 이번 주 활동은 시작일 기준</small>
+              </div>
+              <table className="lb-simple-table lb-simple-table--truncate crm-report-table">
+                <thead>
+                  <tr>
+                    <th>담당자</th>
+                    <th className="is-number">진행 중</th>
+                    <th className="is-number">수주</th>
+                    <th className="is-number">실주</th>
+                    <th className="is-number">수주율</th>
+                    <th className="is-number" data-wide>
+                      가중
+                    </th>
+                    <th className="is-number" data-wide>
+                      이번 주 활동
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
+                </thead>
+                <tbody>
+                  {report.owners.map((row) => (
+                    <tr key={row.ownerId}>
+                      <th scope="row" title={row.name}>
+                        {row.name}
+                      </th>
+                      <td className="is-number">{row.open}</td>
+                      <td className="is-number" data-tone="won">
+                        {row.won}
+                      </td>
+                      <td className="is-number">{row.lost}</td>
+                      <td className="is-number">
+                        {row.winRate === undefined ? '-' : `${row.winRate}%`}
+                      </td>
+                      <td className="is-number" data-wide>
+                        {weight(row.weighted)}
+                      </td>
+                      <td className="is-number" data-wide>
+                        {row.weekActivities}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          </div>
 
-          <Card className="crm-board-card" aria-label="매출 예측">
+          <Card className="crm-board-card crm-report-forecast-card" aria-label="매출 예측">
             <div className="crm-board-card-head">
               <h2>매출 예측 · 개시 예정월 기준</h2>
               <small>월 매출 × 수주 확률</small>
@@ -355,12 +362,12 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
               </div>
             </div>
             {report.forecast.rows.length ? (
-              <table className="lb-simple-table crm-report-table crm-report-table--forecast">
+              <table className="lb-simple-table lb-simple-table--truncate crm-report-table crm-report-table--forecast">
                 <thead>
                   <tr>
                     <th>업체 · 사업</th>
                     <th>개시 예정</th>
-                    <th data-wide>단계</th>
+                    <th data-stage>단계</th>
                     <th className="is-number">확률</th>
                     <th className="is-number" data-wide>
                       가중 매출
@@ -376,6 +383,7 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
                           <button
                             type="button"
                             className="crm-report-link"
+                            title={[row.line.name, lineName(row)].filter(Boolean).join(' ')}
                             onClick={() =>
                               onOpenLine(row.line.id, row.line.business, row.line.service)
                             }
@@ -384,10 +392,14 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
                             <span>{lineName(row)}</span>
                           </button>
                         </th>
-                        <td>{startAt}</td>
-                        <td data-wide>{stage}</td>
-                        <td className="is-number">{probability}</td>
-                        <td className="is-number" data-wide>
+                        <td title={startAt}>{startAt}</td>
+                        <td data-stage title={stage}>
+                          {stage}
+                        </td>
+                        <td className="is-number" title={probability}>
+                          {probability}
+                        </td>
+                        <td className="is-number" data-wide title={weighted || '-'}>
                           {weighted || '-'}
                         </td>
                       </tr>
@@ -416,7 +428,7 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
   );
 }
 
-/** 이름 · 큰 숫자 · 보조 문구 한 칸임. */
+/** 이름과 숫자를 가로로 묶고 보조 문구를 이어 보임. */
 function Figure({
   label,
   value,

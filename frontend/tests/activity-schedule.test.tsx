@@ -86,7 +86,7 @@ function show() {
   return { onOpen, onNotice };
 }
 
-test('끝내지 않은 진행 중 할 일만 다음 연락일 칸에 놓고 지난 기한·날짜 미정을 따로 보여줌', () => {
+test('끝내지 않은 할 일을 다음 연락일 칸에 놓고(활동이 종료돼도 남은 할 일 포함) 지난 기한·날짜 미정을 따로 보여줌', () => {
   show();
   expect(screen.getByText('2026-W44 (10/26~11/1)')).toBeInTheDocument();
   const overdue = screen.getByRole('status');
@@ -94,7 +94,8 @@ test('끝내지 않은 진행 중 할 일만 다음 연락일 칸에 놓고 지�
   expect(within(overdue).getByText('가상사 · 자료 송부')).toBeInTheDocument();
   expect(screen.getByTitle('가상사 · 회신 전화')).toBeInTheDocument();
   expect(screen.queryByTitle('가상사 · 방문')).not.toBeInTheDocument();
-  expect(screen.queryByTitle('가상사 · 정리')).not.toBeInTheDocument();
+  // 활동은 종료했지만 다음 할 일(정리)을 끝내지 않았으므로 업무 일정에 보임.
+  expect(screen.getByTitle('가상사 · 정리')).toBeInTheDocument();
   expect(screen.getByText('날짜 미정 1건')).toBeInTheDocument();
 });
 
@@ -144,7 +145,6 @@ test('지난 업무 보기를 켜면 활동(시작일)과 완료한 할 일(다�
   expect(done).toHaveClass('is-past');
   expect(done).not.toHaveAttribute('draggable');
   expect(within(done).getByText('완료')).toBeInTheDocument();
-  expect(screen.queryByTitle('가상사 · 정리')).not.toBeInTheDocument();
 });
 
 test('카드를 누르면 파이프라인의 그 활동을 엶', () => {

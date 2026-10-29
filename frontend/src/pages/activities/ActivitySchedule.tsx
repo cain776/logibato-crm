@@ -74,7 +74,7 @@ export function useMoveContact(onNotice: (message: string) => void) {
 }
 
 /**
- * 후속 일정 탭임(기획 11.3 2-B). 끝내지 않은 할 일의 다음 연락일을 주·월 달력에 놓음.
+ * 업무 일정 탭임(기획 11.3 2-B). 끝내지 않은 할 일의 다음 연락일을 주·월 달력에 놓음.
  * 카드를 다른 날로 끌면 다음 연락일만 바꾸고, 누르면 파이프라인의 그 활동을 엶. 지난 기한은 위 띠에 모아 보여줌.
  * '지난 업무 보기'를 켜면 활동(시작일)과 완료한 할 일(다음 연락일)을 회색으로 함께 보여줌. 지난 업무는 끌지 않음.
  */
@@ -207,7 +207,7 @@ export function ActivitySchedule({
   );
 
   return (
-    <Card className="crm-schedule" aria-label="후속 일정">
+    <Card className="crm-schedule" aria-label="업무 일정">
       <div className="crm-schedule-toolbar">
         <Button className="lb-icon-button" aria-label="이전" onClick={() => shift(-1)}>
           <Icon name="left" size="sm" />
@@ -258,10 +258,10 @@ export function ActivitySchedule({
         </div>
       )}
       {cases.isPending ? (
-        <EmptyState title="후속 일정을 불러오고 있습니다." />
+        <EmptyState title="업무 일정을 불러오고 있습니다." />
       ) : cases.isError ? (
         <EmptyState
-          title="후속 일정을 불러오지 못했습니다."
+          title="업무 일정을 불러오지 못했습니다."
           description={errorMessage(cases.error)}
           action={<Button onClick={() => void cases.refetch()}>다시 시도</Button>}
         />

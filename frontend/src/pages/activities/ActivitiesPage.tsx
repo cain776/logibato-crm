@@ -26,7 +26,7 @@ const empty = { from: '', to: '', type: '', status: '', owner: '', keyword: '' }
 const allOption = (label: string) => ({ value: '', label });
 
 /**
- * 활동·일정 메뉴임(기획 11.3 2-B). 헤더 탭은 활동 기록(전체 활동 목록·등록) · 후속 일정(다음 연락일 달력)임.
+ * 활동·일정 메뉴임(기획 11.3 2-B). 헤더 탭은 활동 기록(전체 활동 목록·등록) · 업무 일정(다음 연락일 달력)임.
  * 휴대폰(600px 이하)에서는 카드 목록·날짜별 목록으로 보여줌(ActivitiesMobile).
  */
 export function ActivitiesPage({

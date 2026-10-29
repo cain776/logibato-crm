@@ -10,7 +10,6 @@ import { column } from '../../entities/crm/table';
 
 /** 활동·일정 › 활동 기록 표 컬럼임(기획 11.3). 지난 다음 연락일(끝내지 않은 할 일)은 danger임. */
 export function activityColumns(settings: Settings | undefined, now: string) {
-  const open = (row: CaseView) => row.status === 'open';
   return [
     column<CaseView>('startedAt', '시작일', 100, (row) => row.startedAt ?? ''),
     column<CaseView>('type', '유형', 72, (row) => row.type ?? '', {
@@ -29,9 +28,7 @@ export function activityColumns(settings: Settings | undefined, now: string) {
     column<CaseView>('nextContactAt', '다음 연락일', 100, (row) => row.nextContactAt ?? '', {
       getLines: (row) => [row.nextContactAt || '-'],
       tone: (row) =>
-        open(row) && !row.nextActionDone && row.nextContactAt && row.nextContactAt < now
-          ? 'danger'
-          : undefined,
+        !row.nextActionDone && row.nextContactAt && row.nextContactAt < now ? 'danger' : undefined,
     }),
     column<CaseView>(
       'nextAction',

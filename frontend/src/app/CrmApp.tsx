@@ -21,7 +21,7 @@ import {
 const serviceLabel = 'CRM' as unknown as 'WMS';
 const activityTabs: TabItem<NonNullable<CrmSearch['activityTab']>>[] = [
   { id: 'log', label: '활동 기록' },
-  { id: 'schedule', label: '후속 일정' },
+  { id: 'schedule', label: '업무 일정' },
 ];
 const weeklyTabs: TabItem<NonNullable<CrmSearch['weeklyTab']>>[] = [
   { id: 'today', label: '활동 점검' },

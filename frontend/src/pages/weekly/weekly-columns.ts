@@ -76,9 +76,7 @@ export function weeklyColumns(
     column<CaseView>('nextContactAt', '다음 연락일', 100, (row) => row.nextContactAt ?? '', {
       getLines: (row) => [row.nextContactAt || '-'],
       tone: (row) =>
-        open(row) && !row.nextActionDone && row.nextContactAt && row.nextContactAt < now
-          ? 'danger'
-          : undefined,
+        !row.nextActionDone && row.nextContactAt && row.nextContactAt < now ? 'danger' : undefined,
     }),
     column<CaseView>('updatedAt', '최근 업데이트', 108, (row) => koreanDate(row.updatedAt), {
       tone: (row) =>

@@ -258,8 +258,8 @@ export const caseStatusLabels: Record<CaseStatus, string> = { open: '진행 중'
  */
 export function activityNextLine(item: Case, now: string) {
   const open = item.status === 'open';
-  const contactLate =
-    open && !item.nextActionDone && !!item.nextContactAt && item.nextContactAt < now;
+  // 다음 연락일은 활동 상태와 관계없이 끝내지 않은 할 일이면 지남을 표시함. 종료일은 진행 중 활동만 봄.
+  const contactLate = !item.nextActionDone && !!item.nextContactAt && item.nextContactAt < now;
   const dueLate = open && !!item.nextActionAt && item.nextActionAt < now;
   const text = [
     item.nextAction && `다음 할 일 ${item.nextAction}${item.nextActionDone ? ' (완료)' : ''}`,
@@ -277,9 +277,11 @@ export const activityTypeTone = (type?: string): CellTone | undefined => {
   if (type === '미팅') return 'success';
   return ['견적', '제안', '계약'].includes(type) ? 'warning' : 'neutral';
 };
-/** 후속 연락 대상(기획 11.2)임. 진행 중 활동 중 다음 할 일이 있고 끝내지 않은 것. 날짜 없는 할 일도 포함함. */
-export const isFollowUp = (item: Case) =>
-  item.status === 'open' && !!item.nextAction && !item.nextActionDone;
+/**
+ * 업무 일정·후속 연락 대상(기획 11.2)임. 다음 할 일이 있고 끝내지 않은 것이며 날짜 없는 할 일도 포함함.
+ * 활동이 종료돼도 남은 할 일(예: 뉴스 확인은 끝났고 팀장 통화가 남음)은 대상임(2026-10-29).
+ */
+export const isFollowUp = (item: Case) => !!item.nextAction && !item.nextActionDone;
 export const caseStatusTone = (status: CaseStatus): CellTone =>
   status === 'open' ? 'info' : 'success';
 

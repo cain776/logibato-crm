@@ -24,8 +24,8 @@ const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
 const mmdd = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 
 /**
- * 휴대폰 활동·일정임. 활동 기록은 시작일별 카드 목록(누르면 수정 창), 후속 일정은 한 주의 날짜별 목록(누르면 파이프라인 활동)임.
- * 헤더 탭(활동 기록 · 후속 일정)은 CrmApp의 보조 탭 줄이 둠. 달력 끌기는 휴대폰에서 두지 않음.
+ * 휴대폰 활동·일정임. 활동 기록은 시작일별 카드 목록(누르면 수정 창), 업무 일정은 한 주의 날짜별 목록(누르면 파이프라인 활동)임.
+ * 헤더 탭(활동 기록 · 업무 일정)은 CrmApp의 보조 탭 줄이 둠. 달력 끌기는 휴대폰에서 두지 않음.
  */
 export function ActivitiesMobile({
   tab,
@@ -178,7 +178,7 @@ function LogMobile({ onNotice }: { onNotice: (message: string) => void }) {
 }
 
 /**
- * 휴대폰 후속 일정임. 한 주를 날짜별 묶음으로 두고, 날짜 머리는 알약(오늘은 초록 채움·일요일 빨강)과 건수임.
+ * 휴대폰 업무 일정임. 한 주를 날짜별 묶음으로 두고, 날짜 머리는 알약(오늘은 초록 채움·일요일 빨강)과 건수임.
  * 카드는 왼쪽 띠가 유형 색(지난 기한은 빨강, 지난 업무는 회색)이며 업체명·유형 알약·담당자 첫 글자·다음 할 일을 둠.
  * 위 줄의 주 이동·이번 주·칩은 모두 28px(size="sm")로 높이를 맞춤.
  */
@@ -324,10 +324,10 @@ function ScheduleMobile({ onOpenCase }: { onOpenCase: OpenCase }) {
             </p>
           )}
           {cases.isPending ? (
-            <EmptyState title="후속 일정을 불러오고 있습니다." />
+            <EmptyState title="업무 일정을 불러오고 있습니다." />
           ) : cases.isError ? (
             <EmptyState
-              title="후속 일정을 불러오지 못했습니다."
+              title="업무 일정을 불러오지 못했습니다."
               description={errorMessage(cases.error)}
               action={<Button onClick={() => void cases.refetch()}>다시 시도</Button>}
             />

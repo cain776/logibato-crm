@@ -16,7 +16,7 @@ export const menus = [
 export type MenuId = (typeof menus)[number]['id'];
 
 export type WeeklyTab = 'today' | 'report';
-/** 활동·일정 헤더 탭임. 활동 기록(log) · 후속 일정(schedule). */
+/** 활동·일정 헤더 탭임. 활동 기록(log) · 업무 일정(schedule). */
 export type ActivityTab = 'log' | 'schedule';
 export type SettingsTab = 'profile' | 'users' | 'accounts' | 'backup';
 export type SettingsMenuId = 'accounts' | 'profile' | 'backup';

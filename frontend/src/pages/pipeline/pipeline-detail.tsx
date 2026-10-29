@@ -4,6 +4,7 @@ import {
   activityNextLine,
   caseStatusLabels,
   caseStatusTone,
+  isFollowUp,
   money,
   ownerName,
   pipelineStageLabel,
@@ -194,9 +195,9 @@ export function PipelineCaseList({
   const settings = useSettings();
   const now = today();
   const ordered = [...cases].sort(caseOrder);
-  // 맨 위 '다음 연락' 요약: 끝내지 않은 할 일이 있는 진행 중 활동 중 다음 연락일이 가장 빠른 것(날짜 없는 할 일은 뒤).
+  // 맨 위 '다음 연락' 요약: 끝내지 않은 할 일(활동 종료 여부와 무관) 중 다음 연락일이 가장 빠른 것(날짜 없는 할 일은 뒤).
   const upcoming = cases
-    .filter((item) => item.status === 'open' && item.nextAction && !item.nextActionDone)
+    .filter(isFollowUp)
     .sort((a, b) => (a.nextContactAt ?? '9999').localeCompare(b.nextContactAt ?? '9999'))[0];
   const upcomingLate = !!upcoming?.nextContactAt && upcoming.nextContactAt < now;
   return (

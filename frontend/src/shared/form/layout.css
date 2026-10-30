@@ -8,6 +8,10 @@
   :root {
     --lb-font-size-title: 16px;
   }
+  /* 서랍(LNB) 메뉴는 웹과 같은 제목 크기 14px로 둠. */
+  .lb-sidebar {
+    --lb-font-size-title: 14px;
+  }
 }
 .crm-panel {
   display: flex;

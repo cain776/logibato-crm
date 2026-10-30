@@ -6,7 +6,6 @@ import {
   EmptyState,
   FilterPanel,
   KeywordSearch,
-  Pagination,
   Select,
   StatusBadge,
   Toast,
@@ -96,7 +95,6 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
     numbered: true,
   });
   const count = view === 'brand' ? brandTable.sorted.length : companyTable.sorted.length;
-  const pagination = view === 'brand' ? brandTable.table.pagination : companyTable.table.pagination;
   const resetPage = () => {
     companyTable.resetPage();
     brandTable.resetPage();
@@ -266,7 +264,7 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
               {!count && <EmptyState title="조건에 맞는 타겟 업체가 없습니다." />}
               <div className="crm-m-cards">
                 {view === 'brand'
-                  ? brandTable.table.rows.map((row) => (
+                  ? brandTable.sorted.map((row) => (
                       <article key={row.key} className="crm-m-card">
                         <button
                           type="button"
@@ -284,7 +282,7 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
                         </button>
                       </article>
                     ))
-                  : companyTable.table.rows.map((row) => (
+                  : companyTable.sorted.map((row) => (
                       <article key={row.id} className="crm-m-card">
                         <button
                           type="button"
@@ -302,7 +300,6 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
                     ))}
               </div>
             </div>
-            {pagination && <Pagination {...pagination} />}
           </div>
         </div>
         {overlays}

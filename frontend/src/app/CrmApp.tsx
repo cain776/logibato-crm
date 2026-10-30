@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Outlet, useBlocker, useNavigate, useRouterState } from '@tanstack/react-router';
 import { AppShell, InlineMessage, Tabs, type TabItem } from '../design-system';
 import { api, errorMessage, setSession, useSession } from '../shared/api/client';
+import { logoutAccess } from '../features/auth/access-logout';
 import { hasUnsavedChanges } from '../shared/lib/dirty-guard';
 import { useMobile, wantsViewTransition } from '../shared/lib/media';
 import { MobileTabBar } from './MobileTabBar';
@@ -68,7 +69,11 @@ export function CrmApp() {
     try {
       await api('POST', '/auth/logout');
       if (session?.authMode === 'cloudflare-access') {
-        window.location.assign('/cdn-cgi/access/logout');
+        await logoutAccess();
+        await client.cancelQueries();
+        client.clear();
+        setSession({ user: null, setupRequired: false, authMode: 'cloudflare-access' });
+        window.location.replace('/');
         return;
       }
       void client.cancelQueries();

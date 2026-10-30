@@ -189,31 +189,34 @@ export function QuotesPage({ onOpenLine }: { onOpenLine: OpenLine }) {
     return (
       <div className="crm-m">
         <div className="crm-m-screen">
-          <div className="crm-m-chips crm-m-chips--quote" role="group" aria-label="빠른 조건">
-            {(['', 'negotiating', 'sent', 'accepted', 'expired'] as const).map((value) => (
-              <button
-                key={value || 'all'}
-                type="button"
-                className="crm-m-chip"
-                aria-pressed={filters.status === value}
-                onClick={() => setFilters({ ...filters, status: value })}
-              >
-                {value ? quoteStatusLabels[value as QuoteViewStatus] : '전체'}
-              </button>
-            ))}
-          </div>
-          <div className="crm-m-toolbar crm-m-toolbar--spaced">
-            <strong>
-              견적 <span>{quotes.data ? `${rows.length.toLocaleString('ko-KR')}건` : '-'}</span>
-            </strong>
+          {/* 검색 줄이 없는 화면이라 상태 칩 줄의 오른쪽 끝에 등록을 둠(다른 화면의 필터 옆 자리와 같음). */}
+          <div className="crm-m-search-row">
+            <div className="crm-m-chips" role="group" aria-label="빠른 조건">
+              {(['', 'negotiating', 'sent', 'accepted', 'expired'] as const).map((value) => (
+                <button
+                  key={value || 'all'}
+                  type="button"
+                  className="crm-m-chip"
+                  aria-pressed={filters.status === value}
+                  onClick={() => setFilters({ ...filters, status: value })}
+                >
+                  {value ? quoteStatusLabels[value as QuoteViewStatus] : '전체'}
+                </button>
+              ))}
+            </div>
             <Button
               variant="primary"
               className="crm-m-register"
               disabled={!companies.data}
               onClick={startCreate}
             >
-              견적 등록
+              등록
             </Button>
+          </div>
+          <div className="crm-m-toolbar crm-m-toolbar--spaced">
+            <strong>
+              견적 <span>{quotes.data ? `${rows.length.toLocaleString('ko-KR')}건` : '-'}</span>
+            </strong>
           </div>
           {summary && <p className="crm-m-note crm-quote-m-summary">{summary}</p>}
           <div className="crm-m-list">

@@ -135,6 +135,9 @@ export function CompaniesMobile({
             필터
             {changed > 0 && <span className="crm-m-filter-count">{changed}</span>}
           </Button>
+          <Button variant="primary" className="crm-m-register" onClick={onCreate}>
+            등록
+          </Button>
         </div>
         <div className="crm-m-chips" role="group" aria-label="빠른 조건">
           {chips.map((chip) => (
@@ -153,9 +156,6 @@ export function CompaniesMobile({
           <strong>
             조회 결과 <span>{rows.length.toLocaleString('ko-KR')}건</span>
           </strong>
-          <Button variant="primary" className="crm-m-register" onClick={onCreate}>
-            업체 등록
-          </Button>
         </div>
         <div ref={list} className="crm-m-list">
           {loading ? (

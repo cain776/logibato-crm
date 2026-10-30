@@ -25,6 +25,7 @@
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--lb-space-1);
+    margin: var(--lb-space-3) var(--lb-space-4) 0;
     padding: var(--lb-space-2) 0;
     border: 1px solid var(--lb-color-border-subtle);
     border-radius: var(--lb-radius-lg);
@@ -82,6 +83,7 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  margin-top: var(--lb-space-2);
 }
 .crm-prospect-mobile-list {
   flex: 1;
@@ -93,7 +95,7 @@
   flex-direction: column;
   gap: var(--lb-space-1);
   width: 100%;
-  padding: var(--lb-space-3);
+  padding: var(--lb-space-3) var(--lb-space-4);
   border: 0;
   border-bottom: 1px solid var(--lb-color-border-subtle);
   background: var(--lb-color-bg);

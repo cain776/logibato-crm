@@ -104,6 +104,9 @@ export function NewsMobile({
             필터
             {filterCount > 0 && <span className="crm-m-filter-count">{filterCount}</span>}
           </Button>
+          <Button className="crm-m-register" onClick={onRegister}>
+            등록
+          </Button>
         </div>
         {filterCount > 0 && (
           <div className="crm-m-chips" role="group" aria-label="적용한 조건">
@@ -135,11 +138,13 @@ export function NewsMobile({
           <strong>
             조회 결과 <span>{filtered.length.toLocaleString('ko-KR')}건</span>
           </strong>
-          <Button className="crm-m-register" onClick={onRegister}>
-            기사 등록
-          </Button>
-          {/* 오른쪽 끝에 기사 등록 · 뉴스 수집을 나란히 둠(앞 버튼만 밀어 붙임). */}
-          <Button variant="primary" disabled={collecting} onClick={onCollect}>
+          {/* 기사 등록은 위 검색 줄의 필터 옆에 있고, 뉴스 수집만 오른쪽 끝에 둠. */}
+          <Button
+            variant="primary"
+            className="crm-m-register"
+            disabled={collecting}
+            onClick={onCollect}
+          >
             {collecting ? '수집 중' : '뉴스 수집'}
           </Button>
         </div>

@@ -37,9 +37,13 @@ import {
   prospectViewOptions,
   type ProspectView,
 } from './prospect-views';
+import {
+  emptyProspectFilters as empty,
+  matchesProspectFilters,
+  ProspectMobileFilter,
+} from './ProspectMobileFilter';
 import './prospects.css';
 
-const empty = { keyword: '', status: 'unconverted', group: '', priority: '', owner: '' };
 export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) => void }) {
   const query = useProspects(),
     settings = useSettings(),
@@ -62,16 +66,7 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
     api('DELETE', `/prospects/${encodeURIComponent(item.id)}`, { updatedAt: item.updatedAt }),
   );
   const rows = useMemo(
-    () =>
-      (query.data ?? []).filter(
-        (row) =>
-          (filters.status === 'unconverted'
-            ? row.status !== 'converted'
-            : !filters.status || row.status === filters.status) &&
-          (!filters.group || row.group === filters.group) &&
-          (!filters.priority || row.priority === filters.priority) &&
-          (!filters.owner || row.ownerId === filters.owner),
-      ),
+    () => (query.data ?? []).filter((row) => matchesProspectFilters(row, filters)),
     [query.data, filters],
   );
   const companyList = useMemo(
@@ -168,6 +163,149 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
         />
       </Card>
     );
+  // 휴대폰은 검색 줄·필터 시트가 조건을 바로 적용하고, 웹은 검색 조건 패널에서 조회를 눌러 적용함.
+  const summary = (
+    <>
+      <span>
+        <small>법인</small>
+        <strong>{query.data!.length}개</strong>
+      </span>
+      <span>
+        <small>원문 샵</small>
+        <strong>{query.data!.reduce((sum, row) => sum + (row.shops?.length ?? 0), 0)}개</strong>
+      </span>
+      {Object.entries(prospectStatusLabels).map(([status, label]) => (
+        <span key={status}>
+          <small>{label}</small>
+          <strong>{query.data!.filter((row) => row.status === status).length}개</strong>
+        </span>
+      ))}
+    </>
+  );
+  const overlays = (
+    <>
+      {mobile && selected && (
+        <BottomSheet title={selected.name} onClose={() => select('')} footer={actions}>
+          <ProspectDetails
+            item={selected}
+            settings={settings.data}
+            shopIndex={view === 'brand' ? selectedShop : undefined}
+          />
+          {selected.status !== 'converted' && (
+            <Button variant="danger" disabled={remove.isPending} onClick={() => void destroy()}>
+              타겟 삭제
+            </Button>
+          )}
+        </BottomSheet>
+      )}
+      {editing && (
+        <ProspectDialog
+          item={editing === 'new' ? undefined : editing}
+          onClose={() => setEditing(undefined)}
+          onSaved={(row) => {
+            select(row.id, row.id === selectedId ? selectedShop : undefined);
+            setNotice('타겟 업체를 저장했습니다.');
+          }}
+        />
+      )}
+      {converting && (
+        <ConvertProspectDialog
+          item={converting}
+          onClose={() => setConverting(undefined)}
+          onSaved={(result) => {
+            select(result.prospect.id, selectedShop);
+            setNotice(`${result.company.name} 관리 업체에 이관했습니다.`);
+          }}
+        />
+      )}
+      {notice && <Toast message={notice} onClose={() => setNotice('')} />}
+    </>
+  );
+
+  // 휴대폰은 검색 줄·필터 시트가 조건을 바로 적용하고, 웹은 검색 조건 패널에서 조회를 눌러 적용함.
+  if (mobile)
+    return (
+      <div className="crm-m">
+        <div className="crm-m-screen">
+          <ProspectMobileFilter
+            rows={query.data!}
+            filters={filters}
+            settings={settings.data}
+            onChange={(next) => {
+              setDraft(next);
+              setFilters(next);
+              resetPage();
+            }}
+            onRegister={() => setEditing('new')}
+          />
+          <div className="crm-prospect-summary" aria-label="타겟 현황">
+            {summary}
+          </div>
+          <div className="crm-prospect-mobile">
+            <ListToolbar title="조회 결과" count={count}>
+              {viewToggle}
+            </ListToolbar>
+            <div className="crm-prospect-mobile-list">
+              {!count && <EmptyState title="조건에 맞는 타겟 업체가 없습니다." />}
+              {view === 'brand'
+                ? brandTable.table.rows.map((row) => (
+                    <button
+                      key={row.key}
+                      type="button"
+                      className="crm-prospect-mobile-row"
+                      onClick={() => select(row.prospect.id, row.index)}
+                    >
+                      <strong>{brandName(row)}</strong>
+                      <span>{row.prospect.name}</span>
+                      <span>
+                        {row.prospect.priority ? `${row.prospect.priority} · ` : ''}
+                        {prospectStatusLabels[row.prospect.status]} · 팔로워{' '}
+                        {(row.shop ?? row.prospect).followers?.toLocaleString('ko-KR') ?? '-'}
+                      </span>
+                    </button>
+                  ))
+                : companyTable.table.rows.map((row) => (
+                    <button
+                      key={row.id}
+                      type="button"
+                      className="crm-prospect-mobile-row"
+                      onClick={() => select(row.id)}
+                    >
+                      <strong>{row.name}</strong>
+                      <span>{row.aliases.join(' · ')}</span>
+                      <span>
+                        {row.priority ? `${row.priority} · ` : ''}
+                        {prospectStatusLabels[row.status]} · 팔로워{' '}
+                        {row.followers?.toLocaleString('ko-KR') ?? '-'}
+                      </span>
+                    </button>
+                  ))}
+            </div>
+            {pagination && <Pagination {...pagination} />}
+          </div>
+        </div>
+        {overlays}
+      </div>
+    );
+
+  const toolbar = (
+    <ListToolbar title="조회 결과" count={count}>
+      {viewToggle}
+      <Button variant="primary" onClick={() => setEditing('new')}>
+        타겟 등록
+      </Button>
+      <Button
+        variant="danger"
+        disabled={!selected || selected.status === 'converted' || remove.isPending}
+        onClick={() => void destroy()}
+      >
+        삭제
+      </Button>
+      <Button disabled={!count} onClick={() => void download()}>
+        XLSX 내려받기
+      </Button>
+    </ListToolbar>
+  );
   return (
     <div className="crm-page">
       <FilterPanel
@@ -227,171 +365,53 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
         />
       </FilterPanel>
       <div className="crm-prospect-summary" aria-label="타겟 현황">
-        <span>
-          <small>법인</small>
-          <strong>{query.data!.length}개</strong>
-        </span>
-        <span>
-          <small>원문 샵</small>
-          <strong>{query.data!.reduce((sum, row) => sum + (row.shops?.length ?? 0), 0)}개</strong>
-        </span>
-        {Object.entries(prospectStatusLabels).map(([status, label]) => (
-          <span key={status}>
-            <small>{label}</small>
-            <strong>{query.data!.filter((row) => row.status === status).length}개</strong>
-          </span>
-        ))}
+        {summary}
       </div>
-      <div className={mobile ? 'crm-prospect-mobile' : 'crm-split crm-split--wide-panel'}>
-        {mobile ? (
-          <>
-            <ListToolbar title="조회 결과" count={count}>
-              {viewToggle}
-              <Button variant="primary" onClick={() => setEditing('new')}>
-                타겟 등록
-              </Button>
-            </ListToolbar>
-            <div className="crm-prospect-mobile-list">
-              {!count && <EmptyState title="조건에 맞는 타겟 업체가 없습니다." />}
-              {view === 'brand'
-                ? brandTable.table.rows.map((row) => (
-                    <button
-                      key={row.key}
-                      type="button"
-                      className="crm-prospect-mobile-row"
-                      onClick={() => select(row.prospect.id, row.index)}
-                    >
-                      <strong>{brandName(row)}</strong>
-                      <span>{row.prospect.name}</span>
-                      <span>
-                        {row.prospect.priority ? `${row.prospect.priority} · ` : ''}
-                        {prospectStatusLabels[row.prospect.status]} · 팔로워{' '}
-                        {(row.shop ?? row.prospect).followers?.toLocaleString('ko-KR') ?? '-'}
-                      </span>
-                    </button>
-                  ))
-                : companyTable.table.rows.map((row) => (
-                    <button
-                      key={row.id}
-                      type="button"
-                      className="crm-prospect-mobile-row"
-                      onClick={() => select(row.id)}
-                    >
-                      <strong>{row.name}</strong>
-                      <span>{row.aliases.join(' · ')}</span>
-                      <span>
-                        {row.priority ? `${row.priority} · ` : ''}
-                        {prospectStatusLabels[row.status]} · 팔로워{' '}
-                        {row.followers?.toLocaleString('ko-KR') ?? '-'}
-                      </span>
-                    </button>
-                  ))}
-            </div>
-            {pagination && <Pagination {...pagination} />}
-          </>
-        ) : (
-          (() => {
-            const toolbar = (
-              <ListToolbar title="조회 결과" count={count}>
-                {viewToggle}
-                <Button variant="primary" onClick={() => setEditing('new')}>
-                  타겟 등록
-                </Button>
-                <Button
-                  variant="danger"
-                  disabled={!selected || selected.status === 'converted' || remove.isPending}
-                  onClick={() => void destroy()}
-                >
-                  삭제
-                </Button>
-                <Button disabled={!count} onClick={() => void download()}>
-                  XLSX 내려받기
-                </Button>
-              </ListToolbar>
-            );
-            return view === 'brand' ? (
-              <DataTable
-                key="brand"
-                label="영업 타겟팅 브랜드 목록"
-                {...brandTable.table}
-                getRowId={(row) => row.key}
-                selectionMode="none"
-                activateOnClick
-                onRowActivate={(row) => select(row.prospect.id, row.index)}
-                isHighlightedRow={(row) =>
-                  row.prospect.id === selectedId && row.index === selectedShop
-                }
-                emptyDescription="조건에 맞는 브랜드가 없습니다."
-                toolbar={toolbar}
-              />
-            ) : (
-              <DataTable
-                key="company"
-                label="영업 타겟팅 업체 목록"
-                {...companyTable.table}
-                getRowId={(row) => row.id}
-                selectionMode="none"
-                activateOnClick
-                onRowActivate={(row) => select(row.id)}
-                isHighlightedRow={(row) => row.id === selectedId}
-                emptyDescription="조건에 맞는 타겟 업체가 없습니다."
-                toolbar={toolbar}
-              />
-            );
-          })()
-        )}
-        {!mobile &&
-          (selected ? (
-            <SidePanel label="타겟 업체 상세" title={selected.name} actions={actions}>
-              <ProspectDetails
-                item={selected}
-                settings={settings.data}
-                shopIndex={view === 'brand' ? selectedShop : undefined}
-              />
-            </SidePanel>
-          ) : (
-            <SidePanelState
-              label="타겟 업체 상세"
-              message="목록에서 타겟 업체를 선택해주세요."
-              description="원문 연락처·물류 정보를 확인하고, 실제 컨택 후 관리 업체로 이관합니다."
-            />
-          ))}
-      </div>
-      {mobile && selected && (
-        <BottomSheet title={selected.name} onClose={() => select('')} footer={actions}>
-          <ProspectDetails
-            item={selected}
-            settings={settings.data}
-            shopIndex={view === 'brand' ? selectedShop : undefined}
+      <div className="crm-split crm-split--wide-panel">
+        {view === 'brand' ? (
+          <DataTable
+            key="brand"
+            label="영업 타겟팅 브랜드 목록"
+            {...brandTable.table}
+            getRowId={(row) => row.key}
+            selectionMode="none"
+            activateOnClick
+            onRowActivate={(row) => select(row.prospect.id, row.index)}
+            isHighlightedRow={(row) => row.prospect.id === selectedId && row.index === selectedShop}
+            emptyDescription="조건에 맞는 브랜드가 없습니다."
+            toolbar={toolbar}
           />
-          {selected.status !== 'converted' && (
-            <Button variant="danger" disabled={remove.isPending} onClick={() => void destroy()}>
-              타겟 삭제
-            </Button>
-          )}
-        </BottomSheet>
-      )}
-      {editing && (
-        <ProspectDialog
-          item={editing === 'new' ? undefined : editing}
-          onClose={() => setEditing(undefined)}
-          onSaved={(row) => {
-            select(row.id, row.id === selectedId ? selectedShop : undefined);
-            setNotice('타겟 업체를 저장했습니다.');
-          }}
-        />
-      )}
-      {converting && (
-        <ConvertProspectDialog
-          item={converting}
-          onClose={() => setConverting(undefined)}
-          onSaved={(result) => {
-            select(result.prospect.id, selectedShop);
-            setNotice(`${result.company.name} 관리 업체에 이관했습니다.`);
-          }}
-        />
-      )}
-      {notice && <Toast message={notice} onClose={() => setNotice('')} />}
+        ) : (
+          <DataTable
+            key="company"
+            label="영업 타겟팅 업체 목록"
+            {...companyTable.table}
+            getRowId={(row) => row.id}
+            selectionMode="none"
+            activateOnClick
+            onRowActivate={(row) => select(row.id)}
+            isHighlightedRow={(row) => row.id === selectedId}
+            emptyDescription="조건에 맞는 타겟 업체가 없습니다."
+            toolbar={toolbar}
+          />
+        )}
+        {selected ? (
+          <SidePanel label="타겟 업체 상세" title={selected.name} actions={actions}>
+            <ProspectDetails
+              item={selected}
+              settings={settings.data}
+              shopIndex={view === 'brand' ? selectedShop : undefined}
+            />
+          </SidePanel>
+        ) : (
+          <SidePanelState
+            label="타겟 업체 상세"
+            message="목록에서 타겟 업체를 선택해주세요."
+            description="원문 연락처·물류 정보를 확인하고, 실제 컨택 후 관리 업체로 이관합니다."
+          />
+        )}
+      </div>
+      {overlays}
     </div>
   );
 }

@@ -77,23 +77,21 @@ function LogMobile({ onNotice }: { onNotice: (message: string) => void }) {
   return (
     <div className="crm-m">
       <div className="crm-m-screen">
-        <div className="crm-m-chips crm-m-chips--top" role="group" aria-label="빠른 조건">
-          {chips.map((chip) => (
-            <button
-              key={chip.label}
-              type="button"
-              className="crm-m-chip"
-              aria-pressed={chip.on}
-              onClick={chip.onClick}
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
-        <div className="crm-m-toolbar crm-m-toolbar--spaced">
-          <strong>
-            활동 기록 <span>{rows.length.toLocaleString('ko-KR')}건</span>
-          </strong>
+        {/* 검색 줄이 없는 화면이라 빠른 칩 줄의 오른쪽 끝에 등록을 둠(다른 화면의 필터 옆 자리와 같음). */}
+        <div className="crm-m-search-row">
+          <div className="crm-m-chips" role="group" aria-label="빠른 조건">
+            {chips.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                className="crm-m-chip"
+                aria-pressed={chip.on}
+                onClick={chip.onClick}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
           <Button
             variant="primary"
             className="crm-m-register"
@@ -102,6 +100,11 @@ function LogMobile({ onNotice }: { onNotice: (message: string) => void }) {
           >
             등록
           </Button>
+        </div>
+        <div className="crm-m-toolbar crm-m-toolbar--spaced">
+          <strong>
+            활동 기록 <span>{rows.length.toLocaleString('ko-KR')}건</span>
+          </strong>
         </div>
         <div className="crm-m-list">
           {cases.isPending ? (

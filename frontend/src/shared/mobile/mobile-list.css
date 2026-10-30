@@ -51,6 +51,12 @@
 .crm-m-search-row > .crm-m-filter {
   flex: none;
 }
+/* 검색 줄 대신 칩 줄을 둔 화면(활동 기록·견적): 칩이 남은 폭에서 옆으로 밀리고 등록 버튼은 오른쪽 끝에 붙음. */
+.crm-m-search-row > .crm-m-chips {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
 .crm-m-filter-count {
   color: var(--lb-color-primary);
   font-weight: var(--lb-font-weight-semibold);

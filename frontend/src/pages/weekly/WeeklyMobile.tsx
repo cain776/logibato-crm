@@ -246,6 +246,14 @@ function CheckMobile({
             필터
             {changed > 0 && <span className="crm-m-filter-count">{changed}</span>}
           </Button>
+          <Button
+            variant="primary"
+            className="crm-m-register"
+            disabled={!ready || actions.saving}
+            onClick={() => setDialog({ initialCompanyId: item?.companyId })}
+          >
+            등록
+          </Button>
         </div>
         {view === 'date' && (
           <div className="crm-m-chips" role="group" aria-label="빠른 조건">
@@ -266,14 +274,6 @@ function CheckMobile({
           <strong>
             진행 중 활동 <span>{filtered.length.toLocaleString('ko-KR')}건</span>
           </strong>
-          <Button
-            variant="primary"
-            className="crm-m-register"
-            disabled={!ready || actions.saving}
-            onClick={() => setDialog({ initialCompanyId: item?.companyId })}
-          >
-            등록
-          </Button>
         </div>
         <div ref={list} className="crm-m-list">
           {pending ? (

@@ -146,10 +146,7 @@
   }
 }
 
-/* 휴대폰 목록: 상태 칩 줄 · 만료·갱신 요약 한 줄. */
-.crm-m-chips--quote {
-  padding-top: var(--lb-space-3);
-}
+/* 휴대폰 목록: 만료·갱신 요약 한 줄. */
 .crm-quote-m-summary {
   margin: 0;
   padding: 0 var(--lb-space-4) var(--lb-space-2);

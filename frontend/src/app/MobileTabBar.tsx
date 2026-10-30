@@ -32,7 +32,9 @@ export function MobileTabBar({
           onClick={() => onNavigate(tab.id)}
         >
           <span className="crm-tabbar-item">
-            <Icon name={tab.icon} size="lg" aria-hidden />
+            <span className="crm-tabbar-icon">
+              <Icon name={tab.icon} size="lg" aria-hidden />
+            </span>
             <span className="crm-tabbar-label">{tab.label}</span>
           </span>
         </button>

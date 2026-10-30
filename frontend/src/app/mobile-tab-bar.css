@@ -37,8 +37,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--lb-space-8);
-  height: var(--lb-space-8);
+  width: var(--lb-space-6);
+  height: var(--lb-space-6);
   border-radius: var(--lb-radius);
   transition:
     background 160ms ease,

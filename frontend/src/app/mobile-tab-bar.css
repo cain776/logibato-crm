@@ -41,6 +41,13 @@
   height: calc(var(--lb-space-5) + var(--lb-space-0-5));
   transition: color 160ms ease;
 }
+/* CRM 파이프라인 전용 악수 모양임. 마스크로 도형에만 현재 글자색을 입힘. */
+.crm-tabbar-handshake {
+  width: var(--lb-space-5);
+  height: var(--lb-space-5);
+  background: currentColor;
+  mask: url('/icons/handshake.svg') center / contain no-repeat;
+}
 .crm-tabbar > button[data-menu='companies'] .crm-tabbar-item {
   max-width: 100%;
   min-width: 0;

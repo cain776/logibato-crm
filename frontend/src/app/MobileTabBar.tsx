@@ -2,9 +2,9 @@ import { Icon, type IconName } from '../design-system';
 import type { MenuId } from './search';
 import './mobile-tab-bar.css';
 
-const tabs: { id: MenuId; label: string; icon: IconName }[] = [
+const tabs: { id: MenuId; label: string; icon: IconName | 'handshake' }[] = [
   { id: 'dashboard', label: '대시보드', icon: 'home' },
-  { id: 'pipeline', label: '파이프라인', icon: 'list' },
+  { id: 'pipeline', label: '파이프라인', icon: 'handshake' },
   { id: 'activities', label: '활동·일정', icon: 'clock' },
   { id: 'weekly', label: '업체 점검', icon: 'calendar' },
   { id: 'companies', label: '관리 업체 정보', icon: 'store' },
@@ -33,12 +33,16 @@ export function MobileTabBar({
         >
           <span className="crm-tabbar-item">
             <span className="crm-tabbar-icon">
-              <Icon
-                name={tab.icon}
-                size="lg"
-                fill={tab.id === active ? 'currentColor' : 'none'}
-                aria-hidden
-              />
+              {tab.icon === 'handshake' ? (
+                <span className="crm-tabbar-handshake" aria-hidden />
+              ) : (
+                <Icon
+                  name={tab.icon}
+                  size="lg"
+                  fill={tab.id === active ? 'currentColor' : 'none'}
+                  aria-hidden
+                />
+              )}
             </span>
             <span className="crm-tabbar-label">{tab.label}</span>
           </span>

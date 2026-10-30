@@ -177,7 +177,6 @@ export function PipelineMobile({
           <Button variant="primary" className="crm-m-register" onClick={onRegister}>
             등록
           </Button>
-          <span className="crm-m-sort">기본 정렬</span>
         </div>
         <div ref={list} className="crm-m-list">
           {loading ? (

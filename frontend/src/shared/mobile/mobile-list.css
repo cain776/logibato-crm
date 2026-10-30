@@ -115,13 +115,6 @@
 .crm-m-toolbar > .crm-m-register {
   margin-left: auto;
 }
-.crm-m-sort {
-  padding: 0 var(--lb-space-1) 0 var(--lb-space-2);
-  color: var(--lb-color-text-muted);
-  font-size: var(--lb-font-size-caption);
-  font-weight: var(--lb-font-weight-medium);
-  white-space: nowrap;
-}
 
 /* ── 묶음(파이프라인 분기)·카드 ──────────────────────────── */
 .crm-m-list {

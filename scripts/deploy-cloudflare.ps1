@@ -12,6 +12,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Worker 타입 검사 실패' }
     npm run deploy --prefix cloudflare
     if ($LASTEXITCODE -ne 0) { throw 'Cloudflare 배포 실패' }
+    node cloudflare/scripts/post-deploy.ts
+    if ($LASTEXITCODE -ne 0) { throw '배포 후 Access·DB·뉴스 키 연결 검사 실패' }
 } finally {
     $env:VITE_AUTH_MODE = $previousAuthMode
     Pop-Location

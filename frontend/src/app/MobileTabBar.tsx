@@ -33,7 +33,12 @@ export function MobileTabBar({
         >
           <span className="crm-tabbar-item">
             <span className="crm-tabbar-icon">
-              <Icon name={tab.icon} size="lg" aria-hidden />
+              <Icon
+                name={tab.icon}
+                size="lg"
+                fill={tab.id === active ? 'currentColor' : 'none'}
+                aria-hidden
+              />
             </span>
             <span className="crm-tabbar-label">{tab.label}</span>
           </span>

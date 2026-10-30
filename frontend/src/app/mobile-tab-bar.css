@@ -24,7 +24,7 @@
   /* 두 번 탭 확대를 끄고 탭 반응을 바로 줌. */
   touch-action: manipulation;
 }
-/* 선택 표시는 아이콘 상자에만 두고, 글자는 상자 아래에 따로 둠. */
+/* 선택한 아이콘 도형 자체를 초록으로 채우고, 글자는 아래에 따로 둠. */
 .crm-tabbar-item {
   display: flex;
   flex-direction: column;
@@ -39,10 +39,7 @@
   justify-content: center;
   width: calc(var(--lb-space-5) + var(--lb-space-0-5));
   height: calc(var(--lb-space-5) + var(--lb-space-0-5));
-  border-radius: var(--lb-radius);
-  transition:
-    background 160ms ease,
-    color 160ms ease;
+  transition: color 160ms ease;
 }
 .crm-tabbar > button[data-menu='companies'] .crm-tabbar-item {
   max-width: 100%;
@@ -63,9 +60,16 @@
   color: var(--lb-color-primary);
   font-weight: var(--lb-font-weight-semibold);
 }
-.crm-tabbar > button[aria-current='page'] .crm-tabbar-icon {
-  background: var(--lb-color-primary);
-  color: var(--lb-color-text-on-accent);
+/* 채운 도형 안의 시계 바늘·달력 구분선·상점 처마와 출입문은 흰색으로 구분함. */
+.crm-tabbar > button[data-menu='activities'][aria-current='page'] .crm-tabbar-icon path:last-child,
+.crm-tabbar > button[data-menu='weekly'][aria-current='page'] .crm-tabbar-icon path:last-child,
+.crm-tabbar > button[data-menu='companies'][aria-current='page'] .crm-tabbar-icon path:nth-child(3) {
+  fill: none;
+  stroke: var(--lb-color-text-on-accent);
+}
+.crm-tabbar > button[data-menu='companies'][aria-current='page'] .crm-tabbar-icon path:last-child {
+  fill: var(--lb-color-text-on-accent);
+  stroke: var(--lb-color-text-on-accent);
 }
 .crm-tabbar > button:focus-visible {
   outline: 2px solid var(--lb-color-primary);

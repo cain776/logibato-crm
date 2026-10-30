@@ -1,9 +1,12 @@
 /* ── 업체 뉴스 수집 기간 팝업 ─────────────────────────── */
 /* 글자: 안내 문구 body(13). */
 .crm-news-collect {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--lb-space-3);
+}
+.crm-news-collect > .lb-date-presets {
+  width: 100%;
 }
 .crm-news-collect-guide {
   margin: 0;
@@ -15,6 +18,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--lb-space-2);
+}
+@media (max-width: 600px) {
+  .crm-news-collect {
+    --lb-control-height: var(--lb-control-height-lg);
+  }
+  .crm-news-collect-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crm-news-collect-separator {
+    display: none;
+  }
 }
 
 /* ── 주요 기사 등록 팝업 ─────────────────────────────── */

@@ -69,7 +69,9 @@ export function NewsCollectDialog({
             value={period.from}
             onValueChange={(from) => setPeriod({ ...period, from })}
           />
-          <span aria-hidden="true">~</span>
+          <span className="crm-news-collect-separator" aria-hidden="true">
+            ~
+          </span>
           <FilterDate
             label="조회 종료일"
             leadingLabel="종료일"

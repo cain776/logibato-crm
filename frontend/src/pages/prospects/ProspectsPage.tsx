@@ -228,12 +228,17 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
       </FilterPanel>
       <div className="crm-prospect-summary" aria-label="타겟 현황">
         <span>
-          법인 <strong>{query.data!.length}개</strong> · 원문 샵{' '}
+          <small>법인</small>
+          <strong>{query.data!.length}개</strong>
+        </span>
+        <span>
+          <small>원문 샵</small>
           <strong>{query.data!.reduce((sum, row) => sum + (row.shops?.length ?? 0), 0)}개</strong>
         </span>
         {Object.entries(prospectStatusLabels).map(([status, label]) => (
           <span key={status}>
-            {label} <strong>{query.data!.filter((row) => row.status === status).length}개</strong>
+            <small>{label}</small>
+            <strong>{query.data!.filter((row) => row.status === status).length}개</strong>
           </span>
         ))}
       </div>

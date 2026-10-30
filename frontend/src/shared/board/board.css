@@ -48,12 +48,23 @@
   color: var(--lb-color-text-muted);
 }
 
-/* 휴대폰: 카드 머리·빈 안내의 좌우 여백을 줄이고 머리는 줄바꿈함. */
+/*
+ * 휴대폰: 본문 여백(12px)을 걷고 다른 휴대폰 목록(.crm-m)과 같은 좌우 16px로 맞춤.
+ * 아래는 마지막 카드가 하단 탭에 붙지 않게 목록과 같은 24px를 비움. 카드 안 좌우 여백은 16px임.
+ */
 @media (max-width: 600px) {
+  .crm-board {
+    margin: 0 calc(var(--lb-space-3) * -1);
+    padding: 0 var(--lb-space-4) var(--lb-space-6);
+    overscroll-behavior: contain;
+  }
+  .crm-board-bar > .crm-toggle {
+    flex: 1 1 100%;
+  }
   .crm-board-card-head,
   .crm-board-empty {
-    padding-right: var(--lb-space-3);
-    padding-left: var(--lb-space-3);
+    padding-right: var(--lb-space-4);
+    padding-left: var(--lb-space-4);
   }
   .crm-board-card-head {
     flex-wrap: wrap;

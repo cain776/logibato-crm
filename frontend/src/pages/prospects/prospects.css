@@ -4,12 +4,53 @@
   flex-wrap: wrap;
   gap: var(--lb-space-2) var(--lb-space-5);
 }
+/* 타겟 현황: 웹은 '법인 166개'처럼 한 줄로 잇고, 휴대폰은 이름 위·숫자 아래의 칸 6개를 한 줄에 나란히 둠. */
 .crm-prospect-summary {
   color: var(--lb-color-text-secondary);
+}
+.crm-prospect-summary > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--lb-space-1);
+}
+.crm-prospect-summary small {
+  font-size: inherit;
 }
 .crm-prospect-summary strong {
   color: var(--lb-color-primary);
   font-weight: var(--lb-font-weight-semibold);
+}
+@media (max-width: 600px) {
+  .crm-prospect-summary {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--lb-space-1);
+    padding: var(--lb-space-2) 0;
+    border: 1px solid var(--lb-color-border-subtle);
+    border-radius: var(--lb-radius-lg);
+    background: var(--lb-color-bg);
+  }
+  .crm-prospect-summary > span {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lb-space-0-5);
+    min-width: 0;
+  }
+  .crm-prospect-summary > span + span {
+    border-left: 1px solid var(--lb-color-border-subtle);
+  }
+  .crm-prospect-summary small {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--lb-color-text-muted);
+    font-size: var(--lb-font-size-sidebar-meta);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .crm-prospect-summary strong {
+    font-size: var(--lb-font-size-body);
+    white-space: nowrap;
+  }
 }
 .crm-prospect-links a {
   color: var(--lb-color-primary);

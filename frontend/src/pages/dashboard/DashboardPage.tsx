@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Button, Card, CardHeader, EmptyState, Modal, Toast } from '../../design-system';
+import { Button, Card, EmptyState, Modal, Toast } from '../../design-system';
 import {
   daysSince,
   isFollowUp,
@@ -35,6 +35,7 @@ import {
 } from '../../entities/crm/quotes';
 import { api, errorMessage } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
+import { scrollBehavior } from '../../shared/lib/media';
 import { ActivityDrawer } from '../../features/activities/ActivityDrawer';
 import { OwnerInitial, TypePill } from '../../features/activities/ActivityMarks';
 import { Toggle } from '../../shared/toggle/Toggle';
@@ -194,7 +195,11 @@ export function DashboardPage({
       value: stale.length,
       sub: '14일 이상 활동 없음',
       danger: false,
-      go: undefined,
+      // 옮길 화면이 없어 아래 장기 미접촉 카드로 내려감(휴대폰에서는 한참 아래에 있음).
+      go: () =>
+        document
+          .getElementById('crm-dash-stale')
+          ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }),
     },
     {
       label: '계약 예정',
@@ -267,11 +272,14 @@ export function DashboardPage({
           </div>
           <div className="crm-dash-columns">
             <Card className="crm-board-card" aria-label="후속 연락">
-              <CardHeader title={`후속 연락 ${follow.length}건`}>
-                <Button variant="primary" onClick={() => onOpenActivities('log')}>
+              <div className="crm-board-card-head">
+                <h2>
+                  후속 연락 <span>{follow.length}</span>
+                </h2>
+                <Button variant="primary" size="sm" onClick={() => onOpenActivities('log')}>
                   활동 기록
                 </Button>
-              </CardHeader>
+              </div>
               {!follow.length && (
                 <p className="crm-board-empty">다음 연락일이 정해진 할 일이 없습니다.</p>
               )}
@@ -300,7 +308,7 @@ export function DashboardPage({
               })}
             </Card>
             <div className="crm-dash-side">
-              <Card className="crm-board-card" aria-label="장기 미접촉 업체">
+              <Card id="crm-dash-stale" className="crm-board-card" aria-label="장기 미접촉 업체">
                 <div className="crm-board-card-head">
                   <h2>
                     장기 미접촉 업체 <span>{stale.length}</span>

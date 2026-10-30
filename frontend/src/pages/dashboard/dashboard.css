@@ -247,15 +247,22 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--lb-space-1);
-    padding: var(--lb-space-3);
+    padding: var(--lb-space-3) var(--lb-space-4);
   }
+  /* 보조 문구는 자르지 않고 두 줄까지 보여줌. */
   .crm-dash-tile > small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     margin-left: 0;
     max-width: 100%;
+    line-height: var(--lb-line-height-base);
+    white-space: normal;
   }
   .crm-dash-follow {
-    grid-template-columns: 28px 48px minmax(0, 1fr) 28px;
-    padding: var(--lb-space-2) var(--lb-space-3);
+    grid-template-columns: 28px 44px minmax(0, 1fr) 28px;
+    gap: var(--lb-space-2);
+    padding: var(--lb-space-2) var(--lb-space-4);
   }
   .crm-dash-follow > span:nth-child(3) {
     display: none;
@@ -266,7 +273,7 @@
   }
   .crm-dash-line,
   .crm-dash-group {
-    padding-right: var(--lb-space-3);
-    padding-left: var(--lb-space-3);
+    padding-right: var(--lb-space-4);
+    padding-left: var(--lb-space-4);
   }
 }

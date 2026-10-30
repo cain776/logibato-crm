@@ -243,7 +243,7 @@ export function NewsPage({
           emptyDescription={
             news.data?.collectedAt
               ? '조건에 맞는 기사가 없습니다.'
-              : '수집한 기사가 없습니다. 뉴스 수집을 눌러주세요.'
+              : '수집한 기사가 없습니다. 수집을 눌러주세요.'
           }
           toolbar={
             <ListToolbar title="조회 결과" count={sorted.length}>
@@ -258,7 +258,7 @@ export function NewsPage({
                 disabled={collect.isPending}
                 onClick={() => setChoosing(true)}
               >
-                {collect.isPending ? '수집 중' : '뉴스 수집'}
+                {collect.isPending ? '수집 중' : '수집'}
               </Button>
             </ListToolbar>
           }

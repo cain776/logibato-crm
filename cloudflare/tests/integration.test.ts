@@ -369,24 +369,50 @@ test("admin account updates preserve linked user IDs and reject self-demotion/st
   );
 });
 
-test('기사 미리보기는 64KB 메타 정보를 읽고 큰 본문과 로컬 주소 접근을 중단함', async () => {
-  const {call}=fixture();
-  const original=globalThis.fetch;
-  let cancelled=false, calls=0;
-  globalThis.fetch=async()=>{
+test("기사 미리보기는 64KB 메타 정보를 읽고 큰 본문과 로컬 주소 접근을 중단함", async () => {
+  const { call } = fixture();
+  const original = globalThis.fetch;
+  let cancelled = false,
+    calls = 0;
+  globalThis.fetch = async () => {
     calls++;
-    return new Response(new ReadableStream({
-      start(controller){controller.enqueue(new TextEncoder().encode('<meta property="og:title" content="기사 제목"><meta name="description" content="요약">'+'x'.repeat(200_000)));},
-      cancel(){cancelled=true;},
-    }),{headers:{'content-type':'text/html;charset=utf-8'}});
+    return new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(
+              '<meta property="og:title" content="기사 제목"><meta name="description" content="요약">' +
+                "x".repeat(200_000),
+            ),
+          );
+        },
+        cancel() {
+          cancelled = true;
+        },
+      }),
+      { headers: { "content-type": "text/html;charset=utf-8" } },
+    );
   };
-  try{
-    const response=await call('POST','/news/preview',{link:'https://1.1.1.1/story'});
-    assert.equal(response.status,201); assert.equal(response.body.title,'기사 제목'); assert.equal(response.body.summary,'요약');
-    assert.equal(cancelled,true);
-    assert.equal((await call('POST','/news/preview',{link:'http://127.0.0.1/private'})).status,400);
-    assert.equal(calls,1);
-  }finally{globalThis.fetch=original;}
+  try {
+    const response = await call("POST", "/news/preview", {
+      link: "https://1.1.1.1/story",
+    });
+    assert.equal(response.status, 201);
+    assert.equal(response.body.title, "기사 제목");
+    assert.equal(response.body.summary, "요약");
+    assert.equal(cancelled, true);
+    assert.equal(
+      (
+        await call("POST", "/news/preview", {
+          link: "http://127.0.0.1/private",
+        })
+      ).status,
+      400,
+    );
+    assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = original;
+  }
 });
 
 test("RSA Access token requires correct signature, issuer, audience and expiry", async () => {
@@ -395,7 +421,14 @@ test("RSA Access token requires correct signature, issuer, audience and expiry",
   });
   const jwk = { ...publicKey.export({ format: "jwk" }), kid: "unit-key" };
   const original = globalThis.fetch;
-  globalThis.fetch = async () => Response.json({ keys: [jwk] });
+  globalThis.fetch = async (_url, options) => {
+    assert.equal(
+      options?.redirect,
+      "manual",
+      "Workers에서 지원하는 리디렉션 방식이어야 함",
+    );
+    return Response.json({ keys: [jwk] });
+  };
   const jwt = (changes = {}) => {
     const header = Buffer.from(
       JSON.stringify({ alg: "RS256", kid: "unit-key" }),

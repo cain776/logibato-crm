@@ -20,7 +20,7 @@ export async function assertPublic(url: URL) {
           `https://cloudflare-dns.com/dns-query?${new URLSearchParams({ name: host, type })}`,
           {
             headers: { accept: "application/dns-json" },
-            redirect: "error",
+            redirect: "manual",
             signal: AbortSignal.timeout(5000),
           },
         );

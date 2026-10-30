@@ -44,7 +44,7 @@ npm run typecheck --prefix server
 npm run typecheck --prefix cloudflare
 ```
 
-Cloudflare 통합 테스트는 실제 Worker 번들을 Node SQLite D1 모형에 연결해 로그인·역할·CSRF·CRUD·동시 수정·다중 자료 취소·뉴스 SQL 결과를 검증함. 원본 운영 DB를 열거나 수정하지 않음. 로컬 실제 workerd 검증은 아래 명령을 사용함. 이관 SQL과 로컬 DB가 준비된 경우에만 동작함. Access 모의 인증은 Git에서 제외된 로컬 설정에만 저장함.
+Cloudflare 통합 테스트는 실제 Worker 번들을 Node SQLite D1 모형에 연결해 로그인·역할·CSRF·CRUD·동시 수정·다중 자료 취소·뉴스 SQL 결과를 검증함. 원본 운영 DB를 열거나 수정하지 않음. 로컬 실제 workerd 검증은 아래 명령을 사용함. 이관 SQL과 로컬 DB가 준비된 경우에만 동작함. 로컬 JWKS 서버와 일회용 RSA 키로 실제 인증서 요청·서명 검증을 통과시킴. 모의 발급자 설정은 Git에서 제외된 로컬 설정에만 저장하며 배포 설정을 변경하지 않음.
 
 ```powershell
 cd cloudflare
@@ -88,5 +88,7 @@ node node_modules/wrangler/bin/wrangler.js d1 time-travel info logibato-crm-poc-
 Node 회귀 테스트 90개, 기존 화면 테스트 83개와 Access 재로그인 API 테스트 2개, Cloudflare 통합 테스트 10개, 화면 구조·UI·글자·토큰 검사, 실제 로컬 workerd + D1 CRUD, 원격 D1 원문 대조를 수행함. 배포 후 화면·API·백업·아이콘의 익명 요청이 모두 Access 로그인으로 이동하는 것을 확인함. DB·정적 파일·뉴스 Secrets 2개 바인딩도 확인함. `cloudflare/scripts/post-deploy.ts`로 배포 후 연결을 다시 검사할 수 있음.
 
 최초 CRM 배포 소스는 `b3ab011`이며 Worker 버전은 `fcdd694b-ce7f-4223-b2bd-fa102418dfa9`임. 로컬 실행 시간과 배포 시 표시되는 시작 시간은 실제 요청의 Cloudflare 과금 CPU 시간이 아님. 무료 Workers 10ms 충족 여부는 실제 로그인 후 관찰 가능성의 CPU·오류로 확인해야 함. 현재 CLI 인증에는 관찰 가능성 조회 권한이 없어 통계 API가 403을 반환함. 첫 로그인·큰 주간 보고 가져오기·뉴스 수집·원문 미리보기는 실제 호스팅에서 추가 확인이 필요함. 무료 한도 내 시험 운영을 위한 전환이며 장기간 안정 운영이 이미 검증됐다는 뜻은 아님.
+
+2026-10-30 첫 로그인 장애를 수정함. Workers fetch에서 지원하지 않는 `redirect: error`가 인증서 요청을 500으로 중단시키는 문제였음. 인증서·DNS 요청을 `manual`로 바꾸고 3xx를 실패로 처리하여 외부 주소로 따라가지 않도록 유지함. 실제 workerd에서 JWKS·RSA 인증을 거치는 회귀 검증으로 보강함.
 
 참조: [Workers 한도](https://developers.cloudflare.com/workers/platform/limits/), [D1 batch](https://developers.cloudflare.com/d1/worker-api/d1-database/), [Access와 정적 파일](https://developers.cloudflare.com/workers/configuration/cloudflare-access/), [D1 시점 복구](https://developers.cloudflare.com/d1/reference/time-travel/).

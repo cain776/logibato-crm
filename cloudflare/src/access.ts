@@ -29,7 +29,7 @@ async function keys(issuer: string, force = false) {
   )
     return certificates.keys;
   const response = await fetch(`${issuer}/cdn-cgi/access/certs`, {
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok)

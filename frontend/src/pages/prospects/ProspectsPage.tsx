@@ -8,12 +8,14 @@ import {
   KeywordSearch,
   Pagination,
   Select,
+  StatusBadge,
   Toast,
 } from '../../design-system';
 import { ownerOptions } from '../../entities/crm/model';
 import {
   prospectGroupLabels,
   prospectStatusLabels,
+  prospectStatusTone,
   useProspects,
   type Prospect,
 } from '../../entities/crm/prospects';
@@ -43,6 +45,17 @@ import {
   ProspectMobileFilter,
 } from './ProspectMobileFilter';
 import './prospects.css';
+
+/** 휴대폰 카드 제목 옆 배지: 우선순위(있을 때) · 컨택 상태. */
+const prospectBadges = (row: Prospect) => (
+  <>
+    {row.priority && <StatusBadge tone="info">{`우선순위 ${row.priority}`}</StatusBadge>}
+    <StatusBadge tone={prospectStatusTone[row.status]}>
+      {prospectStatusLabels[row.status]}
+    </StatusBadge>
+  </>
+);
+const followersText = (value?: number) => `팔로워 ${value?.toLocaleString('ko-KR') ?? '-'}`;
 
 export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) => void }) {
   const query = useProspects(),
@@ -248,41 +261,46 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
               </strong>
               {viewToggle}
             </div>
-            <div className="crm-prospect-mobile-list">
+            {/* 파이프라인과 같은 카드 목록임. 카드를 누르면 아래 창(바텀시트)에 상세를 엶. */}
+            <div className="crm-m-list">
               {!count && <EmptyState title="조건에 맞는 타겟 업체가 없습니다." />}
-              {view === 'brand'
-                ? brandTable.table.rows.map((row) => (
-                    <button
-                      key={row.key}
-                      type="button"
-                      className="crm-prospect-mobile-row"
-                      onClick={() => select(row.prospect.id, row.index)}
-                    >
-                      <strong>{brandName(row)}</strong>
-                      <span>{row.prospect.name}</span>
-                      <span>
-                        {row.prospect.priority ? `${row.prospect.priority} · ` : ''}
-                        {prospectStatusLabels[row.prospect.status]} · 팔로워{' '}
-                        {(row.shop ?? row.prospect).followers?.toLocaleString('ko-KR') ?? '-'}
-                      </span>
-                    </button>
-                  ))
-                : companyTable.table.rows.map((row) => (
-                    <button
-                      key={row.id}
-                      type="button"
-                      className="crm-prospect-mobile-row"
-                      onClick={() => select(row.id)}
-                    >
-                      <strong>{row.name}</strong>
-                      <span>{row.aliases.join(' · ')}</span>
-                      <span>
-                        {row.priority ? `${row.priority} · ` : ''}
-                        {prospectStatusLabels[row.status]} · 팔로워{' '}
-                        {row.followers?.toLocaleString('ko-KR') ?? '-'}
-                      </span>
-                    </button>
-                  ))}
+              <div className="crm-m-cards">
+                {view === 'brand'
+                  ? brandTable.table.rows.map((row) => (
+                      <article key={row.key} className="crm-m-card">
+                        <button
+                          type="button"
+                          className="crm-m-card-head"
+                          onClick={() => select(row.prospect.id, row.index)}
+                        >
+                          <span className="crm-m-card-title">
+                            <strong>{brandName(row)}</strong>
+                            {prospectBadges(row.prospect)}
+                          </span>
+                          <span className="crm-m-line">{row.prospect.name}</span>
+                          <span className="crm-m-meta">
+                            {followersText((row.shop ?? row.prospect).followers)}
+                          </span>
+                        </button>
+                      </article>
+                    ))
+                  : companyTable.table.rows.map((row) => (
+                      <article key={row.id} className="crm-m-card">
+                        <button
+                          type="button"
+                          className="crm-m-card-head"
+                          onClick={() => select(row.id)}
+                        >
+                          <span className="crm-m-card-title">
+                            <strong>{row.name}</strong>
+                            {prospectBadges(row)}
+                          </span>
+                          <span className="crm-m-line">{row.aliases.join(' · ') || '-'}</span>
+                          <span className="crm-m-meta">{followersText(row.followers)}</span>
+                        </button>
+                      </article>
+                    ))}
+              </div>
             </div>
             {pagination && <Pagination {...pagination} />}
           </div>

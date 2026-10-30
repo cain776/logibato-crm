@@ -84,28 +84,6 @@
   flex-direction: column;
   min-height: 0;
 }
-.crm-prospect-mobile-list {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-.crm-prospect-mobile-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lb-space-1);
-  width: 100%;
-  padding: var(--lb-space-3) var(--lb-space-4);
-  border: 0;
-  border-bottom: 1px solid var(--lb-color-border-subtle);
-  background: var(--lb-color-bg);
-  color: var(--lb-color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.crm-prospect-mobile-row > span {
-  color: var(--lb-color-text-secondary);
-}
 /* 브랜드별 보기에서 고른 샵: 상세 맨 위에 펼쳐 두고, 아래 샵 목록에서는 이름을 굵게 표시함. */
 .crm-prospect-focus {
   display: flex;

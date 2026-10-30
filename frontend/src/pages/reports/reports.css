@@ -1,4 +1,8 @@
 /* 실적·예측임. 왼쪽에 목표·단계·담당자를 쌓고 오른쪽에 예측을 둠. */
+/* 굵게(strong)는 브라우저 기본 700 대신 굵기 토큰(600)을 씀. */
+.crm-report strong {
+  font-weight: var(--lb-font-weight-semibold);
+}
 .crm-report-quarter {
   width: 120px;
 }

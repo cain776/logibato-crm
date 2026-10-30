@@ -35,8 +35,6 @@
     padding-left: var(--lb-space-3);
   }
   .lb-page-header h1 {
-    /* typography-exception: 휴대폰 헤더 제목은 토큰 14px·18px 사이의 16px로 둠(휴대폰 CRM에서 요청한 크기). */
-    font-size: 16px;
     /* 16px에서 '영업 타겟팅 업체'(8자)가 잘리지 않는 폭임. 오른쪽 도구·사용자 메뉴와는 겹치지 않음. */
     max-width: 160px;
     overflow: hidden;
@@ -44,6 +42,11 @@
   }
   .lb-page-header .lb-user-menu {
     margin-left: 0;
+  }
+  /* 휴대폰 서랍 메뉴는 손가락으로 고르므로 그룹·메뉴 글자를 본문(13px)에서 제목 토큰으로 키움. */
+  .lb-sidebar .lb-nav-heading,
+  .lb-sidebar .lb-nav-link {
+    font-size: var(--lb-font-size-title);
   }
   .lb-filter-fields > .lb-field {
     flex: 1;

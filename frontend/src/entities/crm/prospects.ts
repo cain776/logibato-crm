@@ -66,6 +66,11 @@ export const prospectStatusLabels: Record<Prospect['status'], string> = {
   hold: '보류',
   converted: '이관 완료',
 };
+/** 컨택 상태 배지 색: 컨택 전 회색 · 컨택 중 파랑 · 보류 노랑 · 이관 완료 초록. */
+export const prospectStatusTone: Record<
+  Prospect['status'],
+  'neutral' | 'info' | 'warning' | 'success'
+> = { pending: 'neutral', contacting: 'info', hold: 'warning', converted: 'success' };
 export const prospectGroupLabels = { primary: '주요 타겟', additional: '추가 후보' };
 export const useProspects = () =>
   useQuery({

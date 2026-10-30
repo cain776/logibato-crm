@@ -233,6 +233,13 @@
 }
 /* 휴대폰: 타일은 이름·건수 위, 보조 문구 아래. 후속 연락 줄은 날짜·업체·할 일을 두 줄로. */
 @media (max-width: 600px) {
+  /* 묶음 머리는 다른 휴대폰 목록과 같은 본문 크기, 업체명은 다른 화면 카드 제목과 같은 제목 크기로 둠. */
+  .crm-dash-group {
+    font-size: var(--lb-font-size-body);
+  }
+  .crm-dash-follow-company > strong {
+    font-size: var(--lb-font-size-title);
+  }
   /* 위 줄: 날짜 · 오늘 할 일 버튼을 한 줄에, 담당자 선택 묶음은 아래 줄 전체에 둠. */
   .crm-dash-divider {
     display: none;

@@ -1,4 +1,14 @@
 /* CRM 화면 공통 배치임. 카드·글자·색은 디자인 시스템 토큰과 부품을 그대로 사용함. */
+
+/*
+ * 휴대폰은 제목 토큰(title)을 14px → 16px로 키움. 헤더 메뉴명·카드 제목·카드·시트 머리·검색칸·보조 탭이 함께 커짐.
+ * 토큰 값만 바꾸므로 글자 규칙(토큰만 사용)은 그대로이며 웹 화면은 14px 그대로임. 16px 입력칸은 iOS의 확대도 막음.
+ */
+@media (max-width: 600px) {
+  :root {
+    --lb-font-size-title: 16px;
+  }
+}
 .crm-panel {
   display: flex;
   flex-direction: column;

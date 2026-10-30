@@ -13,7 +13,7 @@
 /* 묶음 머리: 업체별은 업체·사업 + 단계 배지, 일자별은 종료일(지남은 빨강) + 건수임. */
 .crm-m-group-head--case {
   color: var(--lb-color-text-strong);
-  font-size: var(--lb-font-size-title);
+  font-size: var(--lb-font-size-body);
 }
 .crm-m-group-head--case.crm-text-danger {
   color: var(--lb-color-danger);

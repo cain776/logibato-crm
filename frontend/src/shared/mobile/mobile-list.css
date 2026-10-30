@@ -147,7 +147,8 @@
   padding: var(--lb-space-2) 0;
   background: var(--lb-color-bg-subtle);
   color: var(--lb-color-text-secondary);
-  font-size: var(--lb-font-size-caption);
+  /* 묶음 머리(분기·날짜·업체)와 앞의 '조회 결과'를 모두 본문 13px로 맞춤. 건수·보조 문구만 더 작게 둠. */
+  font-size: var(--lb-font-size-body);
   font-weight: var(--lb-font-weight-semibold);
 }
 .crm-m-group-head > span {

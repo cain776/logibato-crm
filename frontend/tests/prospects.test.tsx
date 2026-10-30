@@ -178,14 +178,14 @@ test('브랜드별 보기는 샵마다 한 행이고 검색어는 그 샵 값으
   );
   expect(screen.getAllByRole('button', { name: /^브랜드 법인/ })).toHaveLength(1);
   fireEvent.click(screen.getByRole('button', { name: '브랜드별' }));
-  expect(screen.getByRole('button', { name: /^알파브랜드 법인/ })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /^베타브랜드 법인/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^알파/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^베타/ })).toBeInTheDocument();
 
   fireEvent.change(screen.getByLabelText('브랜드·법인·연락처·배송사'), {
     target: { value: 'beta@' },
   });
   // 휴대폰은 검색어가 바로 걸러지므로 조회 버튼이 없음.
-  expect(screen.queryByRole('button', { name: /^알파브랜드 법인/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: /^베타브랜드 법인/ }));
+  expect(screen.queryByRole('button', { name: /^알파/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /^베타/ }));
   expect(await screen.findByText('선택한 브랜드 · 베타')).toBeInTheDocument();
 });

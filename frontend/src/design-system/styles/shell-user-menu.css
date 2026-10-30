@@ -115,6 +115,32 @@
   padding-left: var(--lb-space-1-5);
   border-left: 1px solid var(--lb-sidebar-border);
 }
+/* 한 줄 사용자 표시(휴대폰 서랍 아래): 이름은 남은 폭에서 말줄임, 내정보·로그아웃은 오른쪽 글자 링크. */
+.lb-user-menu--inline {
+  display: flex;
+  align-items: center;
+  gap: var(--lb-space-3);
+  width: 100%;
+  min-height: var(--lb-control-height);
+}
+.lb-user-menu--inline > strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-title);
+  font-weight: var(--lb-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 서랍 아래 버튼의 입력칸 모양(.lb-sidebar-footer .lb-button)을 걷고 글자 링크로 둠. */
+.lb-sidebar-footer .lb-user-menu--inline .lb-button {
+  width: auto;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--lb-color-text-secondary);
+}
 .lb-avatar {
   width: 28px;
   height: 28px;

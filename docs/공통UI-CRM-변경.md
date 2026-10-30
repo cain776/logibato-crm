@@ -1,12 +1,14 @@
 # 공통 UI의 CRM 전용 변경
 
-`frontend/src/design-system/`은 WMS 원문을 복사한 공통 UI이지만, 아래 세 파일에는 CRM 휴대폰 화면을 위한 변경이 들어 있음. WMS 원문에는 아직 없는 변경이라, 공통 UI를 다시 복사(동기화)하면 되돌아감.
+`frontend/src/design-system/`은 WMS 원문을 복사한 공통 UI이지만, 아래 파일에는 CRM 휴대폰 화면을 위한 변경이 들어 있음. WMS 원문에는 아직 없는 변경이라, 공통 UI를 다시 복사(동기화)하면 되돌아감.
 
 ## 변경 파일과 내용
 
 | 파일 | 변경 |
 | --- | --- |
-| `layout/AppShell.tsx` | `brandLabel`이 있으면 휴대폰 서랍에서도 로고 대신 글자("로지바토 CRM")를 보이고, 작은 서비스 표시(`serviceLabel`)는 숨김 |
+| `layout/AppShell.tsx` | `brandLabel`이 있으면 휴대폰 서랍에서도 로고 대신 글자("로지바토 CRM")를 보이고, 작은 서비스 표시(`serviceLabel`)는 숨김. 휴대폰 서랍 아래 사용자 메뉴에 `inline`을 넘김 |
+| `layout/UserMenu.tsx` | `inline`이면 펼침 메뉴 없이 이름 · 내정보 · 로그아웃을 한 줄로 둠. 이름과 권한이 같으면 권한을 한 번만 보임 |
+| `styles/shell-user-menu.css` | 한 줄 사용자 표시(`.lb-user-menu--inline`) 모양: 이름 말줄임, 내정보·로그아웃은 글자 링크 |
 | `styles/shell-sidebar.css` | `.lb-brand-label` 글자 규칙을 데스크톱 전용 미디어 쿼리 밖으로 옮겨 휴대폰 서랍도 같은 크기(18px)를 씀 |
 | `styles/responsive.css` | 휴대폰 헤더 제목 최대 폭 96px → 160px, 휴대폰 서랍 메뉴(`.lb-nav-heading`·`.lb-nav-link`) 글자를 본문 → 제목 토큰으로 키움, 서랍 줄 높이 36px·메뉴 사이 4px로 넓힘 |
 

@@ -1,5 +1,5 @@
 diff --git a/frontend/src/design-system/layout/AppShell.tsx b/frontend/src/design-system/layout/AppShell.tsx
-index 9322831..1710dec 100644
+index 9322831..4cb5bff 100644
 --- a/frontend/src/design-system/layout/AppShell.tsx
 +++ b/frontend/src/design-system/layout/AppShell.tsx
 @@ -40,7 +40,7 @@ export type AppShellProps = {
@@ -26,6 +26,72 @@ index 9322831..1710dec 100644
              </span>
            </button>
          )}
+@@ -275,6 +275,7 @@ export function Sidebar({
+           onLogout={onLogout}
+           placement="sidebar"
+           collapsed={collapsed}
++          inline={mobile}
+         />
+       </div>
+     </aside>
+diff --git a/frontend/src/design-system/layout/UserMenu.tsx b/frontend/src/design-system/layout/UserMenu.tsx
+index 446797e..5b23db6 100644
+--- a/frontend/src/design-system/layout/UserMenu.tsx
++++ b/frontend/src/design-system/layout/UserMenu.tsx
+@@ -8,17 +8,35 @@ export function UserMenu({
+   onLogout,
+   placement = 'header',
+   collapsed = false,
++  inline = false,
+ }: {
+   user: { name: string; loginId?: string | null; role?: string };
+   onProfile?: () => void;
+   onLogout?: () => void;
+   placement?: 'header' | 'sidebar';
+   collapsed?: boolean;
++  /** 휴대폰 서랍 아래처럼 펼침 메뉴 없이 이름·권한·내정보·로그아웃을 한 줄로 둠. */
++  inline?: boolean;
+ }) {
+   const [open, setOpen] = useState(false);
+   const root = useRef<HTMLDivElement>(null);
+   const trigger = useRef<HTMLButtonElement>(null);
+   const id = useId();
++  // 이름과 권한이 같으면('관리자' 계정 등) 권한은 한 번만 보임.
++  const role = user.role && user.role !== user.name ? user.role : undefined;
++  // 좁은 서랍 한 줄이라 이름만 보이고 권한은 이름에 마우스·길게 누르기 제목으로 둠(권한은 헤더 사용자 메뉴에도 있음).
++  if (inline)
++    return (
++      <div className="lb-user-menu lb-user-menu--inline">
++        <strong title={role ? `${user.name} · ${role}` : user.name}>{user.name}</strong>
++        <Button variant="link" size="sm" disabled={!onProfile} onClick={onProfile}>
++          내정보
++        </Button>
++        <Button variant="link" size="sm" disabled={!onLogout} onClick={onLogout}>
++          로그아웃
++        </Button>
++      </div>
++    );
+   useEffect(() => {
+     if (!open) return;
+     root.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
+@@ -84,7 +102,7 @@ export function UserMenu({
+         {placement === 'sidebar' && !collapsed && (
+           <span className="lb-user-identity">
+             <strong title={user.name}>{user.name}</strong>
+-            {user.role && <small title={user.role}>{user.role}</small>}
++            {role && <small title={role}>{role}</small>}
+           </span>
+         )}
+         {placement === 'sidebar' && !collapsed && <Icon name="chevron" size="sm" />}
+@@ -94,7 +112,7 @@ export function UserMenu({
+           <div className="lb-user-dropdown-profile" role="presentation">
+             <strong>{user.name}</strong>
+             {user.loginId && <span>{user.loginId}</span>}
+-            {user.role && <small>{user.role}</small>}
++            {role && <small>{role}</small>}
+           </div>
+           <Button
+             variant="ghost"
 diff --git a/frontend/src/design-system/styles/responsive.css b/frontend/src/design-system/styles/responsive.css
 index f659331..17edb12 100644
 --- a/frontend/src/design-system/styles/responsive.css
@@ -91,3 +157,40 @@ index de3558e..2003931 100644
    .lb-sidebar:not([data-collapsed='true']) .lb-brand {
      position: relative;
      gap: 0;
+diff --git a/frontend/src/design-system/styles/shell-user-menu.css b/frontend/src/design-system/styles/shell-user-menu.css
+index 9f6da2c..d4e9d6d 100644
+--- a/frontend/src/design-system/styles/shell-user-menu.css
++++ b/frontend/src/design-system/styles/shell-user-menu.css
+@@ -115,6 +115,32 @@
+   padding-left: var(--lb-space-1-5);
+   border-left: 1px solid var(--lb-sidebar-border);
+ }
++/* 한 줄 사용자 표시(휴대폰 서랍 아래): 이름은 남은 폭에서 말줄임, 내정보·로그아웃은 오른쪽 글자 링크. */
++.lb-user-menu--inline {
++  display: flex;
++  align-items: center;
++  gap: var(--lb-space-3);
++  width: 100%;
++  min-height: var(--lb-control-height);
++}
++.lb-user-menu--inline > strong {
++  flex: 1;
++  min-width: 0;
++  overflow: hidden;
++  color: var(--lb-color-text-strong);
++  font-size: var(--lb-font-size-title);
++  font-weight: var(--lb-font-weight-semibold);
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++/* 서랍 아래 버튼의 입력칸 모양(.lb-sidebar-footer .lb-button)을 걷고 글자 링크로 둠. */
++.lb-sidebar-footer .lb-user-menu--inline .lb-button {
++  width: auto;
++  padding: 0;
++  border-color: transparent;
++  background: transparent;
++  color: var(--lb-color-text-secondary);
++}
+ .lb-avatar {
+   width: 28px;
+   height: 28px;

@@ -8,17 +8,35 @@ export function UserMenu({
   onLogout,
   placement = 'header',
   collapsed = false,
+  inline = false,
 }: {
   user: { name: string; loginId?: string | null; role?: string };
   onProfile?: () => void;
   onLogout?: () => void;
   placement?: 'header' | 'sidebar';
   collapsed?: boolean;
+  /** 휴대폰 서랍 아래처럼 펼침 메뉴 없이 이름·권한·내정보·로그아웃을 한 줄로 둠. */
+  inline?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
+  // 이름과 권한이 같으면('관리자' 계정 등) 권한은 한 번만 보임.
+  const role = user.role && user.role !== user.name ? user.role : undefined;
+  // 좁은 서랍 한 줄이라 이름만 보이고 권한은 이름에 마우스·길게 누르기 제목으로 둠(권한은 헤더 사용자 메뉴에도 있음).
+  if (inline)
+    return (
+      <div className="lb-user-menu lb-user-menu--inline">
+        <strong title={role ? `${user.name} · ${role}` : user.name}>{user.name}</strong>
+        <Button variant="link" size="sm" disabled={!onProfile} onClick={onProfile}>
+          내정보
+        </Button>
+        <Button variant="link" size="sm" disabled={!onLogout} onClick={onLogout}>
+          로그아웃
+        </Button>
+      </div>
+    );
   useEffect(() => {
     if (!open) return;
     root.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
@@ -84,7 +102,7 @@ export function UserMenu({
         {placement === 'sidebar' && !collapsed && (
           <span className="lb-user-identity">
             <strong title={user.name}>{user.name}</strong>
-            {user.role && <small title={user.role}>{user.role}</small>}
+            {role && <small title={role}>{role}</small>}
           </span>
         )}
         {placement === 'sidebar' && !collapsed && <Icon name="chevron" size="sm" />}
@@ -94,7 +112,7 @@ export function UserMenu({
           <div className="lb-user-dropdown-profile" role="presentation">
             <strong>{user.name}</strong>
             {user.loginId && <span>{user.loginId}</span>}
-            {user.role && <small>{user.role}</small>}
+            {role && <small>{role}</small>}
           </div>
           <Button
             variant="ghost"

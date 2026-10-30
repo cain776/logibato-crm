@@ -275,6 +275,7 @@ export function Sidebar({
           onLogout={onLogout}
           placement="sidebar"
           collapsed={collapsed}
+          inline={mobile}
         />
       </div>
     </aside>

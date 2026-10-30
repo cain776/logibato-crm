@@ -4,19 +4,19 @@
 
 ## 실행
 
-Node.js 24와 PowerShell 7이 필요함. Docker·DB·인증 서버는 필요하지 않음.
+Node.js 24와 PowerShell 7이 필요함. Node 내장 SQLite를 사용하므로 별도 DB 서버·Docker·인증 서버는 필요하지 않음.
 
-처음 사용하기 전에 저장소 루트의 터미널에서 `node server/src/create-admin.ts`를 실행해 최초 관리자 계정을 만듦. 기존 내부 담당자를 선택하고 로그인 아이디·비밀번호를 입력함. 비밀번호 입력은 화면에 표시하지 않으며 공용 기본 비밀번호는 두지 않음. 계정 준비 후 아래 방법으로 서버를 실행하고 로그인함.
+처음 사용하기 전에 저장소 루트의 터미널에서 `node server/src/create-admin.ts`를 실행해 최초 관리자 계정을 만듦. 기존 내부 담당자를 선택하고 로그인 아이디·비밀번호를 입력함. 비밀번호 입력은 화면에 표시하지 않으며 공용 기본 비밀번호는 두지 않음. 샘플 업무 자료가 필요하면 관리자 생성 전에 `node server/src/seed.ts`를 실행함. 계정 준비 후 아래 방법으로 서버를 실행하고 로그인함. 기존 JSON 자료가 있으면 최초 DB 연결 때 자동 이관함.
 
 - Windows: [실행.bat](실행.bat)을 더블클릭하면 서버를 백그라운드로 띄우고 브라우저를 엶. [종료.bat](종료.bat)은 이 작업공간의 CRM 서버만 종료함.
-- 처음 실행하면 `frontend`·`server` 의존성을 설치하고, `data/`가 없으면 2026-10-26 영업 주간 보고(W43·W44) 기준 18개 업체·안건·점검 기록 26건을 만듦.
+- 처음 실행하면 `frontend`·`server` 의존성을 설치함. SQLite와 기존 업체 JSON이 모두 없으면 2026-10-26 영업 주간 보고(W43·W44) 기준 샘플 자료를 만듦. 관리자 생성 등으로 DB가 이미 만들어져 있으면 자동으로 샘플을 넣지 않음.
 
 ```powershell
 pwsh -File scripts/start-crm.ps1                        # 현재 창에서 실행 (Ctrl+C 종료)
 pwsh -File scripts/start-crm.ps1 -Background -OpenBrowser
 pwsh -File scripts/start-crm.ps1 -Background -OpenBrowser -Tailscale  # 휴대폰(Tailscale)에서도 봄
 pwsh -File scripts/stop-crm.ps1
-node server/src/seed.ts --force                         # 초기 자료로 덮어씀 (기존 자료 삭제 주의)
+node server/src/seed.ts                                 # 업체가 없는 DB에 샘플 업무 자료 생성
 ```
 
 | 구분 | 주소 | 비고 |
@@ -37,7 +37,7 @@ node server/src/seed.ts --force                         # 초기 자료로 덮�
 - 설정은 왼쪽 메뉴의 계정관리·내 계정·백업으로 나눔. 일반 사용자는 내 계정에서 본인 비밀번호를 변경함.
 - 일반 사용자는 업무 자료를 조회·수정하고 본인 비밀번호를 변경함. 계정관리와 백업 내보내기는 관리자만 사용함.
 - 비밀번호 변경·계정 수정·사용 중지 후에는 해당 계정으로 다시 로그인해야 함. 로그아웃·서버 재시작·세션 만료 때도 다시 로그인함.
-- 계정은 `data/auth-accounts.json`에 비밀번호 해시와 함께 저장함. 업무 자료 내보내기에는 계정 해시·로그인 세션을 포함하지 않음. 운영 백업은 업무 자료와 계정 파일을 함께 별도 보관함.
+- 계정은 `data/crm.sqlite`에 비밀번호 해시와 함께 저장함. 업무 JSON 내보내기에는 계정 해시·로그인 세션을 포함하지 않음. 전체 DB 백업에는 계정·뉴스·제외 기사 목록까지 포함함. 로그인 세션은 메모리에만 두므로 서버 재시작 후 다시 로그인함.
 - 외부 HTTPS 운영 시 `CRM_PUBLIC_ORIGIN`에 실제 접속 주소를, `CRM_COOKIE_SECURE`에 `true`를 지정함. 계정·세션은 WMS·관리자 저장소와 공유하지 않음.
 
 ## 구조
@@ -70,11 +70,11 @@ Logibato-crm/
 │     ├─ design-system/ 공통 UI (수정 금지)
 │     └─ shared/        API 호출·파일·입력 칸·바텀시트·오른쪽 카드(panel)·선택 묶음(toggle)·요약 카드(board)·휴대폰 목록(mobile)
 ├─ server/              Node 24 TypeScript API (외부 의존성 없음)
-│  ├─ src/              main·http(라우터)·store(JSON 저장)·db·domain(자료 형태·파생 값)·dates(날짜·주차)
+│  ├─ src/              main·http(라우터)·store(저장 인터페이스)·sqlite·storage-backup·storage-maintenance·db·domain·dates
 │  │                    routes-companies·pipelines·activities·weekly·quotes·targets·admin·auth, news·news-article, weekly-report(주간 보고 해석·생성)
 │  ├─ seed/             초기 주간 보고 원문
 │  └─ tests/            파서 단위 테스트·실제 서버 API 테스트
-├─ data/                JSON DB·백업 (Git 제외)
+├─ data/                crm.sqlite·전체 DB 백업·이관 전 JSON 원문 (Git 제외)
 ├─ docs/기획서/         CRM 기획서
 └─ scripts/             실행·종료 스크립트
 ```
@@ -100,18 +100,37 @@ node server/src/import-prospects.ts .local/imports/qoo10-prospects.json
 pwsh -File scripts/start-crm.ps1 -Background -Tailscale
 ```
 
-타겟은 `data/prospects.json`에 저장하고 업무 JSON 내보내기·직전 파일 백업에 포함함. 이관 시 업체에 출처 ID를 먼저 기록하므로 중간 실패 후 다시 이관해도 같은 관리 업체에 연결함.
+타겟은 SQLite의 `prospects` 테이블에 저장하고 업무 JSON 내보내기·변경 전 백업에 포함함. 관리 업체 이관은 타겟과 업체를 함께 커밋함. 예전 중간 실패 자료도 업체의 출처 ID로 같은 관리 업체에 다시 연결함.
 
 ## 자료 저장
 
-- `data/{companies,prospects,cases,activities,weekly-reports,company-news,targets}.json`과 `data/settings.json`임. 파일 하나가 컬렉션 하나임.
-- 로그인 계정은 `data/auth-accounts.json`에 별도로 저장함. `data/` 전체가 Git 제외 대상임.
-- 영업 관리 > 업체 뉴스의 기사는 `data/company-news.json`에 업체별로 저장함. 표 툴바의 뉴스 수집에서 조회기간(기본 최근 30일, 최대 1년)을 정할 때만 종료 업체를 뺀 화주·플랫폼을 NAVER API HUB 뉴스 검색(관련도순)으로 찾음. 파트너·내부 과제는 수집하지 않음. 기사는 지우기 전까지 쌓으며, 업체와 관계없이 제목이 60% 이상 같은 기사는 최신 1건만 남기고 업체마다 달별 최신 5건만 남김. 업체와 관계없는 기사는 화면에서 지울 수 있으며 지운 기사는 업체별 제외 목록에 남겨 다시 수집해도 넣지 않음. 다시 수집할 수 있는 값이라 업무 JSON 내보내기에는 넣지 않음.
+- 현재 원본은 `data/crm.sqlite`임. `companies`·`prospects`·`cases`·`activities`·`weekly_reports`·`quotes`·`targets`·`company_news` 테이블에서 레코드 하나를 SQL 행 하나로 저장함. 중첩 배열 등 업무 필드는 행의 JSON 본문에 보존함. 설정·계정은 `documents`, ID 순번·버전은 `store_state`에 저장함. WMS·관리자 DB와 공유하지 않으며 `data/` 전체가 Git 제외 대상임.
+- 최초 연결 때 기존 JSON 전체를 검증한 뒤 한 트랜잭션으로 이관함. ID·다음 ID 번호·수정 시각·계정 해시·삭제 기사 제외 목록을 보존함. 원문과 SHA-256 목록은 `data/legacy-json/<시각>/`에 보관함. 이관 후 루트에 남은 JSON은 읽거나 갱신하지 않으므로 직접 편집하지 않음. 손상된 JSON·DB는 오류로 중단하며 빈 자료로 대체하지 않음.
+- 영업 관리 > 업체 뉴스는 `company_news`에 업체별로 저장함. 표 툴바의 뉴스 수집에서 조회기간(기본 최근 30일, 최대 1년)을 정할 때만 종료 업체를 뺀 화주·플랫폼을 NAVER API HUB 뉴스 검색(관련도순)으로 찾음. 파트너·내부 과제는 수집하지 않음. 기사는 지우기 전까지 쌓으며, 업체와 관계없이 제목이 60% 이상 같은 기사는 최신 1건만 남기고 업체마다 달별 최신 5건만 남김. 업체와 관계없는 기사는 화면에서 지울 수 있으며 지운 기사는 업체별 제외 목록에 남겨 다시 수집해도 넣지 않음. 뉴스는 업무 JSON 내보내기에 넣지 않으며 전체 DB 백업에 포함함.
 - 네이버 API 키는 Git 제외 파일 `.local/naver-news.env`에 `CRM_NAVER_API_KEY_ID`·`CRM_NAVER_API_KEY`로 둠(같은 이름의 환경 변수가 있으면 그 값이 앞섬). 수집할 때마다 읽으므로 키를 재발급하면 파일만 바꾸면 됨. 키는 네이버 클라우드 플랫폼 콘솔 > NAVER API HUB > Application의 인증 정보에서 확인함.
-- `settings.json`에는 내부 담당자만 저장함. 업무 입력의 분류·사업·서비스 등은 `GET /api/settings`의 읽기 전용 `options`로 제공함. 서비스 선택값에는 기존 업체·사업에서 사용한 값도 포함함. 코드 편집 화면과 `PUT /api/settings`는 제공하지 않음.
-- 저장은 임시 파일에 쓴 뒤 교체하며, 바로 전 파일을 `data/backups/<컬렉션>/`에 남기고 최근 50개를 유지함. 복원은 백업 파일을 `data/`로 복사함.
-- 업로드 파일은 `data/files/<자료 ID>/`에 있음. 설정 > 백업에서 전체 JSON을 내려받을 수 있음.
-- 서버 프로세스 하나가 쓰기를 직렬화함. 서버를 두 개 이상 띄워 같은 `data/`를 쓰지 않음.
+- `settings` 문서에는 내부 담당자만 저장함. 업무 입력의 분류·사업·서비스 등은 `GET /api/settings`의 읽기 전용 `options`로 제공함. 서비스 선택값에는 기존 업체·사업에서 사용한 값도 포함함. 코드 편집 화면과 `PUT /api/settings`는 제공하지 않음.
+- WAL·FULL 동기화와 짧은 쓰기 트랜잭션을 사용함. 요청의 `updatedAt`과 저장소 버전을 검사해 먼저 저장된 변경을 409로 보호함. 계정·담당자, 타겟·관리 업체, 주간 보고 가져오기의 관련 변경을 함께 커밋함. 운영 서버는 하나만 띄움.
+- 변경 전 자료는 DB 내부 `change_backups`에 종류별 최근 50개를 보관함. 기존 JSON 백업 파일은 삭제하지 않으며 새 백업 목록에는 포함하지 않음.
+- 전체 DB는 서버 시작 시와 실행 중 24시간마다 `data/backups/sqlite/`에 일관된 사본을 만들고 최근 30개를 유지함. 관리자용 설정 > 백업에서 **전체 DB 백업** 또는 **업무 JSON 내보내기**를 선택함. 계정이 들어 있는 DB 백업은 별도 안전한 위치에도 보관함.
+
+### 이관·백업·복구
+
+명령은 저장소 루트에서 실행함. 배포 릴리스를 실행 중이면 아래 `server/src/` 대신 `.local/releases/<현재 릴리스>/server/src/`를 사용함. `CRM_DATA_DIR`로 자료 폴더를 명시할 수 있음. 원본 JSON과의 비교는 최초 이관 직후에만 사용함.
+
+```powershell
+pwsh -File scripts/stop-crm.ps1
+node server/src/storage-maintenance.ts migrate --compare-json
+pwsh -File scripts/start-crm.ps1 -Background -Tailscale
+
+node server/src/storage-maintenance.ts verify             # 무결성·건수 확인
+node server/src/storage-maintenance.ts backup             # 실행 중에도 전체 DB 백업 가능
+
+pwsh -File scripts/stop-crm.ps1
+node server/src/storage-maintenance.ts restore "C:/백업/crm.sqlite"
+pwsh -File scripts/start-crm.ps1 -Background -Tailscale
+```
+
+복구는 백업의 형식·무결성을 확인하고 현재 DB를 `data/backups/pre-restore/<시각>/`에 보관한 뒤 교체함. 실행 중인 DB 파일 하나를 탐색기로 복사하면 WAL의 최신 변경이 빠질 수 있으므로 전체 백업 명령으로 만든 사본을 사용함. DB 파일을 네트워크 공유 드라이브에 두지 않음. 서버 중지 후 `export-json <새 폴더>` 명령으로 계정·뉴스까지 포함한 기존 형식의 JSON을 만들 수 있으며, 이는 이전 JSON 버전으로 되돌릴 때만 사용함.
 
 ## 검증
 

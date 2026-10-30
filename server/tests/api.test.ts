@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { once } from 'node:events';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { hashPassword } from '../src/auth-password.ts';
+import { savedDocument, savedBackups } from './storage-helpers.ts';
 
 // 실제 서버를 임시 data 폴더로 띄워 저장·충돌·파생 값·가져오기를 확인함.
 const port = 5190 + Math.floor(Math.random() * 50);
@@ -204,8 +206,12 @@ before(async () => {
 });
 
 after(async () => {
-  server.kill();
-  newsServer.close();
+  if (server?.exitCode === null) {
+    const stopped = once(server, 'exit');
+    server.kill();
+    await stopped;
+  }
+  await new Promise<void>((resolve, reject) => newsServer.close(error => error ? reject(error) : resolve()));
   await rm(dataDir, { recursive: true, force: true });
 });
 
@@ -225,19 +231,14 @@ test('폐기한 마감 사유 필드는 시작할 때 제거하고 마감 결과
 });
 
 test('이전 코드 설정을 백업 후 제거하고 담당자와 업무의 서비스 선택값을 보존함', async () => {
-  const stored = JSON.parse(await readFile(path.join(dataDir, 'settings.json'), 'utf8'));
+  const stored = savedDocument(dataDir, 'settings');
   assert.deepEqual(Object.keys(stored).sort(), ['updatedAt', 'users']);
   assert.deepEqual(stored.users, [
     { id: 'US-01', name: '테스트 담당자', active: true },
     { id: 'US-old', name: '과거 담당자', active: false },
     { id: 'US-02', name: 'Michael', active: true },
   ]);
-  const backupRoot = path.join(dataDir, 'backups', 'settings');
-  const backups = await Promise.all(
-    (await readdir(backupRoot)).map(async (name) =>
-      JSON.parse(await readFile(path.join(backupRoot, name), 'utf8')),
-    ),
-  );
+  const backups = savedBackups(dataDir, 'settings');
   assert.ok(backups.some((item) => Object.hasOwn(item, 'codes')));
   const settings = (await call('GET', '/api/settings')).body;
   assert.equal(Object.hasOwn(settings, 'codes'), false);
@@ -1112,7 +1113,7 @@ test('다른 사람이 먼저 수정하면 409로 거절하고 백업을 남김'
     memo: 'B',
   });
   assert.equal(stale.status, 409);
-  assert.ok((await readdir(path.join(dataDir, 'backups', 'companies'))).length >= 1);
+  assert.ok(savedBackups(dataDir, 'companies').length >= 1);
 });
 
 test('잘못된 입력은 400과 문구를 돌려줌', async () => {

@@ -14,6 +14,10 @@ const collectionLabels: Record<string, string> = {
   'weekly-reports': '주간 보고',
   settings: '설정',
   'auth-accounts': '로그인 계정',
+  'company-news': '업체 뉴스',
+  quotes: '견적·계약',
+  targets: '분기 목표',
+  sqlite: '전체 SQLite DB',
 };
 
 export function SettingsPage({ section }: { section: 'profile' | 'accounts' | 'backup' }) {
@@ -33,21 +37,23 @@ export function SettingsPage({ section }: { section: 'profile' | 'accounts' | 'b
   );
 }
 
-/** 저장할 때마다 바로 전 파일을 컬렉션별로 50개까지 보관함. 복원은 2단계 범위임. */
+/** 변경 전 자료는 DB 안에 50개, 전체 SQLite 사본은 서버에 30개까지 보관함. */
 function Backups() {
   const backups = useBackups();
   return (
     <Card aria-label="백업">
       <CardHeader title="백업">
+        <Button onClick={() => window.open('/api/backup/database', '_blank')}>전체 DB 백업</Button>
         <Button variant="primary" onClick={() => window.open('/api/export', '_blank')}>
           업무 JSON 내보내기
         </Button>
       </CardHeader>
       <div className="crm-card-body">
         <p className="lb-help-text lb-help-text--plain">
-          자료는 서버의 data 폴더에 JSON으로 저장됩니다. 저장할 때마다 직전 파일을 data/backups에
-          남기며 컬렉션별로 최근 50개를 유지합니다. 복원은 해당 파일을 data 폴더로 복사해
-          진행합니다. 내보내기에는 로그인 계정이 포함되지 않으므로 계정 파일은 별도로 백업해주세요.
+          자료와 로그인 계정은 서버의 data/crm.sqlite에 저장됩니다. 변경 전 자료는 종류별로 최근
+          50개를 보관하고, 전체 DB는 서버 시작 시와 24시간마다 백업해 최근 30개를 유지합니다. 전체
+          DB 백업에는 계정 정보도 포함되므로 안전한 곳에 보관해주세요. 업무 JSON 내보내기에는 로그인
+          계정이 포함되지 않습니다. 복원은 서버를 중지한 뒤 README의 복구 절차를 따릅니다.
         </p>
         {backups.isError && <InlineMessage>{errorMessage(backups.error)}</InlineMessage>}
         {backups.data && (

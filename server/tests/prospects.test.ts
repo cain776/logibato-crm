@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn, execFileSync, type ChildProcess } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { savedCollection, sql } from "./storage-helpers.ts";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -336,10 +337,12 @@ test("위험한 링크와 잘못된 수치·담당자를 거절함", async () =>
 test("업체 저장 뒤 타겟 저장이 중단된 이관도 재시도하면 기존 출처 ID로 복구함", async () => {
   // 실제 업무와 분리한 임시 data에 파일 쓰기 사이 중단 상태를 준비함.
   const item = await create("복구브랜드");
-  const filepath = path.join(dataDir, "companies.json");
-  const data = JSON.parse(await readFile(filepath, "utf8"));
+  const data = savedCollection(dataDir, "companies");
   data.items[0].prospectIds.push(item.id);
-  await writeFile(filepath, JSON.stringify(data));
+  sql(dataDir, db => {
+    db.prepare('UPDATE companies SET body=? WHERE id=?').run(JSON.stringify(data.items[0]), data.items[0].id);
+    db.exec("UPDATE store_state SET revision=revision+1 WHERE name='companies'");
+  });
   const result = await call("POST", `/api/prospects/${item.id}/convert`, {
     updatedAt: item.updatedAt,
     ...contact,

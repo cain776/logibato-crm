@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import type { AuthUser } from '../src/auth-accounts.ts';
+import { savedDocument, sql } from './storage-helpers.ts';
 
 type Client = { cookie: string; csrfToken: string; user: AuthUser };
 const port = 5460 + Math.floor(Math.random() * 100);
@@ -54,7 +55,7 @@ const input = (patch: Record<string, unknown> = {}) => ({
 });
 
 async function savedSettings() {
-  return JSON.parse(await readFile(path.join(dataDir, 'settings.json'), 'utf8'));
+  return savedDocument(dataDir, 'settings');
 }
 
 before(async () => {
@@ -75,6 +76,7 @@ before(async () => {
     const { createInitialAdmin } = await import('../src/auth-accounts.ts');
     await createInitialAdmin({ username: 's-admin', password, userId: 'US-01' });
   } finally {
+    (await import('../src/store.ts')).closeDatabase();
     if (previous === undefined) delete process.env.CRM_DATA_DIR;
     else process.env.CRM_DATA_DIR = previous;
   }
@@ -272,10 +274,10 @@ test('다른 계정의 이름 변경은 기존 세션을 유지하면서 오래�
   );
 });
 
-test('계정 저장 실패 시 먼저 바꾼 담당자 이름을 복구하고 실패를 응답함', async () => {
-  const blocked = path.join(dataDir, 'auth-accounts.json.tmp');
+test('계정 저장 실패 시 같은 트랜잭션의 담당자 이름도 롤백하고 실패를 응답함', async () => {
   const previous = account;
-  await mkdir(blocked);
+  sql(dataDir, db => db.exec(`CREATE TRIGGER block_accounts BEFORE UPDATE ON documents
+    WHEN NEW.name='auth-accounts' BEGIN SELECT RAISE(ABORT, 'test account write failure'); END`));
   try {
     const result = await call(
       'PUT',
@@ -285,7 +287,7 @@ test('계정 저장 실패 시 먼저 바꾼 담당자 이름을 복구하고 �
     );
     assert.equal(result.status, 500);
   } finally {
-    await rm(blocked, { recursive: true, force: true });
+    sql(dataDir, db => db.exec('DROP TRIGGER block_accounts'));
   }
   const user = (await savedSettings()).users.find((item: any) => item.id === account.userId);
   assert.equal(user.name, previous.name);

@@ -152,7 +152,8 @@ export async function authorizeRequest(
     path === '/api/auth/accounts' ||
     path.startsWith('/api/auth/accounts/') ||
     path === '/api/export' ||
-    path === '/api/backups';
+    path === '/api/backups' ||
+    path === '/api/backup/database';
   if (adminOnly && session.account.role !== 'admin')
     throw new HttpError(403, 'FORBIDDEN', '관리자만 사용할 수 있습니다.');
   return session;

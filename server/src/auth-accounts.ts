@@ -7,7 +7,7 @@ import {
   verifyPassword,
   type PasswordHash,
 } from './auth-password.ts';
-import { HttpError, JsonDocument, serialize } from './store.ts';
+import { atomic, HttpError, StoredDocument, serialize } from './store.ts';
 
 export type AuthUser = {
   id: string;
@@ -25,7 +25,7 @@ export type StoredAccount = Omit<AuthUser, 'name' | 'passwordSet' | 'settingsUpd
 type AccountsFile = { updatedAt: string; accounts: StoredAccount[] };
 type Body = Record<string, unknown>;
 
-const accountsDocument = new JsonDocument<AccountsFile>('auth-accounts', () => ({
+const accountsDocument = new StoredDocument<AccountsFile>('auth-accounts', () => ({
   updatedAt: '',
   accounts: [],
 }));
@@ -181,34 +181,20 @@ function activeValue(value: unknown, fallback?: boolean): boolean {
   return value;
 }
 
-/** 담당자 저장 후 계정 저장이 실패하면 담당자를 되돌림. 복구 실패도 명시적으로 보고함. */
+/** 담당자와 계정을 한 SQLite 트랜잭션으로 저장함. 실패하면 둘 다 바꾸지 않음. */
 async function saveAccountChanges(
   accounts: StoredAccount[],
   users: User[],
   previous: Settings,
   file: AccountsFile,
 ) {
-  let savedSettings: Settings | undefined;
-  if (JSON.stringify(users) !== JSON.stringify(previous.users))
-    savedSettings = await settings.replace({ users }, previous.updatedAt || undefined);
-  try {
+  return atomic(async () => {
+    let savedSettings: Settings | undefined;
+    if (JSON.stringify(users) !== JSON.stringify(previous.users))
+      savedSettings = await settings.replace({ users }, previous.updatedAt || undefined);
     await accountsDocument.replace({ accounts }, file.updatedAt || undefined);
-  } catch (failure) {
-    if (savedSettings) {
-      try {
-        await settings.replace({ users: previous.users }, savedSettings.updatedAt);
-      } catch (rollbackFailure) {
-        console.error('계정 저장 실패:', failure, '담당자 복구 실패:', rollbackFailure);
-        throw new HttpError(
-          500,
-          'ACCOUNT_ROLLBACK_FAILED',
-          '계정 저장과 담당자 복구에 실패했습니다. 관리자에게 확인해주세요.',
-        );
-      }
-    }
-    throw failure;
-  }
-  return savedSettings?.updatedAt ?? previous.updatedAt;
+    return savedSettings?.updatedAt ?? previous.updatedAt;
+  });
 }
 
 /** 로컬 초기 관리자 생성과 관리자 화면의 계정 생성을 같은 저장 경로로 처리함. */

@@ -10,7 +10,7 @@ import {
   type SettingsView,
   type WeeklyReport,
 } from "./domain.ts";
-import { Collection, JsonDocument } from "./store.ts";
+import { Collection, StoredDocument } from "./store.ts";
 import type { Prospect } from "./prospect-model.ts";
 
 export const companies = new Collection<Company>("companies", "CO");
@@ -45,7 +45,7 @@ export const selectionDefaults: Record<SelectionGroup, string[]> = {
   source: ["소개", "인바운드", "아웃바운드", "전시회", "플랫폼", "기존 거래"],
 };
 
-export const settings = new JsonDocument<Settings>("settings", () => ({
+export const settings = new StoredDocument<Settings>("settings", () => ({
   updatedAt: "",
   users: [{ id: "US-01", name: "관리자", active: true }],
 }));

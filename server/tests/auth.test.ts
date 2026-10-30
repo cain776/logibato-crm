@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
 import type { AuthUser } from '../src/auth-accounts.ts';
+import { savedDocument } from './storage-helpers.ts';
 
 type Client = { cookie: string; csrfToken: string; user: AuthUser };
 const port = 5260 + Math.floor(Math.random() * 100);
@@ -140,6 +142,7 @@ test('익명 API·첨부·백업 접근을 차단하고 임의 작성자 헤더�
     '/api/auth/accounts',
     '/api/export',
     '/api/backups',
+    '/api/backup/database',
   ])
     assert.equal(
       (await call('GET', route, undefined, undefined, { 'x-crm-user': 'US-01' })).status,
@@ -152,6 +155,25 @@ test('익명 API·첨부·백업 접근을 차단하고 임의 작성자 헤더�
       .status,
     401,
   );
+});
+
+test('관리자의 전체 DB 다운로드에 로그인 계정까지 포함하고 정상 SQLite 파일을 반환함', async () => {
+  const response = await fetch(url + '/api/backup/database', { headers: { cookie: admin.cookie } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'application/vnd.sqlite3');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.match(response.headers.get('content-disposition')!, /attachment;.*\.sqlite/);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.subarray(0, 16).toString(), 'SQLite format 3\0');
+  const filename = path.join(dataDir, 'download.sqlite');
+  await writeFile(filename, bytes);
+  const copy = new DatabaseSync(filename, { readOnly: true });
+  try {
+    assert.equal(copy.prepare('PRAGMA integrity_check').get()?.integrity_check, 'ok');
+    const accounts = JSON.parse(String(copy.prepare("SELECT body FROM documents WHERE name='auth-accounts'").get()!.body));
+    assert.equal(accounts.accounts.length, 1);
+    assert.ok(accounts.accounts[0].hash);
+  } finally { copy.close(); }
 });
 
 test('로그인은 같은 사이트 JSON 요청을 사용하며 아이디 정규화·일반 오류·보호 쿠키를 적용함', async () => {
@@ -276,7 +298,7 @@ test('관리자가 기존 담당자에 계정을 연결하며 중복·중지 담
     ).status,
     400,
   );
-  const storedText = await readFile(path.join(dataDir, 'auth-accounts.json'), 'utf8');
+  const storedText = JSON.stringify(savedDocument(dataDir, 'auth-accounts'));
   const stored = JSON.parse(storedText).accounts.find((item: any) => item.id === member.id);
   assert.match(stored.salt, /^[a-f0-9]{32}$/);
   assert.match(stored.hash, /^[a-f0-9]{128}$/);
@@ -294,7 +316,7 @@ test('관리자가 기존 담당자에 계정을 연결하며 중복·중지 담
 
 test('팀원에게 업무는 허용하고 계정·전체백업은 제한하며 작성자는 세션으로 기록함', async () => {
   assert.equal((await call('GET', '/api/companies', undefined, memberClient)).status, 200);
-  for (const route of ['/api/auth/accounts', '/api/backups', '/api/export'])
+  for (const route of ['/api/auth/accounts', '/api/backups', '/api/export', '/api/backup/database'])
     assert.equal((await call('GET', route, undefined, memberClient)).status, 403, route);
   assert.equal((await call('PUT', '/api/settings', {}, memberClient)).status, 405);
   assert.equal((await call('POST', '/api/auth/accounts', {}, memberClient)).status, 403);

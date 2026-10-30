@@ -3,6 +3,7 @@ import { companyStatuses, normalizeName, type Activity } from './domain.ts';
 import { activities, cases, companies, selectionDefaults, weeklyReports } from './db.ts';
 import { badRequest, date, text, type Request, type Router } from './http.ts';
 import { generateReport, parseReport, type Section } from './weekly-report.ts';
+import { atomic } from './store.ts';
 
 // 업체 점검(주간 보고) 경로임. 주간 보고 원문 미리보기·가져오기, 보고 줄(activities) 저장, 주간 보고 생성·확정을 맡음.
 
@@ -221,9 +222,10 @@ export function registerWeeklyRoutes(router: Router) {
         activityTypes: selectionDefaults.activityType,
       });
     })
-    .post('/api/weekly/import', async (request: Request) =>
-      importReport(await request.json<Body>(), request.user),
-    )
+    .post('/api/weekly/import', async (request: Request) => {
+      const body = await request.json<Body>();
+      return atomic(() => importReport(body, request.user));
+    })
     .get('/api/weekly/reports', async () => ({
       items: (await weeklyReports.all())
         .map(({ rawText: _raw, ...item }) => ({ ...item, activityCount: item.activityIds.length }))

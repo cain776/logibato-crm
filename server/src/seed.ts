@@ -1,4 +1,4 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { weekMonday } from './dates.ts';
 import { type Case, type Company } from './domain.ts';
@@ -269,7 +269,7 @@ const closedCompanies = ['아이리스브라이트', 'JCL', '다이소'];
 
 async function main() {
   const force = process.argv.includes('--force');
-  if (!force && (await stat(path.join(dataRoot, 'companies.json')).catch(() => undefined)))
+  if (!force && (await companies.all()).length)
     throw new Error(`이미 자료가 있음: ${dataRoot}. 덮어쓰려면 --force를 사용함.`);
 
   await settings.replace(

@@ -17,6 +17,7 @@ import { registerWeeklyRoutes } from "./routes-weekly.ts";
 import { registerQuoteRoutes } from "./routes-quotes.ts";
 import { registerAuthRoutes } from "./routes-auth.ts";
 import { dataRoot } from "./store.ts";
+import { startDatabaseBackups } from "./storage-backup.ts";
 
 const port = Number(process.env.CRM_API_PORT ?? 5187);
 const host = process.env.CRM_API_HOST ?? "127.0.0.1";
@@ -91,7 +92,9 @@ const server = createServer(async (request, response) => {
   });
 });
 
-// 저장 형식 변경을 먼저 맞춤. 실패해도 조회는 할 수 있게 서버는 띄우고 원인을 로그에 남김.
+// SQLite 초기화·JSON 이관·전체 백업 실패는 기동 전에 알림. 빈 자료로 대신 실행하지 않음.
+await startDatabaseBackups();
+// 이전 업무 칸의 형식 변경 실패는 로그에 남김.
 await runMigrations().catch((failure) =>
   console.error("저장 자료 형식 변환 실패:", failure),
 );

@@ -68,7 +68,7 @@ foreach ($dir in @($serverDir, $frontendDir)) {
         try { npm install --no-audit --no-fund; if ($LASTEXITCODE) { throw 'npm install 실패' } } finally { Pop-Location }
     }
 }
-if (!(Test-Path (Join-Path $crmRoot 'data/companies.json'))) {
+if (!(Test-Path (Join-Path $crmRoot 'data/crm.sqlite')) -and !(Test-Path (Join-Path $crmRoot 'data/companies.json'))) {
     Write-Host '초기 자료를 생성함'
     node (Join-Path $serverDir 'src/seed.ts')
     if ($LASTEXITCODE) { throw '초기 자료 생성 실패' }

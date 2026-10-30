@@ -187,6 +187,7 @@ after(async () => {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
   }
+  (await import('../src/store.ts')).closeDatabase();
   if (dataDir) await rm(dataDir, { recursive: true, force: true });
 });
 

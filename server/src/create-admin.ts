@@ -38,7 +38,7 @@ try {
     throw new Error('이미 사용 중인 관리자 계정이 있습니다. 로그인 후 계정 관리에서 추가해주세요.');
   const users = (await settings.read()).users.filter((user) => user.active);
   if (!users.length)
-    throw new Error('사용 중인 담당자가 없습니다. settings.json의 담당자를 먼저 확인해주세요.');
+    throw new Error('사용 중인 담당자가 없습니다. CRM 설정의 담당자를 먼저 확인해주세요.');
   stdout.write(
     '첫 관리자와 연결할 담당자를 선택해주세요. 기존 업무 기록의 담당자 ID를 유지합니다.\n',
   );

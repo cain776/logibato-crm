@@ -7,7 +7,7 @@ const tabs: { id: MenuId; label: string; icon: IconName | 'handshake' }[] = [
   { id: 'pipeline', label: '파이프라인', icon: 'handshake' },
   { id: 'activities', label: '활동·일정', icon: 'clock' },
   { id: 'weekly', label: '업체 점검', icon: 'calendar' },
-  { id: 'companies', label: '관리 업체 정보', icon: 'store' },
+  { id: 'companies', label: '관리 업체', icon: 'store' },
 ];
 
 /**

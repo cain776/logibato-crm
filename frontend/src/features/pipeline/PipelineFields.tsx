@@ -18,7 +18,7 @@ import { TextArea } from '../../shared/form/TextArea';
 import { today } from '../../shared/lib/files';
 import './pipeline.css';
 
-/** 단계 선택값임. 마감은 따로 버튼을 두지 않고 단계에서 수주(Won)/실주(Lost)를 고름. */
+/** 단계 선택값임. 마감은 따로 버튼을 두지 않고 단계에서 수주/실주를 고름. */
 type StageChoice = Exclude<PipelineStage, 'closed'> | CloseOutcome;
 
 export type PipelineDraft = {
@@ -74,7 +74,7 @@ export function validatePipeline(draft: PipelineDraft): string {
   return '';
 }
 
-/** 서버 PUT /companies/:id/pipeline 본문임. 수주(Won)면 서버가 업체 상태를 운영 중(고객)으로 바꿈. */
+/** 서버 PUT /companies/:id/pipeline 본문임. 수주면 서버가 업체 상태를 운영 중(고객)으로 바꿈. */
 export function toPipelinePayload(draft: PipelineDraft) {
   const closing = isClosing(draft.stage);
   return {
@@ -122,7 +122,7 @@ function Row({
 }
 
 /**
- * 파이프라인 정보 카드의 제자리 수정 칸임(기획 5.3). 보기와 같은 순서·항목명이며 단계에서 수주(Won)/실주(Lost)를 고르면
+ * 파이프라인 정보 카드의 제자리 수정 칸임(기획 5.3). 보기와 같은 순서·항목명이며 단계에서 수주/실주를 고르면
  * 마감일(기본 오늘) 칸이 나타남. 열린 단계로 바꾸면 마감 값을 지움(다시 열기).
  */
 export function PipelineFields({

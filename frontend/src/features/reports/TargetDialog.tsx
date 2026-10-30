@@ -67,7 +67,7 @@ export function TargetDialog({
           onChange={(event) => setValue(event.target.value)}
         />
         <p className="lb-help-text lb-help-text--plain">
-          분기 동안 수주(Won)로 마감할 파이프라인 줄 수입니다. 마감일 기준으로 셉니다.
+          분기 동안 수주로 마감할 파이프라인 줄 수입니다. 마감일 기준으로 셉니다.
         </p>
         {error && <InlineMessage>{error}</InlineMessage>}
       </div>

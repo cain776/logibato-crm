@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Button, Card, EmptyState, Select, Toast } from '../../design-system';
-import { money, ownerOptions, pipelineStageLabel, stageLabels } from '../../entities/crm/model';
+import {
+  money,
+  outcomeLabels,
+  ownerOptions,
+  pipelineStageLabel,
+  stageLabels,
+} from '../../entities/crm/model';
 import { pipelineRows } from '../../entities/crm/pipelines';
 import {
   useCases,
@@ -237,8 +243,8 @@ export function ReportsPage({ onOpenLine }: { onOpenLine: OpenLine }) {
                       label: stageLabels[item.stage],
                       count: item.count,
                     })),
-                    { key: 'won', label: '수주(Won)', count: report.funnel.won },
-                    { key: 'lost', label: '실주(Lost)', count: report.funnel.lost },
+                    { key: 'won', label: outcomeLabels.won, count: report.funnel.won },
+                    { key: 'lost', label: outcomeLabels.lost, count: report.funnel.lost },
                   ].map((item, _, all) => (
                     <div key={item.key} className="crm-report-stage" data-stage={item.key}>
                       <span>{item.label}</span>

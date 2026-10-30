@@ -76,12 +76,13 @@ export function PipelineMobileCard({
   return (
     <article className="crm-m-card" data-open={open}>
       <button type="button" className="crm-m-card-head" aria-expanded={open} onClick={onToggle}>
+        {/* 제목 줄: 업체명 · 단계·사업(·서비스) 배지 · 확률 · 펼침 표시. 배지가 길면 업체명이 말줄임됨. */}
         <span className="crm-m-card-title">
           <strong>{row.name}</strong>
+          <CardBadges row={row} />
           <ProbabilityBadge value={row.probability} />
           <Icon name="chevron" size="sm" className="crm-m-chevron" aria-hidden />
         </span>
-        <CardBadges row={row} />
         {!open && (
           <span className={`crm-m-summary${row.lastSummary ? '' : ' is-empty'}`}>
             {row.lastSummary || '진행 상황 없음'}
@@ -231,7 +232,7 @@ export function PipelineMobileDetail({
 }
 
 /**
- * 파이프라인 수정 화면임. 목록을 가리고 열리며 수정 중에는 안건 탭을 잠금. 단계에서 수주(Won)/실주(Lost)를 고르면 마감일 칸이 나타남.
+ * 파이프라인 수정 화면임. 목록을 가리고 열리며 수정 중에는 안건 탭을 잠금. 단계에서 수주/실주를 고르면 마감일 칸이 나타남.
  * 취소·저장은 하단에 고정함.
  */
 export function PipelineMobileEdit({
@@ -298,8 +299,8 @@ export function PipelineMobileEdit({
             )}
             {draft?.stage === 'won' && !edit.wasWon && (
               <p className="crm-m-note">
-                수주(Won)로 저장하면 업체가 운영 중(고객)으로 바뀌고 기본 목록(진행 중)에서
-                빠집니다. 진행 중 활동이 남아 있으면 계속 보입니다.
+                수주로 저장하면 업체가 운영 중(고객)으로 바뀌고 기본 목록(진행 중)에서 빠집니다.
+                진행 중 활동이 남아 있으면 계속 보입니다.
               </p>
             )}
           </div>

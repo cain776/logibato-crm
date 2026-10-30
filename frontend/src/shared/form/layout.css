@@ -8,8 +8,14 @@
   :root {
     --lb-font-size-title: 16px;
   }
-  /* 서랍(LNB) 메뉴는 웹과 같은 제목 크기 14px로 둠. */
-  .lb-sidebar {
+  /*
+   * 서랍(LNB) 메뉴와 탭(페이지 보조 탭 줄·파이프라인·견적 카드 안 탭)은 웹과 같은 제목 크기 14px로 둠.
+   * 카드 제목(16px)보다 한 단계 작게 해 탭이 제목보다 앞서 보이지 않게 함.
+   */
+  .lb-sidebar,
+  .crm-m-tabs,
+  .crm-m-detail-tabs,
+  .crm-quote-inline-tabs {
     --lb-font-size-title: 14px;
   }
 }

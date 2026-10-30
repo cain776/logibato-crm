@@ -194,7 +194,7 @@ export type WeeklyReportSummary = Base & {
 
 // ── 표시 문구 ─────────────────────────────────────────────
 
-/** 고객화 단계는 파이프라인 시트 이름을 씀. 마감은 결과에 따라 수주(Won)/실주(Lost)로 보여줌(pipelineStageLabel). */
+/** 고객화 단계 표시명은 한국어로 관리함(시트 New Lead·Qualified·Proposal Presented·In Negotiation). 마감은 결과에 따라 수주/실주로 보여줌(pipelineStageLabel). */
 export const pipelineStages: PipelineStage[] = [
   'lead',
   'contact',
@@ -205,16 +205,16 @@ export const pipelineStages: PipelineStage[] = [
 /** 고를 수 있는 열린 단계임. 마감은 단계 목록이 아니라 마감 팝업에서만 함. */
 export const openPipelineStages = pipelineStages.filter((stage) => stage !== 'closed');
 export const stageLabels: Record<PipelineStage, string> = {
-  lead: 'New Lead',
-  contact: 'Qualified',
-  proposal: 'Proposal Presented',
-  negotiation: 'In Negotiation',
+  lead: '신규',
+  contact: '검증',
+  proposal: '제안',
+  negotiation: '협상',
   closed: '마감',
 };
-export const outcomeLabels: Record<CloseOutcome, string> = { won: '수주(Won)', lost: '실주(Lost)' };
+export const outcomeLabels: Record<CloseOutcome, string> = { won: '수주', lost: '실주' };
 
 type StageOf = Pick<Pipeline, 'stage' | 'closeOutcome'>;
-/** 업체 단계 표시명임. 마감이면 수주(Won)/실주(Lost)임. 단계가 없으면 빈 글자임. */
+/** 업체 단계 표시명임. 마감이면 수주/실주임. 단계가 없으면 빈 글자임. */
 export const pipelineStageLabel = (item: StageOf) =>
   !item.stage
     ? ''
@@ -223,7 +223,7 @@ export const pipelineStageLabel = (item: StageOf) =>
       : stageLabels[item.stage];
 /**
  * 색 라벨은 파이프라인 시트의 색을 공통 표 4색(초록·빨강·파랑·회색)으로 옮긴 것임.
- * 단계: New Lead 빨강, Qualified·Proposal Presented 파랑, In Negotiation·수주 초록, 실주 회색.
+ * 단계: 신규 빨강, 검증·제안 파랑, 협상·수주 초록, 실주 회색.
  */
 export const pipelineStageTone = (item: StageOf): CellTone | undefined => {
   if (!item.stage) return undefined;

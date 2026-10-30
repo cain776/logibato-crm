@@ -43,20 +43,8 @@ test('같은 업체의 사업별 행은 ID·단계·확률·물량·서비스·�
   expect(rows).toHaveLength(2);
   expect(new Set(rows.map((row) => row.rowId)).size).toBe(2);
   expect(rows.map((row) => row.id)).toEqual(['CO-1', 'CO-1']);
-  expect(sheetRow(rows[0]).slice(4, 9)).toEqual([
-    '15%',
-    '실주(Lost)',
-    'Fulfillment',
-    'KR WH',
-    'TBU',
-  ]);
-  expect(sheetRow(rows[1]).slice(4, 9)).toEqual([
-    '70%',
-    'In Negotiation',
-    'Express',
-    'KR-JP',
-    '300/Day',
-  ]);
+  expect(sheetRow(rows[0]).slice(4, 9)).toEqual(['15%', '실주', 'Fulfillment', 'KR WH', 'TBU']);
+  expect(sheetRow(rows[1]).slice(4, 9)).toEqual(['70%', '협상', 'Express', 'KR-JP', '300/Day']);
   expect(pipelineForCase(company, { business: 'Express' } as CaseView)?.probability).toBe(70);
   expect(pipelineForCase(company, {} as CaseView)).toBeUndefined();
 });

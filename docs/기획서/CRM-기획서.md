@@ -106,7 +106,7 @@ v0.2에서 메뉴를 10개 → 4개로 줄였음. 담당자·안건·점검 이�
 | Sales REP | companies.ownerId | 설정의 내부 담당자 이름과 매칭 |
 | Company Name | companies | 업체명·브랜드(예전 별칭) 매칭. 예: 콘스탄트 ↔ Constant, 제이씨엘 ↔ JCL |
 | Won Probability | companies.probability | 5·15·30·50·70·100%. In Negotiation에 5~100%가 섞여 있어 단계와 별개로 입력 |
-| Stage | companies.stage · closeOutcome | New Lead · Qualified · Proposal Presented · In Negotiation · 수주(Won) · 실주(Lost) |
+| Stage | companies.stage · closeOutcome | New Lead · Qualified · Proposal Presented · In Negotiation · 수주(Won) · 실주(Lost). 화면은 한국어 신규 · 검증 · 제안 · 협상 · 수주 · 실주로 표시함(2026-10-30) |
 | Business | companies.services | 여러 줄의 값을 모두 모음. 코드 값은 Express · Fulfillment · Freight Forwarding |
 | Service | companies.routes | 여러 줄의 값을 모두 모음. KR-JP, KR WH, UPS resell처럼 자유 입력 |
 | Est. Volume | companies.expectedVolume | 50/day, 10PLT/CNTR, TBD처럼 형식이 제각각이라 글자로 저장 |
@@ -169,7 +169,7 @@ v0.7 현재 저장 단위는 `companies.businessPipelines[]`임. 각 항목은 `
 
 | 필드 | 타입 | 설명 |
 | --- | --- | --- |
-| stage | code | New Lead(lead) → Qualified(contact) → Proposal Presented(proposal) → In Negotiation(negotiation) → 마감(closed) |
+| stage | code | 신규(lead, 시트 New Lead) → 검증(contact, Qualified) → 제안(proposal, Proposal Presented) → 협상(negotiation, In Negotiation) → 마감(closed, 수주/실주). 표시명은 한국어로 관리함 |
 | quarter | string | 관리 분기. `2026-Q4` |
 | probability | number | 수주 확률(%). 5 · 15 · 30 · 50 · 70 · 100 |
 | routes | string[] | 서비스(Service). 예: KR-JP, KR WH |

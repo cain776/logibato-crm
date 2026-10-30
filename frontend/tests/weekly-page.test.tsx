@@ -207,11 +207,9 @@ test('같은 업체라도 사업이 다른 안건은 별도 묶음과 각 사업
   await screen.findByText('첫 일정');
   expect(screen.getAllByText('가상사')).toHaveLength(2);
   expect(
-    within(screen.getByText('늦은 일정').closest('tr')!).getByText('In Negotiation'),
+    within(screen.getByText('늦은 일정').closest('tr')!).getByText('협상'),
   ).toBeInTheDocument();
-  expect(
-    within(screen.getByText('첫 일정').closest('tr')!).getByText('실주(Lost)'),
-  ).toBeInTheDocument();
+  expect(within(screen.getByText('첫 일정').closest('tr')!).getByText('실주')).toBeInTheDocument();
 });
 
 test('일자별 기간·사업·담당자 조건을 함께 적용하고 초기화로 미정 안건도 다시 보여줌', async () => {

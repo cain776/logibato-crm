@@ -1,9 +1,10 @@
 /* 휴대폰 하단 탭임. 본문 여백(.lb-main)을 걷어 화면 아래 끝에 붙임. 수정 화면처럼 하단 버튼이 고정된 화면에서는 숨김. */
 .crm-tabbar {
+  --crm-tabbar-icon-size: calc(var(--lb-space-5) + var(--lb-space-0-5));
   display: grid;
   flex: none;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  height: calc(var(--lb-section-bar-height) + var(--lb-space-1));
+  height: calc(var(--lb-section-bar-height) + var(--lb-space-2) + var(--lb-space-0-5));
   margin: calc(var(--lb-space-4) * -1) calc(var(--lb-space-3) * -1) calc(var(--lb-space-3) * -1);
   border-top: 1px solid var(--lb-color-border);
   background: var(--lb-color-bg);
@@ -17,7 +18,7 @@
   border: 0;
   background: transparent;
   color: var(--lb-color-text-muted);
-  font-size: var(--lb-font-size-sidebar-meta);
+  font-size: var(--lb-font-size-caption);
   font-weight: var(--lb-font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
@@ -30,28 +31,28 @@
   flex-direction: column;
   align-items: center;
   gap: var(--lb-space-0-5);
-  padding: 0 var(--lb-space-3);
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 var(--lb-space-0-5);
   transition: transform 120ms ease;
 }
 .crm-tabbar-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(var(--lb-space-5) + var(--lb-space-0-5));
-  height: calc(var(--lb-space-5) + var(--lb-space-0-5));
+  width: calc(var(--crm-tabbar-icon-size) + var(--lb-space-0-5));
+  height: calc(var(--crm-tabbar-icon-size) + var(--lb-space-0-5));
   transition: color 160ms ease;
+}
+.crm-tabbar-icon > svg,
+.crm-tabbar-handshake {
+  width: var(--crm-tabbar-icon-size);
+  height: var(--crm-tabbar-icon-size);
 }
 /* CRM 파이프라인 전용 악수 모양임. 마스크로 도형에만 현재 글자색을 입힘. */
 .crm-tabbar-handshake {
-  width: var(--lb-space-5);
-  height: var(--lb-space-5);
   background: currentColor;
   mask: url('/icons/handshake.svg') center / contain no-repeat;
-}
-.crm-tabbar > button[data-menu='companies'] .crm-tabbar-item {
-  max-width: 100%;
-  min-width: 0;
-  padding-inline: var(--lb-space-0-5);
 }
 .crm-tabbar-label {
   max-width: 100%;
@@ -70,7 +71,10 @@
 /* 채운 도형 안의 시계 바늘·달력 구분선·상점 처마와 출입문은 흰색으로 구분함. */
 .crm-tabbar > button[data-menu='activities'][aria-current='page'] .crm-tabbar-icon path:last-child,
 .crm-tabbar > button[data-menu='weekly'][aria-current='page'] .crm-tabbar-icon path:last-child,
-.crm-tabbar > button[data-menu='companies'][aria-current='page'] .crm-tabbar-icon path:nth-child(3) {
+.crm-tabbar
+  > button[data-menu='companies'][aria-current='page']
+  .crm-tabbar-icon
+  path:nth-child(3) {
   fill: none;
   stroke: var(--lb-color-text-on-accent);
 }

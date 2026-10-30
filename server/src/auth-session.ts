@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolveAccount, type AuthUser } from './auth-accounts.ts';
-import { HttpError } from './store.ts';
+import { HttpError } from '#crm-store';
 
 type Session = {
   accountId: string;

@@ -9,7 +9,7 @@ import {
   type QuoteVersion,
 } from './domain.ts';
 import { amount, badRequest, date, oneOf, text, type Request, type Router } from './http.ts';
-import { HttpError } from './store.ts';
+import { HttpError } from '#crm-store';
 
 // 견적·계약(기획 12장)임. 견적 1건은 파이프라인 한 줄에 붙는 제안이며 안에 버전이 쌓임. 파일은 링크로만 남김.
 

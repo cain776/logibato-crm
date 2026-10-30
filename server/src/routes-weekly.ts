@@ -3,7 +3,7 @@ import { companyStatuses, normalizeName, type Activity } from './domain.ts';
 import { activities, cases, companies, selectionDefaults, weeklyReports } from './db.ts';
 import { badRequest, date, text, type Request, type Router } from './http.ts';
 import { generateReport, parseReport, type Section } from './weekly-report.ts';
-import { atomic } from './store.ts';
+import { atomic } from '#crm-store';
 
 // 업체 점검(주간 보고) 경로임. 주간 보고 원문 미리보기·가져오기, 보고 줄(activities) 저장, 주간 보고 생성·확정을 맡음.
 

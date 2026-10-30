@@ -1,0 +1,40 @@
+import { api, ApiError } from '../../shared/api/client';
+import type { NewsCollectResult } from '../../entities/crm/model';
+import type { NewsPeriod } from './NewsCollectDialog';
+type Result = NewsCollectResult & {
+  job?: { id: string; status: string; phase: string; completed: number; total: number };
+  error?: string;
+};
+export async function collectNews(period: NewsPeriod, onProgress: (message: string) => void) {
+  let result: Result;
+  try {
+    result = await api<Result>('POST', '/news/collect', period);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 409) throw error;
+    result = await api<Result>('POST', '/news/collect', period);
+  }
+  while (result.job?.status === 'running') {
+    const phase = result.job.phase;
+    onProgress(
+      phase === 'fetch'
+        ? `뉴스를 수집하고 있습니다. ${result.job.completed}/${result.job.total}곳`
+        : '수집한 기사를 정리하고 있습니다.',
+    );
+    try {
+      result = await api<Result>(
+        'POST',
+        `/news/collect/${encodeURIComponent(result.job.id)}/step`,
+        {},
+      );
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        continue;
+      }
+      throw error;
+    }
+  }
+  if (result.job?.status === 'failed')
+    throw new Error(result.error ?? '뉴스를 수집하지 못했습니다.');
+  return result;
+}

@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noUnusedLocals": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"],
+    "paths": {
+      "#crm-store": ["./src/store.ts"],
+      "#crm-news-config": ["./src/news-config.ts"],
+      "#crm-public-host": ["./src/public-host.ts"]
+    }
+  },
+  "include": ["src", "worker-configuration.d.ts"]
+}

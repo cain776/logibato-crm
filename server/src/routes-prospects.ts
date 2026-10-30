@@ -2,7 +2,7 @@ import { companies, prospects, settings } from "./db.ts";
 import { badRequest, oneOf, text, type Router } from "./http.ts";
 import { prospectStatuses } from "./prospect-model.ts";
 import { convertProspect, prospectInput } from "./prospects.ts";
-import { HttpError } from "./store.ts";
+import { HttpError } from "#crm-store";
 
 export function registerProspectRoutes(router: Router) {
   router

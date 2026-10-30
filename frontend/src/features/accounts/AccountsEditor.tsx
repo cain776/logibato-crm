@@ -22,6 +22,7 @@ import {
 import { useMobile } from '../../shared/lib/media';
 import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import './accounts.css';
+import { AccessAccountsEditor } from './AccessAccountsEditor';
 
 type AccountDraft = {
   username: string;
@@ -41,6 +42,13 @@ const actionName = (account: AuthUser) =>
 
 /** 계정 목록임. 휴대폰에서는 표 대신 카드 줄로 보여주고 등록·수정은 바텀시트로 엶. */
 export function AccountsEditor({ onNotice }: { onNotice: (message: string) => void }) {
+  return getSession()?.authMode === 'cloudflare-access' ? (
+    <AccessAccountsEditor onNotice={onNotice} />
+  ) : (
+    <PasswordAccountsEditor onNotice={onNotice} />
+  );
+}
+function PasswordAccountsEditor({ onNotice }: { onNotice: (message: string) => void }) {
   const accounts = useAccounts();
   const mobile = useMobile();
   const [editing, setEditing] = useState<AuthUser | null | undefined>();

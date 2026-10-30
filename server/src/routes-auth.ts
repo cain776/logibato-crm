@@ -17,7 +17,7 @@ import {
   throttleLogin,
 } from './auth-session.ts';
 import { sendJson, type Request, type Router } from './http.ts';
-import { HttpError } from './store.ts';
+import { HttpError } from '#crm-store';
 
 async function body(request: Request): Promise<Record<string, unknown>> {
   requireJson(request.raw);

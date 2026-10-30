@@ -11,7 +11,7 @@ import {
 } from './domain.ts';
 import { cases, companies, quotes } from './db.ts';
 import { amount, badRequest, date, list, oneOf, text, type Request, type Router } from './http.ts';
-import { HttpError } from './store.ts';
+import { HttpError } from '#crm-store';
 
 // 파이프라인 경로임. 업체 × 사업 × 서비스 줄의 등록·수정(마감·다시 열기 포함)·삭제를 맡음. 줄은 업체 문서 안에 저장함.
 

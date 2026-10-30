@@ -1,7 +1,5 @@
+import { newsCredentials as apiKey } from '#crm-news-config';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { parseEnv } from 'node:util';
 import {
   GENERAL_NEWS_ID,
   type CompanyNews,
@@ -10,7 +8,7 @@ import {
 } from './domain.ts';
 import { companies, companyNews } from './db.ts';
 import { badRequest, date, type Request, type Router } from './http.ts';
-import { HttpError, serialize } from './store.ts';
+import { HttpError, serialize } from '#crm-store';
 
 // 업체 뉴스(기획 5.9)임. NAVER API HUB 뉴스 검색으로 종료 업체를 뺀 화주·플랫폼의 기사를 기간을 정해 수집함.
 // 기사는 지우기 전까지 쌓고, 업체·달마다 최신 5건만 남김. 제목이 60% 이상 같은 기사는 업체와 관계없이 최신 1건만 남김.
@@ -30,8 +28,6 @@ const KST_MS = 9 * 60 * 60 * 1000;
 /** 테스트는 가짜 검색 서버 주소로 바꿈. */
 const apiUrl =
   process.env.CRM_NEWS_API_URL ?? 'https://naverapihub.apigw.ntruss.com/search/v1/news';
-const envFile = path.resolve(import.meta.dirname, '..', '..', '.local', 'naver-news.env');
-
 export type NaverNewsItem = {
   title?: string;
   originallink?: string;
@@ -41,25 +37,6 @@ export type NaverNewsItem = {
 };
 /** 수집 기간임. 한국 날짜 YYYY-MM-DD이며 양 끝을 포함함. */
 export type NewsPeriod = { from: string; to: string };
-
-/** 키는 수집할 때마다 읽어 재발급 뒤 파일만 바꾸면 되게 함. 환경 변수가 파일보다 앞섬. */
-async function apiKey() {
-  let file: Record<string, string | undefined> = {};
-  try {
-    file = parseEnv(await readFile(envFile, 'utf8'));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-  }
-  const id = process.env.CRM_NAVER_API_KEY_ID || file.CRM_NAVER_API_KEY_ID;
-  const secret = process.env.CRM_NAVER_API_KEY || file.CRM_NAVER_API_KEY;
-  if (!id || !secret)
-    throw new HttpError(
-      503,
-      'NEWS_KEY_MISSING',
-      '네이버 API 키가 설정되지 않았습니다. .local/naver-news.env를 확인해주세요.',
-    );
-  return { id, secret };
-}
 
 /** 일시의 한국 날짜(YYYY-MM-DD)임. */
 const kstDate = (time: number) => new Date(time + KST_MS).toISOString().slice(0, 10);
@@ -161,7 +138,7 @@ export function parseNewsItems(body: unknown): NewsArticle[] {
 }
 
 /** 제목 비교 키임. 공백·문장부호·기호·대소문자를 무시함. */
-const titleKey = (title: string) => title.toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
+export const titleKey = (title: string) => title.toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
 
 function bigrams(title: string) {
   const key = titleKey(title);
@@ -172,6 +149,7 @@ function bigrams(title: string) {
   }
   return grams;
 }
+export const titleGrams = (title: string) => Object.fromEntries(bigrams(title));
 
 /** 두 제목이 얼마나 같은지 0~1로 냄(글자 두 개씩 묶어 겹치는 비율, Dice 계수). */
 export function titleSimilarity(a: string, b: string) {
@@ -262,7 +240,7 @@ export function capMonthly(articles: NewsArticle[]) {
   });
 }
 
-async function fetchPage(name: string, start: number, key: { id: string; secret: string }) {
+export async function fetchPage(name: string, start: number, key: { id: string; secret: string }) {
   let response: Response;
   try {
     response = await fetch(newsUrl(name, start), {

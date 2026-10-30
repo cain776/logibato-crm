@@ -7,7 +7,7 @@ import {
   verifyPassword,
   type PasswordHash,
 } from './auth-password.ts';
-import { atomic, HttpError, StoredDocument, serialize } from './store.ts';
+import { atomic, HttpError, StoredDocument, serialize } from '#crm-store';
 
 export type AuthUser = {
   id: string;

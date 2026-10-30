@@ -16,5 +16,10 @@
   "devDependencies": {
     "@types/node": "24.13.3",
     "typescript": "5.9.3"
+  },
+  "imports": {
+    "#crm-store": "./src/store.ts",
+    "#crm-news-config": "./src/news-config.ts",
+    "#crm-public-host": "./src/public-host.ts"
   }
 }

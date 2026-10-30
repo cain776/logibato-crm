@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "logibato-crm-poc",
+  "account_id": "d449ebc05cd31085d8ac631e7cd87157",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "alias": {
+    "#crm-store": "./src/store.ts",
+    "#crm-news-config": "./src/news-config.ts",
+    "#crm-public-host": "./src/public-host.ts",
+  },
+  "assets": {
+    "directory": "../frontend/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "logibato-crm-poc-db",
+      "database_id": "a9cfe6ff-d4aa-4010-8370-d5c7941fcb8f",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "vars": {
+    "ACCESS_ISSUER": "https://cain776.cloudflareaccess.com",
+    "ACCESS_AUD": "d6acf2ec887fd18b8cf4f062a032b5679a12cb4d380fc6f6beb341d51e97862d",
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+}

@@ -1,6 +1,6 @@
 import { targets } from './db.ts';
 import { badRequest, text, type Request, type Router } from './http.ts';
-import { HttpError } from './store.ts';
+import { HttpError } from '#crm-store';
 
 // 실적·예측 경로임(기획 13장). 분기 수주 건수 목표만 저장하며 실적·예측 집계는 화면이 파이프라인·견적·활동으로 계산함.
 

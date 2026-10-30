@@ -1,11 +1,11 @@
+import { assertPublic } from '#crm-public-host';
+import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
-import { lookup } from 'node:dns/promises';
-import { isIP } from 'node:net';
 import { companies, companyNews } from './db.ts';
 import { GENERAL_NEWS_ID, type NewsArticle } from './domain.ts';
 import { badRequest, date, text, type Request, type Router } from './http.ts';
 import { clean, httpLink } from './news.ts';
-import { HttpError } from './store.ts';
+import { HttpError } from '#crm-store';
 
 // 주요 기사(기획 5.9)임. 원문 주소로 기사를 직접 등록하고(업체는 골라도 비워도 됨), 어느 기사든 주요로 표시함.
 
@@ -16,43 +16,6 @@ const MAX_BYTES = 3 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const KST_MS = 9 * 60 * 60 * 1000;
 const unavailable = (message: string) => new HttpError(502, 'ARTICLE_UNAVAILABLE', message);
-
-/** 내부망·로컬·Tailscale(100.64.0.0/10) 주소임. 서버가 사내 주소를 대신 불러오지 않게 함. */
-function privateAddress(address: string): boolean {
-  const value = address.toLowerCase();
-  if (value.startsWith('::ffff:')) return privateAddress(value.slice(7));
-  if (value.includes(':'))
-    return (
-      value === '::' ||
-      value === '::1' ||
-      value.startsWith('fc') ||
-      value.startsWith('fd') ||
-      value.startsWith('fe80')
-    );
-  const [a, b] = value.split('.').map(Number);
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168)
-  );
-}
-
-async function assertPublic(url: URL) {
-  const host = url.hostname.replace(/^\[|\]$/g, '');
-  const addresses = isIP(host)
-    ? [host]
-    : (
-        await lookup(host, { all: true }).catch(() => {
-          throw badRequest('원문 주소의 사이트를 찾지 못했습니다. 주소를 확인해주세요.');
-        })
-      ).map((entry) => entry.address);
-  if (!addresses.length || addresses.some(privateAddress))
-    throw badRequest('내부망·로컬 주소는 불러올 수 없습니다.');
-}
 
 async function readLimited(response: Response): Promise<Uint8Array> {
   const reader = response.body?.getReader();

@@ -44,7 +44,8 @@ export function CrmApp() {
   const location = useRouterState({ select: (state) => state.location });
   const requestedMenuId = /^\/crm\/([^/]+)/.exec(location.pathname)?.[1] ?? 'dashboard';
   const search = readSearch(location.search as Record<string, unknown>);
-  const user = useSession()?.user;
+  const session = useSession();
+  const user = session?.user;
   const mobile = useMobile();
   const menuId = (
     requestedMenuId === 'settings' || requestedMenuId === 'codes'
@@ -66,6 +67,10 @@ export function CrmApp() {
     setLogoutError('');
     try {
       await api('POST', '/auth/logout');
+      if (session?.authMode === 'cloudflare-access') {
+        window.location.assign('/cdn-cgi/access/logout');
+        return;
+      }
       void client.cancelQueries();
       client.clear();
       setSession({ user: null, setupRequired: false });

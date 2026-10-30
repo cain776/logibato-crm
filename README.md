@@ -1,7 +1,7 @@
 # Logibato CRM
 
 > Cloudflare 전환 검증용 작업 폴더임. 브랜치는 `cloudflare/free-poc`이며 기준 커밋은 `22a68d5e4e60`임. 기존 운영본은 `C:\workspace\Logibato-crm`에서 계속 실행함.
-> `data/crm.sqlite`는 준비 시점의 복사본임. 아직 Cloudflare 배포용 코드는 추가하지 않았으며, 아래 실행 설명은 현재 Node 운영 방식임. Access·D1·뉴스 분할을 검증한 뒤 전환 절차를 갱신함.
+> Cloudflare 실행 코드는 `cloudflare/`에 있음. 화면은 Workers 정적 파일, API는 Worker, 자료는 D1, 로그인은 Access로 동작함. **실행·배포·직원 추가·복구는 [Cloudflare 전환 안내](docs/Cloudflare-전환.md)를 따름.** 아래 Node 실행 설명은 보존한 기존 운영 방식임.
 
 영업 업체의 안건·이슈를 주 단위로 점검하고 업체 정보·영업 자료를 관리하는 내부 시스템임. 기획은 [CRM 기획서](docs/기획서/CRM-기획서.md)를 따름.
 

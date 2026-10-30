@@ -16,8 +16,9 @@ import { HttpError, storageConflict } from './storage-errors.ts';
 export { HttpError } from './storage-errors.ts';
 export { closeDatabase, databaseFile, dataRoot } from './sqlite.ts';
 
-const stamp = (previous = '') =>
-  new Date(Math.max(Date.now(), (Date.parse(previous) || 0) + 1)).toISOString();
+import { Draft, stamp } from './store-draft.ts';
+export { Draft } from './store-draft.ts';
+
 const queues = new Map<string, Promise<unknown>>();
 const transaction = new AsyncLocalStorage<Map<string, Pending>>();
 
@@ -98,48 +99,6 @@ export class Collection<T extends Base> {
         return result;
       }),
     );
-  }
-}
-
-export class Draft<T extends Base> {
-  changed = false;
-  private file: FileShape<T>;
-  private prefix: string;
-  constructor(file: FileShape<T>, prefix: string) {
-    this.file = file;
-    this.prefix = prefix;
-  }
-  get items(): readonly T[] {
-    return this.file.items;
-  }
-  find(id: string, expectedUpdatedAt?: string): T {
-    const item = this.file.items.find((entry) => entry.id === id);
-    if (!item) throw new HttpError(404, 'NOT_FOUND', `${id} 자료를 찾을 수 없습니다.`);
-    if (expectedUpdatedAt && expectedUpdatedAt !== item.updatedAt) throw storageConflict();
-    return item;
-  }
-  insert(values: Omit<T, keyof Base>, user: string, id?: string): T {
-    const now = stamp();
-    const nextId = id ?? `${this.prefix}-${String(this.file.nextSeq++).padStart(4, '0')}`;
-    if (this.file.items.some((item) => item.id === nextId))
-      throw new HttpError(409, 'DUPLICATE', `${nextId} 자료가 이미 있습니다.`);
-    const item = { ...values, id: nextId, createdAt: now, updatedAt: now, createdBy: user } as T;
-    this.file.items.push(item);
-    this.changed = true;
-    return item;
-  }
-  update(id: string, patch: Partial<T>, expectedUpdatedAt?: string): T {
-    const item = this.find(id, expectedUpdatedAt);
-    const { id: _id, createdAt: _c, createdBy: _b, ...rest } = patch;
-    Object.assign(item, rest, { updatedAt: stamp(item.updatedAt) });
-    this.changed = true;
-    return item;
-  }
-  remove(id: string, expectedUpdatedAt?: string): T {
-    const item = this.find(id, expectedUpdatedAt);
-    this.file.items = this.file.items.filter((entry) => entry !== item);
-    this.changed = true;
-    return item;
   }
 }
 

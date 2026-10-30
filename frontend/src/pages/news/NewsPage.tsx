@@ -1,10 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button, DataTable, FilterPanel, LoadingPopup, Select, Toast } from '../../design-system';
-import {
-  GENERAL_NEWS_ID,
-  type NewsArticle,
-  type NewsCollectResult,
-} from '../../entities/crm/model';
+import { GENERAL_NEWS_ID, type NewsArticle } from '../../entities/crm/model';
 import { useCompanies, useNews, useSave } from '../../entities/crm/queries';
 import { useClientTable } from '../../entities/crm/table';
 import { ArticleDialog } from '../../features/news/ArticleDialog';
@@ -16,6 +12,7 @@ import { NewsMobile } from './NewsMobile';
 import { newsColumns, newsMenu, openArticle } from './news-columns';
 import { ListToolbar, SidePanel, SidePanelState } from '../../shared/panel/SidePanel';
 import './news.css';
+import { collectNews } from '../../features/news/collect-news';
 
 /**
  * 업체 뉴스(기획 5.9)임. 한 줄이 기사 한 건이며 행을 누르면 오른쪽에 요약·원문 링크를 보여줌.
@@ -42,9 +39,8 @@ export function NewsPage({
   const [registering, setRegistering] = useState(false);
   const [notice, setNotice] = useState('');
   const [choosing, setChoosing] = useState(false);
-  const collect = useSave((period: NewsPeriod) =>
-    api<NewsCollectResult>('POST', '/news/collect', period),
-  );
+  const [collectProgress, setCollectProgress] = useState('뉴스를 수집하고 있습니다.');
+  const collect = useSave((period: NewsPeriod) => collectNews(period, setCollectProgress));
   const mark = useSave((row: NewsArticle) =>
     api<NewsArticle>(
       'PUT',
@@ -151,7 +147,7 @@ export function NewsPage({
         />
       )}
       {/* 전체 업체 수집은 10초~2분 걸리므로 화면을 덮어 처리 중임을 알림. */}
-      {collect.isPending && <LoadingPopup message="뉴스를 수집하고 있습니다." />}
+      {collect.isPending && <LoadingPopup message={collectProgress} />}
       {notice && <Toast message={notice} onClose={() => setNotice('')} />}
     </>
   );

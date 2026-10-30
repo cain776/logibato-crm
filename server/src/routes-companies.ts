@@ -14,7 +14,7 @@ import {
   type Router,
 } from "./http.ts";
 import { removeCompanyNews } from "./news.ts";
-import { HttpError } from "./store.ts";
+import { HttpError } from "#crm-store";
 import { duplicateCompanies } from "./prospects.ts";
 
 // 업체 정보(기준 정보) 경로임. 업체 기본 정보 등록·수정·삭제와 업체 목록·상세 조회를 맡음. 파이프라인 줄은 routes-pipelines.ts임.

@@ -10,7 +10,7 @@ import {
   weeklyReports,
 } from "./db.ts";
 import type { Router } from "./http.ts";
-import { listBackups } from "./store.ts";
+import { listBackups } from "#crm-store";
 import { backupDatabase } from "./storage-backup.ts";
 import { readFile } from "node:fs/promises";
 

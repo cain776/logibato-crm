@@ -8,3 +8,4 @@ data/
 .dev.vars.*
 .env
 .env.*
+cloudflare/worker-configuration.d.ts

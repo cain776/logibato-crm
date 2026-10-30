@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { Buffer } from 'node:buffer';
 import type { AuthUser } from './auth-accounts.ts';
-import { HttpError } from './store.ts';
+import { HttpError } from '#crm-store';
 
 export type Request = {
   method: string;

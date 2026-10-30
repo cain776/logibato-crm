@@ -2,7 +2,7 @@ import { today } from './dates.ts';
 import { caseStatuses, type Case } from './domain.ts';
 import { activities, cases, companies } from './db.ts';
 import { badRequest, date, oneOf, text, type Request, type Router } from './http.ts';
-import { HttpError } from './store.ts';
+import { HttpError } from '#crm-store';
 
 // 활동·일정 경로임(v0.12 활동 기록, 저장 이름은 예전 안건 cases). 활동 등록·수정·삭제와 다음 할 일 완료·다음 연락일 옮기기,
 // 주간 점검 대상 표시를 맡음. 주간 보고에서 가져온 기록(activities)은 routes-weekly.ts가 저장함.

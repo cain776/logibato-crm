@@ -16,7 +16,7 @@ import { registerTargetRoutes } from "./routes-targets.ts";
 import { registerWeeklyRoutes } from "./routes-weekly.ts";
 import { registerQuoteRoutes } from "./routes-quotes.ts";
 import { registerAuthRoutes } from "./routes-auth.ts";
-import { dataRoot } from "./store.ts";
+import { dataRoot } from "#crm-store";
 import { startDatabaseBackups } from "./storage-backup.ts";
 
 const port = Number(process.env.CRM_API_PORT ?? 5187);

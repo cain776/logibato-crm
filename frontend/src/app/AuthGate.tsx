@@ -10,6 +10,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, InlineMessage, LoadingPopup } from '../design-system';
 import { SessionExpiredDialog } from '../features/auth/SessionExpiredDialog';
+import { AccessExpiredDialog } from '../features/auth/AccessExpiredDialog';
 import { LoginPage } from '../pages/auth/LoginPage';
 import {
   api,
@@ -18,6 +19,7 @@ import {
   setSession,
   useSession,
   type Session,
+  usesAccess,
 } from '../shared/api/client';
 
 /** 로그인 확인이 끝나기 전 업무 화면을 마운트하지 않음. 로그인이 끊기면(expired) 화면을 둔 채 다시 로그인 창을 띄움. */
@@ -70,7 +72,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
       <main className="crm-auth-page">
         <div className="crm-auth-card">
           <InlineMessage>로그인 상태를 확인하지 못했습니다. {error}</InlineMessage>
-          <Button onClick={() => void check()}>다시 시도</Button>
+          <Button onClick={() => (usesAccess() ? window.location.reload() : void check())}>
+            다시 시도
+          </Button>
+        </div>
+      </main>
+    );
+  if (!session?.user && usesAccess())
+    return (
+      <main className="crm-auth-page">
+        <div className="crm-auth-card">
+          <p>Cloudflare Access로 로그인해주세요.</p>
+          <Button onClick={() => window.location.reload()}>로그인</Button>
         </div>
       </main>
     );
@@ -88,22 +101,30 @@ export function AuthGate({ children }: { children: ReactNode }) {
   return (
     <>
       <Fragment key={session.user.id}>{children}</Fragment>
-      {session.expired && (
-        <SessionExpiredDialog
-          user={session.user}
-          onAuthenticated={(next) => {
-            setSession(next);
-            void client.invalidateQueries({ queryKey: ['crm'] });
-          }}
-          onGiveUp={() =>
-            setSession({
-              user: null,
-              setupRequired: session.setupRequired,
-              notice: '로그인이 끊겨 로그인 화면으로 돌아왔습니다.',
-            })
-          }
-        />
-      )}
+      {session.expired &&
+        (usesAccess() ? (
+          <AccessExpiredDialog
+            onAuthenticated={setSession}
+            onGiveUp={() =>
+              setSession({ user: null, setupRequired: false, authMode: 'cloudflare-access' })
+            }
+          />
+        ) : (
+          <SessionExpiredDialog
+            user={session.user}
+            onAuthenticated={(next) => {
+              setSession(next);
+              void client.invalidateQueries({ queryKey: ['crm'] });
+            }}
+            onGiveUp={() =>
+              setSession({
+                user: null,
+                setupRequired: session.setupRequired,
+                notice: '로그인이 끊겨 로그인 화면으로 돌아왔습니다.',
+              })
+            }
+          />
+        ))}
     </>
   );
 }

@@ -10,7 +10,7 @@ import {
   type SettingsView,
   type WeeklyReport,
 } from "./domain.ts";
-import { Collection, StoredDocument } from "./store.ts";
+import { Collection, StoredDocument } from "#crm-store";
 import type { Prospect } from "./prospect-model.ts";
 
 export const companies = new Collection<Company>("companies", "CO");

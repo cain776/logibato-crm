@@ -10,11 +10,13 @@ export type AuthUser = {
   updatedAt: string;
   passwordSet?: boolean;
   settingsUpdatedAt?: string;
+  email?: string;
 };
 export type Session = {
   user: AuthUser | null;
   csrfToken?: string;
   setupRequired: boolean;
+  authMode?: 'cloudflare-access';
   /** 화면 전환 안내임. 서버에 보내지 않음. */
   notice?: string;
   /**
@@ -31,6 +33,9 @@ let sessionGeneration = 0;
 const listeners = new Set<() => void>();
 const unauthorizedListeners = new Set<() => void>();
 export const getSession = () => session;
+export const usesAccess = () =>
+  session?.authMode === 'cloudflare-access' ||
+  import.meta.env.VITE_AUTH_MODE === 'cloudflare-access';
 // 로그인이 끊긴 동안 다시 로그인을 기다리는 요청들임. 같은 계정으로 다시 로그인하면 true로 풀림.
 const loginWaiters: ((sameUser: boolean) => void)[] = [];
 export function setSession(next: Session | undefined) {
@@ -79,6 +84,13 @@ export class ApiError extends Error {
 }
 
 async function parse<T>(response: Response, path: string, requestGeneration: number): Promise<T> {
+  if (usesAccess() && !response.headers.get('content-type')?.includes('application/json')) {
+    throw new ApiError(
+      response.status >= 400 ? response.status : 502,
+      'BAD_RESPONSE',
+      '서버 응답을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.',
+    );
+  }
   const body = await response.json().catch(() => undefined);
   if (!response.ok) {
     if (
@@ -91,6 +103,7 @@ async function parse<T>(response: Response, path: string, requestGeneration: num
         user: null,
         setupRequired: session?.setupRequired ?? false,
         notice: session?.notice,
+        authMode: session?.authMode,
       });
     }
     throw new ApiError(
@@ -115,8 +128,15 @@ function csrfHeaders(method: string, path: string): Record<string, string> {
  * 같은 계정의 세션이면 CSRF 값만 새로 받아 true, 다른 계정이거나 로그아웃 상태면 로그인 화면으로 보냄.
  */
 async function refreshCsrf(): Promise<boolean> {
-  const next = (await fetch('/api/auth/session', { credentials: 'same-origin' })
-    .then((response) => (response.ok ? response.json() : undefined))
+  const next = (await fetch('/api/auth/session', {
+    credentials: 'same-origin',
+    ...(usesAccess() ? { redirect: 'manual' as const } : {}),
+  })
+    .then((response) => {
+      if (usesAccess() && (response.type === 'opaqueredirect' || response.status === 0))
+        expireSession();
+      return response.ok ? response.json() : undefined;
+    })
     .catch(() => undefined)) as Session | undefined;
   if (next?.user && next.csrfToken && next.user.id === session?.user?.id) {
     setSession({ ...session, user: next.user, csrfToken: next.csrfToken, setupRequired: false });
@@ -143,6 +163,7 @@ export async function api<T>(
     response = await fetch(`/api${path}`, {
       method,
       credentials: 'same-origin',
+      ...(usesAccess() ? { redirect: 'manual' as const } : {}),
       headers: {
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         ...csrfHeaders(method, path),
@@ -167,10 +188,20 @@ export async function api<T>(
     }
   }
   // 로그인이 끊기면(401) 화면을 내리지 않고 다시 로그인을 기다렸다가, 같은 계정이면 이 요청을 다시 보냄.
-  if (response.status === 401 && retry && !path.startsWith('/auth/')) {
+  const accessRedirect =
+    usesAccess() && (response.type === 'opaqueredirect' || response.status === 0);
+  if ((response.status === 401 || accessRedirect) && retry && !path.startsWith('/auth/')) {
     if (requestGeneration === sessionGeneration) expireSession();
     // 새 로그인 뒤 도착한 예전 세션의 늦은 401은 기다리지 않고 그대로 실패시킴(새 로그인을 건드리지 않음).
     if (session?.expired && (await waitForLogin())) return api<T>(method, path, body, false);
+  }
+  if (accessRedirect) {
+    if (requestGeneration === sessionGeneration) expireSession();
+    throw new ApiError(
+      401,
+      'ACCESS_REQUIRED',
+      'Cloudflare 로그인이 만료되었습니다. 다시 로그인해주세요.',
+    );
   }
   return parse<T>(response, path, requestGeneration);
 }

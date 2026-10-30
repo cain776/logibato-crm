@@ -1,7 +1,7 @@
 import { companies, prospects, settings } from "./db.ts";
 import { normalizeName, type Company, type Contact } from "./domain.ts";
 import { badRequest, date, list, oneOf, text } from "./http.ts";
-import { HttpError } from "./store.ts";
+import { HttpError } from "#crm-store";
 import {
   prospectTextFields,
   type Prospect,

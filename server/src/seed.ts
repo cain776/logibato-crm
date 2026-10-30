@@ -6,7 +6,7 @@ import { cases, companies, selectionDefaults, settings, weeklyReports } from './
 import { progressText, runMigrations, type LegacyCase } from './migrate.ts';
 import { recordActivities } from './routes-weekly.ts';
 import { parseReport } from './weekly-report.ts';
-import { dataRoot } from './store.ts';
+import { dataRoot } from '#crm-store';
 
 /**
  * 초기 자료를 만듦. 2026-10-26 사용자 제공 영업 주간 보고(W43·W44)의 18개 업체·안건을 등록한 뒤

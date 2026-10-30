@@ -99,6 +99,12 @@ try {
     `Access 실제 JWKS·서명 검증 실패: ${session.code}`,
   );
   const checked: Record<string, number> = {};
+  const entry = await fetch(`${origin}/api/auth/entry`, {
+    headers: authHeaders,
+    redirect: "manual",
+  });
+  assert.equal(entry.status, 302);
+  assert.equal(entry.headers.get("location"), "/");
   for (const path of [
     "/companies",
     "/prospects",

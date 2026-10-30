@@ -18,6 +18,11 @@ import { Router } from "./router.ts";
 export function registerAdminRoutes(router: Router) {
   router
     .get("/api/settings", readSettings)
+    .get("/api/auth/entry", (_request, response) => {
+      // 외부 입력을 이동 주소로 사용하지 않음. 인증을 통과한 계정만 CRM으로 돌아감.
+      response.writeHead(302, { location: "/" });
+      response.end();
+    })
     .get("/api/auth/reauth", (_request, response) => {
       response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       response.end(

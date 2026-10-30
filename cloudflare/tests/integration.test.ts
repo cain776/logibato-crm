@@ -128,10 +128,25 @@ const company = (id: string, name = id) => ({
 });
 
 test("Access identity mapping, forged headers, CSRF and member administration boundaries", async () => {
-  const { call } = fixture();
+  const { call, env } = fixture();
   const session = await call("GET", "/auth/session");
   assert.equal(session.body.user.userId, "US-04");
   assert.equal(session.body.authMode, "cloudflare-access");
+  const entry = await worker.default.fetch(
+    new Request(
+      "https://crm.example.com/api/auth/entry?next=https://evil.example",
+    ),
+    env,
+    context,
+  );
+  assert.equal(entry.status, 302);
+  assert.equal(entry.headers.get("location"), "/");
+  const anonymousEntry = await worker.default.fetch(
+    new Request("https://crm.example.com/api/auth/entry"),
+    env,
+    {},
+  );
+  assert.equal(anonymousEntry.status, 401);
   assert.equal(
     (
       await call("GET", "/companies", undefined, {

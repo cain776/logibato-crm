@@ -14,6 +14,7 @@ import { AccessExpiredDialog } from '../features/auth/AccessExpiredDialog';
 import { LoginPage } from '../pages/auth/LoginPage';
 import {
   api,
+  ApiError,
   errorMessage,
   onUnauthorized,
   setSession,
@@ -38,7 +39,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
       const next = await api<Session>('GET', '/auth/session');
       if (current === revision.current) setSession(next);
     } catch (failure) {
-      if (current === revision.current) setError(errorMessage(failure));
+      if (current === revision.current) {
+        if (usesAccess() && failure instanceof ApiError && failure.status === 401)
+          setSession({ user: null, setupRequired: false, authMode: 'cloudflare-access' });
+        else setError(errorMessage(failure));
+      }
     } finally {
       if (current === revision.current) setChecking(false);
     }
@@ -80,12 +85,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   if (!session?.user && usesAccess())
     return (
-      <main className="crm-auth-page">
-        <div className="crm-auth-card">
-          <p>Cloudflare Access로 로그인해주세요.</p>
-          <Button onClick={() => window.location.reload()}>로그인</Button>
-        </div>
-      </main>
+      <LoginPage
+        session={{ ...session, user: null, setupRequired: false, authMode: 'cloudflare-access' }}
+        onAuthenticated={setSession}
+      />
     );
   if (!session?.user)
     return (

@@ -84,6 +84,28 @@ test('로그인 성공 시 아이디와 비밀번호를 보내고 받은 세션�
   expect(new Headers(init?.headers).has('x-crm-user')).toBe(false);
 });
 
+test('Access 인증이 필요하면 오류 화면 대신 기존 로고·카드·로그인 버튼을 표시함', async () => {
+  vi.stubEnv('VITE_AUTH_MODE', 'cloudflare-access');
+  fetchMock.mockResolvedValue({ type: 'opaqueredirect', status: 0 } as Response);
+  show(
+    <AuthGate>
+      <p>업무 자료</p>
+    </AuthGate>,
+  );
+  try {
+    const button = await screen.findByRole('button', { name: /^로그인$/ });
+    expect(screen.getByRole('img', { name: 'logibato' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '로지바토 CRM' })).toBeInTheDocument();
+    expect(button.closest('form')).toHaveAttribute('action', '/api/auth/entry');
+    expect(button.closest('form')).toHaveAttribute('method', 'get');
+    expect(screen.queryByLabelText('비밀번호')).not.toBeInTheDocument();
+    expect(screen.queryByText('업무 자료')).not.toBeInTheDocument();
+    expect(screen.queryByText(/로그인 상태를 확인하지 못했습니다/)).not.toBeInTheDocument();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
 test('로그인 거절 사유를 표시하고 업무 화면 진입을 막음', async () => {
   const user = userEvent.setup();
   const onAuthenticated = vi.fn();

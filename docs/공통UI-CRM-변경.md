@@ -8,7 +8,7 @@
 | --- | --- |
 | `layout/AppShell.tsx` | `brandLabel`이 있으면 휴대폰 서랍에서도 로고 대신 글자("로지바토 CRM")를 보이고, 작은 서비스 표시(`serviceLabel`)는 숨김 |
 | `styles/shell-sidebar.css` | `.lb-brand-label` 글자 규칙을 데스크톱 전용 미디어 쿼리 밖으로 옮겨 휴대폰 서랍도 같은 크기(18px)를 씀 |
-| `styles/responsive.css` | 휴대폰 헤더 제목 최대 폭 96px → 160px, 휴대폰 서랍 메뉴(`.lb-nav-heading`·`.lb-nav-link`) 글자를 본문 → 제목 토큰으로 키움 |
+| `styles/responsive.css` | 휴대폰 헤더 제목 최대 폭 96px → 160px, 휴대폰 서랍 메뉴(`.lb-nav-heading`·`.lb-nav-link`) 글자를 본문 → 제목 토큰으로 키움, 서랍 줄 높이 36px·메뉴 사이 4px로 넓힘 |
 
 휴대폰 제목 크기 16px은 공통 UI가 아니라 CRM의 `frontend/src/shared/form/layout.css`에서 `--lb-font-size-title` 토큰 값을 휴대폰에서만 바꿔 적용함. 동기화와 관계없이 유지됨.
 

@@ -27,10 +27,10 @@ index 9322831..1710dec 100644
            </button>
          )}
 diff --git a/frontend/src/design-system/styles/responsive.css b/frontend/src/design-system/styles/responsive.css
-index f659331..7c92d89 100644
+index f659331..17edb12 100644
 --- a/frontend/src/design-system/styles/responsive.css
 +++ b/frontend/src/design-system/styles/responsive.css
-@@ -35,13 +35,19 @@
+@@ -35,13 +35,32 @@
      padding-left: var(--lb-space-3);
    }
    .lb-page-header h1 {
@@ -47,6 +47,19 @@ index f659331..7c92d89 100644
 +  .lb-sidebar .lb-nav-heading,
 +  .lb-sidebar .lb-nav-link {
 +    font-size: var(--lb-font-size-title);
++  }
++  /* 휴대폰 서랍은 줄 사이를 넓혀 덜 답답하게 둠. 그룹·메뉴 줄 높이 32·30px → 36px, 메뉴 사이 2px → 4px. */
++  .lb-sidebar .lb-nav-heading {
++    min-height: var(--lb-control-height);
++    margin-top: var(--lb-space-1);
++  }
++  .lb-sidebar .lb-nav-link {
++    min-height: var(--lb-control-height);
++  }
++  .lb-sidebar .lb-nav-items {
++    gap: var(--lb-space-1);
++    margin-top: var(--lb-space-1);
++    margin-bottom: var(--lb-space-2);
 +  }
    .lb-filter-fields > .lb-field {
      flex: 1;

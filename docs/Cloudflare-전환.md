@@ -85,9 +85,9 @@ node node_modules/wrangler/bin/wrangler.js d1 time-travel info logibato-crm-poc-
 
 ## 확인 범위와 남은 확인
 
-Node 회귀 테스트 90개, 기존 화면 테스트 83개와 Access 재로그인 API 테스트 2개, Cloudflare 통합 테스트 10개, 화면 구조·UI·글자·토큰 검사, 실제 로컬 workerd + D1 CRUD, 원격 D1 원문 대조를 수행함. 배포 후 화면·API·백업·아이콘의 익명 요청이 모두 Access 로그인으로 이동하는 것을 확인함. DB·정적 파일·뉴스 Secrets 2개 바인딩도 확인함. `cloudflare/scripts/post-deploy.ts`로 배포 후 연결을 다시 검사할 수 있음.
+Node 회귀 테스트 90개, 기존 화면 테스트 83개와 Access 재로그인 API 테스트 2개, Cloudflare 통합 테스트 11개, 화면 구조·UI·글자·토큰 검사, 실제 로컬 workerd + D1 CRUD, 원격 D1 원문 대조를 수행함. 배포 후 화면·API·백업·아이콘의 익명 요청이 모두 Access 로그인으로 이동하는 것을 확인함. DB·정적 파일·뉴스 Secrets 2개 바인딩도 확인함. `cloudflare/scripts/post-deploy.ts`로 배포 후 연결을 다시 검사할 수 있음.
 
-최초 CRM 배포 소스는 `b3ab011`이며 Worker 버전은 `fcdd694b-ce7f-4223-b2bd-fa102418dfa9`임. 로컬 실행 시간과 배포 시 표시되는 시작 시간은 실제 요청의 Cloudflare 과금 CPU 시간이 아님. 무료 Workers 10ms 충족 여부는 실제 로그인 후 관찰 가능성의 CPU·오류로 확인해야 함. 현재 CLI 인증에는 관찰 가능성 조회 권한이 없어 통계 API가 403을 반환함. 첫 로그인·큰 주간 보고 가져오기·뉴스 수집·원문 미리보기는 실제 호스팅에서 추가 확인이 필요함. 무료 한도 내 시험 운영을 위한 전환이며 장기간 안정 운영이 이미 검증됐다는 뜻은 아님.
+최초 CRM 배포 소스는 `b3ab011`이며 Worker 버전은 `fcdd694b-ce7f-4223-b2bd-fa102418dfa9`임. 로컬 실행 시간과 배포 시 표시되는 시작 시간은 실제 요청의 Cloudflare 과금 CPU 시간이 아님. 현재 CLI 인증으로 통계 조회 API는 403을 반환하지만 Wrangler 실시간 로그는 조회할 수 있음. 수정 후 사용자가 정상 대시보드 접속을 확인했고 실제 로그인 조회가 200·CPU 5ms로 기록됨. 함께 관찰한 설정·활동·업체·견적·목표·뉴스 조회도 200이었으며 CPU 2~8ms였음. 타겟 목록은 한 번 16ms가 관찰되어 JSON 원문의 반복 파싱·복사·직렬화를 제거함. 이 최적화 후 타겟 조회 및 큰 주간 보고 가져오기·뉴스 수집·원문 미리보기의 CPU는 추가 관찰이 필요함. 무료 한도 내 시험 운영을 위한 전환이며 장기간 안정 운영이 이미 검증됐다는 뜻은 아님.
 
 2026-10-30 첫 로그인 장애를 수정함. Workers fetch에서 지원하지 않는 `redirect: error`가 인증서 요청을 500으로 중단시키는 문제였음. 인증서·DNS 요청을 `manual`로 바꾸고 3xx를 실패로 처리하여 외부 주소로 따라가지 않도록 유지함. 실제 workerd에서 JWKS·RSA 인증을 거치는 회귀 검증으로 보강함.
 

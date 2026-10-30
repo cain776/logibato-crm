@@ -15,6 +15,7 @@ import { adminPath, registerAdminRoutes, csrfToken } from "./admin.ts";
 import { Router } from "./router.ts";
 import { registerNewsJobs } from "./news-jobs.ts";
 import { registerArticlePreview } from "./article-preview.ts";
+import { registerProspectList } from "./prospect-list.ts";
 
 const router = new Router();
 const business = router.business();
@@ -30,6 +31,7 @@ registerNewsArticleRoutes(business);
 registerAdminRoutes(router);
 registerNewsJobs(router);
 registerArticlePreview(router);
+registerProspectList(router);
 export default {
   async fetch(
     request: Request,

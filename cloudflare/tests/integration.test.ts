@@ -190,6 +190,25 @@ test("Access identity mapping, forged headers, CSRF and member administration bo
   );
 });
 
+test("큰 타겟 목록은 원문·순서·수정일을 그대로 반환하고 저장소 오류를 빈 목록으로 바꾸지 않음", async () => {
+  const { call, seed, DB } = fixture();
+  const items = [
+    {
+      id: "PR-0003",
+      name: '한글 "브랜드"',
+      raw: { text: "원문\\\n".repeat(10_000), zero: 0 },
+      updatedAt: stamp,
+    },
+    { id: "PR-0001", name: "두 번째", updatedAt: stamp },
+  ];
+  seed("prospects", items, "collection");
+  const response = await call("GET", "/prospects");
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.items, items);
+  DB.sqlite.prepare("DELETE FROM store_state WHERE name='prospects'").run();
+  assert.equal((await call("GET", "/prospects")).status, 500);
+});
+
 test("company CRUD preserves IDs, rejects stale changes, and deletes associated news atomically", async () => {
   const { call, DB, seed } = fixture();
   const input = { name: "테스트 화주", category: "화주", ownerId: "US-04" };

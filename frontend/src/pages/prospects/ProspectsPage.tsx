@@ -242,9 +242,12 @@ export function ProspectsPage({ onOpenCompany }: { onOpenCompany: (id: string) =
             {summary}
           </div>
           <div className="crm-prospect-mobile">
-            <ListToolbar title="조회 결과" count={count}>
+            <div className="crm-m-toolbar crm-m-toolbar--spaced">
+              <strong>
+                조회 결과 <span>{count.toLocaleString('ko-KR')}건</span>
+              </strong>
               {viewToggle}
-            </ListToolbar>
+            </div>
             <div className="crm-prospect-mobile-list">
               {!count && <EmptyState title="조건에 맞는 타겟 업체가 없습니다." />}
               {view === 'brand'

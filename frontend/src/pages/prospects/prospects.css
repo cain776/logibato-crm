@@ -83,7 +83,6 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  margin-top: var(--lb-space-2);
 }
 .crm-prospect-mobile-list {
   flex: 1;

@@ -272,7 +272,7 @@ function CheckMobile({
         )}
         <div className="crm-m-toolbar crm-m-toolbar--spaced">
           <strong>
-            진행 중 활동 <span>{filtered.length.toLocaleString('ko-KR')}건</span>
+            조회 결과 <span>{filtered.length.toLocaleString('ko-KR')}건</span>
           </strong>
         </div>
         <div ref={list} className="crm-m-list">

@@ -1,10 +1,4 @@
 /* 휴대폰 업체 뉴스(NewsMobile)임. 공통 카드 목록(mobile-list.css) 위에 기사 제목·요약·원문 링크만 더함. */
-.crm-m-news-collected {
-  margin: 0;
-  padding: var(--lb-space-1) 0 0;
-  color: var(--lb-color-text-muted);
-  font-size: var(--lb-font-size-caption);
-}
 /* 접힌 카드는 제목을 두 줄까지, 펼치면 전체를 보여줌. */
 .crm-m-news-title {
   display: -webkit-box;

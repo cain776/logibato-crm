@@ -5,6 +5,7 @@ import { matchesKeyword } from '../../entities/crm/table';
 import { Expand } from '../../shared/expand/Expand';
 import { koreanDate, koreanDateTime } from '../../shared/lib/files';
 import { BottomSheet } from '../../shared/sheet/BottomSheet';
+import { MobileGroupHead } from '../../shared/mobile/MobileGroupHead';
 import { openArticle } from './news-columns';
 import '../../shared/mobile/mobile-list.css';
 import './news-mobile.css';
@@ -137,15 +138,7 @@ export function NewsMobile({
             )}
           </div>
         )}
-        <div className="crm-m-toolbar crm-m-toolbar--spaced">
-          <strong>
-            조회 결과 <span>{filtered.length.toLocaleString('ko-KR')}건</span>
-          </strong>
-        </div>
         <div ref={list} className="crm-m-list">
-          {collectedAt && (
-            <p className="crm-m-news-collected">최근 수집 {koreanDateTime(collectedAt)}</p>
-          )}
           {loading ? (
             <EmptyState title="기사를 불러오고 있습니다." />
           ) : error ? (
@@ -160,12 +153,19 @@ export function NewsMobile({
               description={collectedAt ? undefined : '수집을 눌러주세요.'}
             />
           ) : (
-            groups.map((group) => (
+            groups.map((group, index) => (
               <section key={group.date} className="crm-m-group" aria-label={group.date}>
-                <h2 className="crm-m-group-head">
-                  {group.date}
-                  <span>{group.rows.length}건</span>
-                </h2>
+                {/* 첫 묶음 머리 오른쪽에 최근 수집 시각(월/일 시:분)을 둠. */}
+                <MobileGroupHead
+                  label={group.date}
+                  count={group.rows.length}
+                  total={index === 0 ? filtered.length : undefined}
+                  trailing={
+                    index === 0 && collectedAt
+                      ? `최근 수집 ${koreanDateTime(collectedAt).slice(5).replace('-', '/')}`
+                      : undefined
+                  }
+                />
                 <div className="crm-m-cards">
                   {group.rows.map((row) => {
                     const open = row.id === selectedId;

@@ -40,7 +40,7 @@ export type AppShellProps = {
   children: ReactNode;
   title: string;
   serviceLabel?: 'OMS' | 'WMS';
-  /** 데스크톱 메뉴에서 기본 로고 대신 표시할 사이트 이름임. */
+  /** 기본 로고 대신 표시할 사이트 이름임. 데스크톱 메뉴와 휴대폰 서랍 모두 글자로 보이며, 있으면 서랍의 serviceLabel은 숨김. */
   brandLabel?: string;
   tabs?: ReactNode;
   navigation: readonly NavigationGroup[];
@@ -170,12 +170,12 @@ export function Sidebar({
             }}
           >
             <span>
-              {brandLabel && !mobile ? (
+              {brandLabel ? (
                 <span className="lb-brand-label">{brandLabel}</span>
               ) : (
                 <img className="lb-brand-wordmark" src="/brand/logibato.png" alt="logibato" />
               )}
-              {mobile && <small>{serviceLabel}</small>}
+              {mobile && !brandLabel && <small>{serviceLabel}</small>}
             </span>
           </button>
         )}

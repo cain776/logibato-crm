@@ -15,6 +15,7 @@ import { getCurrentUserId } from '../../shared/api/client';
 import { useRevealOpenCard } from '../../shared/expand/reveal';
 import { today } from '../../shared/lib/files';
 import { transitionView } from '../../shared/lib/view-transition';
+import { MobileGroupHead } from '../../shared/mobile/MobileGroupHead';
 import { BottomSheet } from '../../shared/sheet/BottomSheet';
 import {
   changedFilterCount,
@@ -187,16 +188,11 @@ export function PipelineMobile({
           ) : (
             groups.map((group, index) => (
               <section key={group.label} className="crm-m-group" aria-label={group.label}>
-                {/* 첫 묶음 머리에 조회 결과 건수를 함께 둬 줄 하나를 아낌. 아래 묶음은 분기·건수만 보임. */}
-                <h2 className="crm-m-group-head">
-                  {index === 0 && (
-                    <strong className="crm-m-group-total">
-                      조회 결과 <span>{rows.length.toLocaleString('ko-KR')}건</span>
-                    </strong>
-                  )}
-                  {group.label}
-                  <span>{group.rows.length}건</span>
-                </h2>
+                <MobileGroupHead
+                  label={group.label}
+                  count={group.rows.length}
+                  total={index === 0 ? rows.length : undefined}
+                />
                 <div className="crm-m-cards">
                   {group.rows.map((row) => {
                     const open = row.rowId === selected?.rowId;

@@ -118,8 +118,13 @@
   margin-left: var(--lb-space-1-5);
   color: var(--lb-color-primary);
 }
-.crm-m-toolbar > .crm-m-register {
+.crm-m-toolbar > .crm-m-register,
+.crm-m-toolbar > .crm-toggle {
   margin-left: auto;
+}
+/* 목록 위 한 줄 안내(최근 수집·만료 요약). 검색 줄과 같은 좌우 16px임. */
+.crm-m-note--list {
+  padding: var(--lb-space-2) var(--lb-space-4);
 }
 
 /* ── 묶음(파이프라인 분기)·카드 ──────────────────────────── */
@@ -148,6 +153,17 @@
 .crm-m-group-head > span {
   color: var(--lb-color-text-disabled);
   font-weight: var(--lb-font-weight-medium);
+}
+/* 묶음 머리 오른쪽 끝 보조 문구(뉴스 최근 수집). 폭이 모자라면 줄을 바꿔 오른쪽에 붙음. */
+.crm-m-group-head:has(> .crm-m-group-trailing) {
+  flex-wrap: wrap;
+}
+.crm-m-group-trailing {
+  margin-left: auto;
+  color: var(--lb-color-text-muted);
+  font-size: var(--lb-font-size-caption);
+  font-weight: var(--lb-font-weight-regular);
+  white-space: nowrap;
 }
 /* 첫 묶음 머리 앞의 조회 결과 건수(파이프라인). 본문 글자 크기에 초록 건수, 뒤에 가는 세로선으로 분기와 나눔. */
 .crm-m-group-total {

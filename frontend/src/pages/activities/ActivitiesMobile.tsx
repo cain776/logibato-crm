@@ -16,6 +16,7 @@ import { CaseDialog } from '../../features/activities/CaseDialog';
 import { errorMessage, getCurrentUserId } from '../../shared/api/client';
 import { addDays, today } from '../../shared/lib/files';
 import { OwnerInitial, TypePill } from '../../features/activities/ActivityMarks';
+import { MobileGroupHead } from '../../shared/mobile/MobileGroupHead';
 import { useFollowUps, type PastEntry } from './ActivitySchedule';
 import '../../shared/mobile/mobile-list.css';
 import './activities.css';
@@ -101,11 +102,6 @@ function LogMobile({ onNotice }: { onNotice: (message: string) => void }) {
             등록
           </Button>
         </div>
-        <div className="crm-m-toolbar crm-m-toolbar--spaced">
-          <strong>
-            활동 기록 <span>{rows.length.toLocaleString('ko-KR')}건</span>
-          </strong>
-        </div>
         <div className="crm-m-list">
           {cases.isPending ? (
             <EmptyState title="활동을 불러오고 있습니다." />
@@ -118,12 +114,13 @@ function LogMobile({ onNotice }: { onNotice: (message: string) => void }) {
           ) : !rows.length ? (
             <EmptyState title="조건에 맞는 활동이 없습니다." />
           ) : (
-            groups.map((group) => (
+            groups.map((group, index) => (
               <section key={group.date} className="crm-m-group" aria-label={group.date}>
-                <h2 className="crm-m-group-head">
-                  {group.date}
-                  <span>{group.rows.length}건</span>
-                </h2>
+                <MobileGroupHead
+                  label={group.date}
+                  count={group.rows.length}
+                  total={index === 0 ? rows.length : undefined}
+                />
                 <div className="crm-m-cards">
                   {group.rows.map((row) => {
                     const next = activityNextLine(row, now);

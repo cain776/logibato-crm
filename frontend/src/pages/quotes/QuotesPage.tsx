@@ -213,12 +213,13 @@ export function QuotesPage({ onOpenLine }: { onOpenLine: OpenLine }) {
               등록
             </Button>
           </div>
-          <div className="crm-m-toolbar crm-m-toolbar--spaced">
+          <div className="crm-m-toolbar">
             <strong>
-              견적 <span>{quotes.data ? `${rows.length.toLocaleString('ko-KR')}건` : '-'}</span>
+              조회 결과{' '}
+              <span>{quotes.data ? `${rows.length.toLocaleString('ko-KR')}건` : '-'}</span>
             </strong>
           </div>
-          {summary && <p className="crm-m-note crm-quote-m-summary">{summary}</p>}
+          {summary && <p className="crm-m-note crm-m-note--list">{summary}</p>}
           <div className="crm-m-list">
             {quotes.isPending ? (
               <EmptyState title="견적을 불러오고 있습니다." />

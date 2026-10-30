@@ -88,14 +88,15 @@
   color: var(--lb-sidebar-muted);
   font-size: var(--lb-font-size-sidebar-meta);
 }
+/* 사이트 이름 글자(brandLabel). 데스크톱 메뉴와 휴대폰 서랍이 같은 크기로 씀. */
+.lb-brand-label {
+  display: block;
+  font-size: var(--lb-font-size-heading);
+  font-weight: var(--lb-font-weight-semibold);
+  line-height: var(--lb-line-height-none);
+  white-space: nowrap;
+}
 @media (min-width: 601px) {
-  .lb-brand-label {
-    display: block;
-    font-size: var(--lb-font-size-heading);
-    font-weight: var(--lb-font-weight-semibold);
-    line-height: var(--lb-line-height-none);
-    white-space: nowrap;
-  }
   .lb-sidebar:not([data-collapsed='true']) .lb-brand {
     position: relative;
     gap: 0;

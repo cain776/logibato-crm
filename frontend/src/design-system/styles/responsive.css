@@ -35,7 +35,10 @@
     padding-left: var(--lb-space-3);
   }
   .lb-page-header h1 {
-    max-width: 96px;
+    /* typography-exception: 휴대폰 헤더 제목은 토큰 14px·18px 사이의 16px로 둠(휴대폰 CRM에서 요청한 크기). */
+    font-size: 16px;
+    /* 16px에서 '영업 타겟팅 업체'(8자)가 잘리지 않는 폭임. 오른쪽 도구·사용자 메뉴와는 겹치지 않음. */
+    max-width: 160px;
     overflow: hidden;
     text-overflow: ellipsis;
   }

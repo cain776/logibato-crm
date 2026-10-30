@@ -67,7 +67,11 @@ function checkpoint(
   );
   write("DELETE FROM commit_checks");
 }
-function result(job: Job, status = "running") {
+function result(
+  job: Job,
+  status = "running",
+  progress?: { completed: number; total: number },
+) {
   return {
     from: job.from,
     to: job.to,
@@ -82,8 +86,25 @@ function result(job: Job, status = "running") {
       phase: job.phase,
       completed: job.index,
       total: job.targets.length,
+      progress,
     },
     error: job.error,
+  };
+}
+async function articleProgress(
+  job: Job,
+  column: "within_keep" | "kept",
+  processing: number,
+) {
+  const count = await sql(
+    `SELECT count(*) AS total,coalesce(sum(${column} IS NOT NULL),0) AS completed FROM news_candidates WHERE job_id=? ${column === "kept" ? "AND within_keep=1" : ""}`,
+    job.id,
+  ).first<{ total: number; completed: number }>();
+  if (!count) throw new Error("뉴스 처리 건수를 확인하지 못함");
+  // 현재 요청의 SQL은 체크포인트와 함께 커밋되므로 이번 처리량까지 포함함.
+  return {
+    total: Number(count.total),
+    completed: Number(count.completed) + processing,
   };
 }
 async function start(period: NewsPeriod, user: string) {
@@ -364,7 +385,11 @@ async function withinStep(row: SavedJob, job: Job) {
       candidate.id,
     );
   checkpoint(row, job);
-  return result(job);
+  return result(
+    job,
+    "running",
+    await articleProgress(job, "within_keep", results.length),
+  );
 }
 async function similarStep(row: SavedJob, job: Job) {
   const { results } = await sql(
@@ -393,7 +418,11 @@ async function similarStep(row: SavedJob, job: Job) {
     );
   }
   checkpoint(row, job);
-  return result(job);
+  return result(
+    job,
+    "running",
+    await articleProgress(job, "kept", results.length),
+  );
 }
 async function finalizeStep(row: SavedJob, job: Job) {
   const currentRevision = await sql(

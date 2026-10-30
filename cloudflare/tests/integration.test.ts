@@ -612,6 +612,7 @@ test("checkpointed news SQL matches the existing merge/similarity/monthly algori
     });
     assert.equal(current.status, 201);
     let steps = 0;
+    const countedPhases = new Set<string>();
     while (current.body.job.status === "running" && steps++ < 100) {
       current = await call(
         "POST",
@@ -619,8 +620,22 @@ test("checkpointed news SQL matches the existing merge/similarity/monthly algori
         {},
       );
       assert.equal(current.status, 201, JSON.stringify(current.body));
+      const progress = current.body.job.progress;
+      if (progress) {
+        const phase = current.body.job.phase;
+        const column = phase === "within" ? "within_keep" : "kept";
+        const actual = DB.sqlite
+          .prepare(
+            `SELECT count(*) AS total,sum(${column} IS NOT NULL) AS completed FROM news_candidates WHERE job_id=? ${phase === "similar" ? "AND within_keep=1" : ""}`,
+          )
+          .get(current.body.job.id)!;
+        assert.equal(progress.total, actual.total);
+        assert.equal(progress.completed, actual.completed);
+        countedPhases.add(phase);
+      }
     }
     assert.equal(current.body.job.status, "done");
+    assert.deepEqual([...countedPhases], ["within", "similar"]);
     for (const group of expected) {
       const actual = JSON.parse(
         DB.sqlite

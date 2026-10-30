@@ -1,0 +1,29 @@
+<!--
+Filled CRM variation of the Lucide handshake icon.
+Source: https://github.com/lucide-icons/lucide/blob/main/icons/handshake.svg
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <mask id="hands" x="0" y="0" width="24" height="24" maskUnits="userSpaceOnUse" style="mask-type:luminance">
+      <path fill="white" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3L13 19a1 1 0 1 0 3-3l.5.5a1 1 0 1 0 3-3l.5.5h2L21 3v1l-1.74.35a2 2 0 0 1-1.42-.25l-.47-.28a5.79 5.79 0 0 0-7.06.87L3 4Z" />
+      <path fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="m10.31 4.69-2.81 2.81a1 1 0 1 0 3 3l.88-.88a3 3 0 0 1 4.24 0l3.88 3.88M14 14l2.5 2.5M11 17l2 2" />
+    </mask>
+  </defs>
+  <path fill="currentColor" mask="url(#hands)" d="M0 0h24v24H0z" />
+</svg>

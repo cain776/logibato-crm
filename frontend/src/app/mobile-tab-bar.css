@@ -54,6 +54,9 @@
   background: currentColor;
   mask: url('/icons/handshake.svg') center / contain no-repeat;
 }
+.crm-tabbar > button[data-menu='pipeline'][aria-current='page'] .crm-tabbar-handshake {
+  mask-image: url('/icons/handshake-filled.svg');
+}
 .crm-tabbar-label {
   max-width: 100%;
   overflow: hidden;

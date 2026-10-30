@@ -25,11 +25,11 @@ export async function collectNews(period: NewsPeriod, onProgress: (message: stri
     const articles = progress ? ` ${progress.completed}/${progress.total}건` : '';
     if (phase === 'fetch') onProgress(`뉴스를 수집하고 있습니다. ${completed}/${total}곳`);
     else if (phase === 'prepare')
-      onProgress(`수집한 기사를 정리할 준비를 하고 있습니다. ${completed}/${total}곳`);
+      onProgress(`수집한 기사를 정리 중입니다. ${completed}/${total}곳`);
     else if (phase === 'within') onProgress(`업체별 중복 기사를 정리하고 있습니다.${articles}`);
     else if (phase === 'similar') onProgress(`비슷한 제목의 기사를 비교하고 있습니다.${articles}`);
     else if (phase === 'finalize') onProgress('정리한 기사를 저장하고 있습니다.');
-    else onProgress('수집한 기사를 정리하고 있습니다.');
+    else onProgress('수집한 기사를 정리 중입니다.');
     try {
       result = await api<Result>(
         'POST',

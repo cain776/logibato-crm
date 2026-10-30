@@ -1,0 +1,71 @@
+diff --git a/frontend/src/design-system/layout/AppShell.tsx b/frontend/src/design-system/layout/AppShell.tsx
+index 9322831..1710dec 100644
+--- a/frontend/src/design-system/layout/AppShell.tsx
++++ b/frontend/src/design-system/layout/AppShell.tsx
+@@ -40,7 +40,7 @@ export type AppShellProps = {
+   children: ReactNode;
+   title: string;
+   serviceLabel?: 'OMS' | 'WMS';
+-  /** 데스크톱 메뉴에서 기본 로고 대신 표시할 사이트 이름임. */
++  /** 기본 로고 대신 표시할 사이트 이름임. 데스크톱 메뉴와 휴대폰 서랍 모두 글자로 보이며, 있으면 서랍의 serviceLabel은 숨김. */
+   brandLabel?: string;
+   tabs?: ReactNode;
+   navigation: readonly NavigationGroup[];
+@@ -170,12 +170,12 @@ export function Sidebar({
+             }}
+           >
+             <span>
+-              {brandLabel && !mobile ? (
++              {brandLabel ? (
+                 <span className="lb-brand-label">{brandLabel}</span>
+               ) : (
+                 <img className="lb-brand-wordmark" src="/brand/logibato.png" alt="logibato" />
+               )}
+-              {mobile && <small>{serviceLabel}</small>}
++              {mobile && !brandLabel && <small>{serviceLabel}</small>}
+             </span>
+           </button>
+         )}
+diff --git a/frontend/src/design-system/styles/responsive.css b/frontend/src/design-system/styles/responsive.css
+index f659331..bf776e1 100644
+--- a/frontend/src/design-system/styles/responsive.css
++++ b/frontend/src/design-system/styles/responsive.css
+@@ -35,7 +35,10 @@
+     padding-left: var(--lb-space-3);
+   }
+   .lb-page-header h1 {
+-    max-width: 96px;
++    /* typography-exception: 휴대폰 헤더 제목은 토큰 14px·18px 사이의 16px로 둠(휴대폰 CRM에서 요청한 크기). */
++    font-size: 16px;
++    /* 16px에서 '영업 타겟팅 업체'(8자)가 잘리지 않는 폭임. 오른쪽 도구·사용자 메뉴와는 겹치지 않음. */
++    max-width: 160px;
+     overflow: hidden;
+     text-overflow: ellipsis;
+   }
+diff --git a/frontend/src/design-system/styles/shell-sidebar.css b/frontend/src/design-system/styles/shell-sidebar.css
+index de3558e..2003931 100644
+--- a/frontend/src/design-system/styles/shell-sidebar.css
++++ b/frontend/src/design-system/styles/shell-sidebar.css
+@@ -88,14 +88,15 @@
+   color: var(--lb-sidebar-muted);
+   font-size: var(--lb-font-size-sidebar-meta);
+ }
++/* 사이트 이름 글자(brandLabel). 데스크톱 메뉴와 휴대폰 서랍이 같은 크기로 씀. */
++.lb-brand-label {
++  display: block;
++  font-size: var(--lb-font-size-heading);
++  font-weight: var(--lb-font-weight-semibold);
++  line-height: var(--lb-line-height-none);
++  white-space: nowrap;
++}
+ @media (min-width: 601px) {
+-  .lb-brand-label {
+-    display: block;
+-    font-size: var(--lb-font-size-heading);
+-    font-weight: var(--lb-font-weight-semibold);
+-    line-height: var(--lb-line-height-none);
+-    white-space: nowrap;
+-  }
+   .lb-sidebar:not([data-collapsed='true']) .lb-brand {
+     position: relative;
+     gap: 0;

@@ -111,6 +111,10 @@ td.crm-empty-row {
 
 /* 휴대폰에서는 CRM 본문의 입력·버튼·Select를 손가락 크기(44px)로 둠. 디자인 모바일 제안과 같음. */
 @media (max-width: 600px) {
+  /* CRM 본문과 그 바깥 여백만 흰색으로 둠. 카드 머리·PC 배경은 기존 토큰을 유지함. */
+  .lb-main:has(> .crm-panel) {
+    background: var(--lb-color-bg);
+  }
   .crm-panel {
     --lb-control-height: var(--lb-control-height-lg);
   }

@@ -75,7 +75,7 @@ export function ProspectDetails({
         <ProfileFields
           columns={2}
           items={[
-            ['법인·업체명', item.name],
+            ['법인·업체명', item.name, 'wide'],
             ['브랜드', item.aliases.join(' · '), 'multiline'],
             ['대상 구분', prospectGroupLabels[item.group]],
             ['우선순위', item.priority],

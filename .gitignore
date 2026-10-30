@@ -3,3 +3,8 @@ dist/
 data/
 .local/
 *.tmp
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*

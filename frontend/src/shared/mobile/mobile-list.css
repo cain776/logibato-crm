@@ -143,6 +143,20 @@
   color: var(--lb-color-text-disabled);
   font-weight: var(--lb-font-weight-medium);
 }
+/* 첫 묶음 머리 앞의 조회 결과 건수(파이프라인). 본문 글자 크기에 초록 건수, 뒤에 가는 세로선으로 분기와 나눔. */
+.crm-m-group-total {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lb-space-1-5);
+  padding-right: var(--lb-space-2);
+  border-right: 1px solid var(--lb-color-border);
+  color: var(--lb-color-text-strong);
+  font-size: var(--lb-font-size-body);
+  font-weight: var(--lb-font-weight-semibold);
+}
+.crm-m-group-total > span {
+  color: var(--lb-color-primary);
+}
 .crm-m-cards {
   display: flex;
   flex-direction: column;

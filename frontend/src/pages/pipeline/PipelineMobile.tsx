@@ -150,6 +150,9 @@ export function PipelineMobile({
             필터
             {changed > 0 && <span className="crm-m-filter-count">{changed}</span>}
           </Button>
+          <Button variant="primary" className="crm-m-register" onClick={onRegister}>
+            등록
+          </Button>
         </div>
         <div className="crm-m-chips" role="group" aria-label="빠른 조건">
           {chips.map((chip) => (
@@ -170,14 +173,6 @@ export function PipelineMobile({
             </button>
           ))}
         </div>
-        <div className="crm-m-toolbar">
-          <strong>
-            조회 결과 <span>{rows.length.toLocaleString('ko-KR')}건</span>
-          </strong>
-          <Button variant="primary" className="crm-m-register" onClick={onRegister}>
-            등록
-          </Button>
-        </div>
         <div ref={list} className="crm-m-list">
           {loading ? (
             <EmptyState title="파이프라인을 불러오고 있습니다." />
@@ -190,9 +185,15 @@ export function PipelineMobile({
           ) : !rows.length ? (
             <EmptyState title="조건에 맞는 업체가 없습니다." />
           ) : (
-            groups.map((group) => (
+            groups.map((group, index) => (
               <section key={group.label} className="crm-m-group" aria-label={group.label}>
+                {/* 첫 묶음 머리에 조회 결과 건수를 함께 둬 줄 하나를 아낌. 아래 묶음은 분기·건수만 보임. */}
                 <h2 className="crm-m-group-head">
+                  {index === 0 && (
+                    <strong className="crm-m-group-total">
+                      조회 결과 <span>{rows.length.toLocaleString('ko-KR')}건</span>
+                    </strong>
+                  )}
                   {group.label}
                   <span>{group.rows.length}건</span>
                 </h2>

@@ -951,13 +951,19 @@ test('주간 보고 줄이 연결된 안건은 삭제하지 않고 안건과 보
   assert.equal(report.activityCount, 1);
 });
 
-test('업체 뉴스는 기간을 정해 종료 업체를 뺀 전체를 수집하고 유사 제목·달별 5건·삭제 기사를 정리함', async () => {
-  const create = (name: string, status = 'active') =>
-    call('POST', '/api/companies', { name, category: '화주', status, ownerId: 'US-01' });
+test('업체 뉴스는 종료 업체를 뺀 화주·플랫폼만 기간별로 수집하고 유사 제목·달별 5건·삭제 기사를 정리함', async () => {
+  const create = async (name: string, status = 'active', category = '화주') => {
+    const result = await call('POST', '/api/companies', { name, category, status, ownerId: 'US-01' });
+    assert.equal(result.status, 201);
+    return result;
+  };
   const company = await create('뉴스상사');
-  const similar = await create('비슷뉴스상사');
+  const similar = await create('비슷뉴스상사', 'active', '플랫폼');
   await create('실패뉴스상사');
   await create('종료뉴스상사', 'closed');
+  await create('종료플랫폼', 'closed', '플랫폼');
+  await create('파트너뉴스상사', 'active', '파트너');
+  await create('내부뉴스과제', 'active', '내부 과제');
   newsQueries.length = 0;
   const august = { from: '2026-08-01', to: '2026-08-31' };
 
@@ -973,7 +979,10 @@ test('업체 뉴스는 기간을 정해 종료 업체를 뺀 전체를 수집하
     ['실패뉴스상사'],
   );
   assert.equal(collected.body.collected, collected.body.companies - 1);
-  assert.equal(newsQueries.includes('"종료뉴스상사"'), false);
+  assert.equal(newsQueries.includes('"뉴스상사"'), true);
+  assert.equal(newsQueries.includes('"비슷뉴스상사"'), true);
+  for (const name of ['종료뉴스상사', '종료플랫폼', '파트너뉴스상사', '내부뉴스과제'])
+    assert.equal(newsQueries.includes(`"${name}"`), false, `${name}는 수집하지 않음`);
 
   // 같은 제목·60% 이상 같은 제목은 최신 1건, 기간 밖 제외, 8월은 최신 5건까지임.
   const listed = (await call('GET', '/api/news')).body;

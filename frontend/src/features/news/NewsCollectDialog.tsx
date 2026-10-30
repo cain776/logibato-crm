@@ -59,8 +59,8 @@ export function NewsCollectDialog({
     >
       <div className="crm-news-collect">
         <p className="crm-news-collect-guide">
-          조회기간에 나온 기사를 종료 업체를 뺀 전체 업체에서 수집합니다. 업체마다 한 달에 최신
-          5건까지 남기며, 지난 기간은 1~2분 걸릴 수 있습니다.
+          조회기간에 나온 기사를 종료 업체를 뺀 화주사와 플랫폼에서만 수집합니다. 업체마다 한 달에
+          최신 5건까지 남기며, 지난 기간은 1~2분 걸릴 수 있습니다.
         </p>
         <div className="crm-news-collect-row">
           <FilterDate

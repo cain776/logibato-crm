@@ -12,7 +12,7 @@ import { companies, companyNews } from './db.ts';
 import { badRequest, date, type Request, type Router } from './http.ts';
 import { HttpError, serialize } from './store.ts';
 
-// 업체 뉴스(기획 5.9)임. NAVER API HUB 뉴스 검색으로 종료 업체를 뺀 전체 업체의 기사를 기간을 정해 수집함.
+// 업체 뉴스(기획 5.9)임. NAVER API HUB 뉴스 검색으로 종료 업체를 뺀 화주·플랫폼의 기사를 기간을 정해 수집함.
 // 기사는 지우기 전까지 쌓고, 업체·달마다 최신 5건만 남김. 제목이 60% 이상 같은 기사는 업체와 관계없이 최신 1건만 남김.
 // 삭제한 기사는 업체별 제외 목록에 남겨 다시 수집해도 같은 링크·같은 제목은 넣지 않음.
 
@@ -356,13 +356,15 @@ export function saveNews(
 }
 
 /**
- * 종료 업체를 뺀 전체 업체를 기간을 정해 순서대로 수집함. 일부 업체가 실패하면 나머지만 저장하고 실패 업체를 돌려줌.
+ * 종료 업체를 뺀 화주·플랫폼을 기간을 정해 순서대로 수집함. 일부 업체가 실패하면 나머지만 저장하고 실패 업체를 돌려줌.
  * 키 오류나 전체 실패는 저장 값을 바꾸지 않고 거절함. 동시에 누른 수집은 차례로 실행함.
  */
 export function collectNews(user: string, period: NewsPeriod, now = new Date()) {
   return serialize('news-collect', async () => {
     const key = await apiKey();
-    const targets = (await companies.all()).filter((item) => item.status !== 'closed');
+    const targets = (await companies.all()).filter(
+      (item) => item.status !== 'closed' && ['화주', '플랫폼'].includes(item.category),
+    );
     const results: { id: string; articles: NewsArticle[] }[] = [];
     const failed: { name: string; message: string }[] = [];
     for (const [index, company] of targets.entries()) {

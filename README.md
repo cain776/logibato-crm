@@ -106,7 +106,7 @@ pwsh -File scripts/start-crm.ps1 -Background -Tailscale
 
 - `data/{companies,prospects,cases,activities,weekly-reports,company-news,targets}.json`과 `data/settings.json`임. 파일 하나가 컬렉션 하나임.
 - 로그인 계정은 `data/auth-accounts.json`에 별도로 저장함. `data/` 전체가 Git 제외 대상임.
-- 영업 관리 > 업체 뉴스의 기사는 `data/company-news.json`에 업체별로 저장함. 표 툴바의 뉴스 수집에서 조회기간(기본 최근 30일, 최대 1년)을 정할 때만 종료 업체를 뺀 전체 업체를 NAVER API HUB 뉴스 검색(관련도순)으로 찾음. 기사는 지우기 전까지 쌓으며, 업체와 관계없이 제목이 60% 이상 같은 기사는 최신 1건만 남기고 업체마다 달별 최신 5건만 남김. 업체와 관계없는 기사는 화면에서 지울 수 있으며 지운 기사는 업체별 제외 목록에 남겨 다시 수집해도 넣지 않음. 다시 수집할 수 있는 값이라 업무 JSON 내보내기에는 넣지 않음.
+- 영업 관리 > 업체 뉴스의 기사는 `data/company-news.json`에 업체별로 저장함. 표 툴바의 뉴스 수집에서 조회기간(기본 최근 30일, 최대 1년)을 정할 때만 종료 업체를 뺀 화주·플랫폼을 NAVER API HUB 뉴스 검색(관련도순)으로 찾음. 파트너·내부 과제는 수집하지 않음. 기사는 지우기 전까지 쌓으며, 업체와 관계없이 제목이 60% 이상 같은 기사는 최신 1건만 남기고 업체마다 달별 최신 5건만 남김. 업체와 관계없는 기사는 화면에서 지울 수 있으며 지운 기사는 업체별 제외 목록에 남겨 다시 수집해도 넣지 않음. 다시 수집할 수 있는 값이라 업무 JSON 내보내기에는 넣지 않음.
 - 네이버 API 키는 Git 제외 파일 `.local/naver-news.env`에 `CRM_NAVER_API_KEY_ID`·`CRM_NAVER_API_KEY`로 둠(같은 이름의 환경 변수가 있으면 그 값이 앞섬). 수집할 때마다 읽으므로 키를 재발급하면 파일만 바꾸면 됨. 키는 네이버 클라우드 플랫폼 콘솔 > NAVER API HUB > Application의 인증 정보에서 확인함.
 - `settings.json`에는 내부 담당자만 저장함. 업무 입력의 분류·사업·서비스 등은 `GET /api/settings`의 읽기 전용 `options`로 제공함. 서비스 선택값에는 기존 업체·사업에서 사용한 값도 포함함. 코드 편집 화면과 `PUT /api/settings`는 제공하지 않음.
 - 저장은 임시 파일에 쓴 뒤 교체하며, 바로 전 파일을 `data/backups/<컬렉션>/`에 남기고 최근 50개를 유지함. 복원은 백업 파일을 `data/`로 복사함.
